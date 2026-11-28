@@ -207,6 +207,13 @@ Reference: `reels/realestate-crm` (v1 = the approved hook style). The user calle
 - Every scene component gets `F` = absolute frame; times in seconds from the VO (`up(F, t)`, `pop(F, t)`).
 - Invented UI data (names, localities, counts, prices) must look plausible and be listed for the user to confirm.
 
+### 6.8 Mac screen-recording style (real product demos): `shared/mac.jsx` + `reels/crusherdesk-mac-demo`
+For "make it look like a real screen recording": record the **real web app**, don't redraw it.
+- `reels/crusherdesk-mac-demo/rec/` (see its README): Playwright drives the app with scripted mouse/keyboard, phrases looked up in the Whisper word times (`T('phrase')`). Capture = CDP screencast at 2x DPR with the page time-dilated (K=3.5) for smooth 30 fps; `node scenes.mjs dry` validates selectors fast.
+- Composition 1920x1080 rendered with `SCALE=2` (4K). Mac screen = wallpaper + menu bar + Chrome window; cursor drawn from the recorder log; Screen-Studio-like camera zooms (keys follow the cursor); subtitles on a dark glass pill.
+- Real-feel extras: omnibox typing + page load, Wi-Fi icon off/on for offline, Chrome download bubble, click/keystroke sounds from the log (`sfx_mix.py` names `click`, `key`, `printer`).
+- Keep graphics to what the app can't show (thermal printer, the customer's WhatsApp on an iPhone, devices) and a short iso intro/outro.
+
 ## 7. QA stills before the full render
 
 ```bash

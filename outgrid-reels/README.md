@@ -23,6 +23,8 @@ With Claude Code, open `outgrid-reels/` and ask for a reel. The skill in `.claud
 | `shared/lean.jsx` | **Lean style** (dark, premium, one hero visual per scene, text hook): tokens, glass cards, chips, icons, real logos, `TextHook`, `LeanVideo`, `LeanOutro` |
 | `shared/wide.jsx` | **16:9 YouTube layout** (1920×1080) on the lean kit: `WideVideo` (chapter chip, watermark, progress, one-line subtitles), `WideOutro` |
 | `shared/logos/` | Real logo SVGs (99acres, Excel, Google Maps/Pay/Play, App Store, PhonePe, Paytm, YouTube); lean reels link it as `public/logos` |
+| `shared/mac.jsx` | **Mac screen-recording style** (16:9): wallpaper, macOS menu bar, Chrome window, cursor drawn from a recorder log, Screen-Studio-like camera zooms, spotlight, subtitle pill. Pair with a real app recording made by `reels/crusherdesk-mac-demo/rec/lib.mjs` |
+| `shared/devices.jsx` | iPhone + iPad frames (content in device points / CSS px) |
 | `shared/kit.jsx` | Brand (mark, lockup, watermark, outro), fonts, helpers, captions, HUD, transitions, chat mockups, icons |
 | `shared/fonts/` | Anek Devanagari (default), Baloo 2 |
 | `shared/brand/` | Outgrid Labs brand sheet |
@@ -53,3 +55,4 @@ With Claude Code, open `outgrid-reels/` and ask for a reel. The skill in `.claud
 | `crusher-dispatch`: Marathi reel, crusher & dispatch software in 6 steps (weighbridge, one-click slips, QR gate, live stock, GPS + OTP, credit/WhatsApp reminders); ISO style with bright orange industrial vectors, SFX mix | 110 s | `out/crusher_dispatch_v1.mp4` |
 | `porter-app`: Porter-like tempo booking app for your city (how it works, 3 apps, 3 revenue streams, ₹3 lakh example, ₹2 lakh cost), lean light style, real Google Maps / GPay / PhonePe / Paytm / Play / App Store logos (Marathi) | 67 s | `out/porter_app_v2.mp4` (real Porter logo + photo in hook; earlier `_v1`) |
 | `kulhad-app-demo`: **KulhadKart** concept app (kulhad ordering + unit setup + buyer connect), scripted HTML app screen-recorded with Playwright (`record.mjs`), plus Marathi concept-note PDF (`pdf.mjs`) | 60 s | `out/kulhadkart_screen_recording.mp4` (raw phone), `out/kulhadkart_demo_reel.mp4` (1080×1920 framed), `out/KulhadKart_Concept_Note.pdf` |
+| `crusherdesk-mac-demo`: **CrusherDesk product demo** (Marathi VO, 16:9, 4K): isometric intro, then a real macOS screen recording of the actual CrusherDesk web app (Playwright-driven, 2x DPR, time-dilated capture: `rec/scenes.mjs`), camera zooms, printer/WhatsApp/download overlays, devices shot, contact 8010950380 | 3 min 47 s | `out/crusherdesk_mac_demo_v1.mp4` |

@@ -87,9 +87,30 @@ def typing(n=6, gap=0.075):
         k = tick() * (0.6 + 0.4 * rng.random()); o = int((i * gap + rng.random() * 0.015) * SR); out[o:o + len(k)] += k
     return norm(out, 0.4)
 
+# screen-recording sounds (mac demo): trackpad/mouse click, single keystroke, thermal printer feed
+def click():
+    out = np.zeros(int(0.12 * SR))
+    for o, g, f in ((0, 1.0, 2200), (0.055, 0.55, 2900)):
+        n = int(0.025 * SR); x = rng.standard_normal(n) * env(n, 0.0003, 0.004)
+        x = signal.sosfilt(signal.butter(2, [f * 0.5, f * 1.6], 'band', fs=SR, output='sos'), x)
+        t = t_(0.025); x += 0.5 * np.sin(2 * np.pi * 180 * t) * env(n, 0.0005, 0.006)
+        i = int(o * SR); out[i:i + n] += g * x
+    return norm(out, 0.55)
+def key():
+    n = int(0.06 * SR); x = rng.standard_normal(n) * env(n, 0.0004, 0.007)
+    x = signal.sosfilt(signal.butter(2, [700, 4200], 'band', fs=SR, output='sos'), x)
+    t = t_(0.06); x += 0.6 * np.sin(2 * np.pi * (140 + 60 * rng.random()) * t) * env(n, 0.0008, 0.012)
+    return norm(x, 0.5 * (0.75 + 0.25 * rng.random()))
+def printer(d=1.9):
+    t = t_(d); step = signal.square(2 * np.pi * 410 * t, 0.5) * 0.25 + np.sin(2 * np.pi * 820 * t) * 0.2
+    buzz = signal.sosfilt(signal.butter(2, [300, 3500], 'band', fs=SR, output='sos'), step + 0.5 * rng.standard_normal(len(t)))
+    am = 0.75 + 0.25 * np.sin(2 * np.pi * 23 * t)
+    e = np.minimum(1, t / 0.04) * np.minimum(1, (d - t) / 0.08)
+    return norm(buzz * am * e, 0.45)
+
 LIB = {'whoosh': whoosh, 'swish': swish, 'pop': pop, 'pop_hi': lambda: pop(1300, 600, 0.09), 'pop_lo': lambda: pop(520, 200, 0.14),
        'tick': tick, 'ding': ding, 'cash': cash, 'coin': coin, 'boom': boom, 'riser': riser, 'error': error, 'sparkle': sparkle,
-       'stamp': stamp, 'type': typing, 'thud': thud}
+       'stamp': stamp, 'type': typing, 'thud': thud, 'click': click, 'key': key, 'printer': printer}
 OFFSET = {'riser': None}  # riser cues name the moment it peaks; it starts len(riser) earlier
 
 def load(path):
@@ -108,7 +129,7 @@ def main():
     cache = {}
     for c in cues:
         sec, name = c[0], c[1]; g = c[2] if len(c) > 2 else 0
-        if name not in cache: cache[name] = LIB[name]()
+        if name not in cache or name == 'key': cache[name] = LIB[name]()
         x = cache[name]; st = int(sec * SR) - (len(x) if name == 'riser' else 0)
         if st < 0: x = x[-st:]; st = 0
         x = x * 10 ** (g / 20); bus[st:st + len(x)] += x[:len(bus) - st]

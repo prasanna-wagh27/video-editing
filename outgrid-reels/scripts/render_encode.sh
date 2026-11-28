@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # usage (from outgrid-reels/): scripts/render_encode.sh reels/<name> <out_name> ['<props>'] [check_secs...]
 # Renders muted video in chunks (each retried, since a headless tab can stall on long renders),
-# joins them, muxes public/vo.mp3 (or public/$AUDIO, e.g. AUDIO=mix.wav from sfx_mix.py), encodes H.264/AAC faststart, then verifies.
+# joins them (SCALE=2 renders at 2x, e.g. 4K from a 1080p composition; CRF/PRESET/ABR tune the final encode), muxes public/vo.mp3 (or public/$AUDIO, e.g. AUDIO=mix.wav from sfx_mix.py), encodes H.264/AAC faststart, then verifies.
 set -euo pipefail
 DIR=${1%/}; NAME=$2; PROPS=${3:-'{}'}; shift 3 || shift $#
 ENTRY="$DIR/reel.jsx"; COMP=${COMP:-Reel}; PUB="$DIR/public"
@@ -18,14 +18,14 @@ for ((a=0; a<TOTAL; a+=CHUNK)); do
   b=$(( a+CHUNK-1 < TOTAL-1 ? a+CHUNK-1 : TOTAL-1 ))
   f=$(printf "%s/part_%03d.mp4" "$TMP" $i)
   for try in 1 2 3; do
-    if npx remotion render "$ENTRY" "$COMP" "$f" --frames="$a-$b" --muted --public-dir="$PUB" --props="$PROPS" --crf=16 --browser-executable="$BROWSER" --log=error >"$TMP/log" 2>&1; then echo "frames $a-$b ok"; break; fi
+    if npx remotion render "$ENTRY" "$COMP" "$f" --frames="$a-$b" --muted --public-dir="$PUB" --props="$PROPS" --crf=${RCRF:-16} ${SCALE:+--scale=$SCALE} --browser-executable="$BROWSER" --log=error >"$TMP/log" 2>&1; then echo "frames $a-$b ok"; break; fi
     echo "frames $a-$b failed (try $try)"; tail -3 "$TMP/log"; [ $try = 3 ] && exit 1
   done
   echo "file '$f'" >> "$TMP/list.txt"; i=$((i+1))
 done
 DUR=$(python3 -c "print($TOTAL/$FPS)")
 ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$TMP/list.txt" -i "$PUB/${AUDIO:-vo.mp3}" -map 0:v -map 1:a \
-  -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -c:a aac -b:a 160k -af apad -t "$DUR" -movflags +faststart "$DIR/out/${NAME}.mp4"
+  -c:v libx264 -crf ${CRF:-18} -preset ${PRESET:-medium} -pix_fmt yuv420p -c:a aac -b:a ${ABR:-160k} -af apad -t "$DUR" -movflags +faststart "$DIR/out/${NAME}.mp4"
 ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames:format=duration -of compact "$DIR/out/${NAME}.mp4"
 ffmpeg -hide_banner -i "$DIR/out/${NAME}.mp4" -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
 if [ $# -gt 0 ]; then

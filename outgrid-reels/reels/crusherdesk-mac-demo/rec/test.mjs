@@ -1,0 +1,13 @@
+import {session} from './lib.mjs';
+const S = await session();
+await S.goto('/');
+await S.start('test');
+await S.wait(0.6);
+await S.hover('text=Sales today', {dur: 0.8});
+await S.wait(0.8);
+await S.click('a:has-text("Trips") >> nth=0');
+await S.wait(1);
+await S.scroll(400, 1.2);
+await S.wait(0.5);
+await S.stop();
+await S.close();
