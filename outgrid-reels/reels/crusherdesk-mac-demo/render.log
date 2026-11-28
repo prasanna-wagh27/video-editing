@@ -45,3 +45,10 @@ frames 6300-6449 ok
 frames 6450-6599 ok
 frames 6600-6749 ok
 frames 6750-6800 ok
+stream|codec_name=h264|width=3840|height=2160|r_frame_rate=30/1|nb_frames=6801|
+stream|codec_name=aac|r_frame_rate=0/0|nb_frames=10628
+format|duration=226.700000
+[Parsed_volumedetect_0 @ 0x557bcc60f300] mean_volume: -17.3 dB
+[Parsed_volumedetect_0 @ 0x557bcc60f300] max_volume: -1.0 dB
+reels/crusherdesk-mac-demo/stills/check_crusherdesk_mac_demo_v1.jpg
+EXIT 0
