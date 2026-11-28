@@ -12,7 +12,7 @@ import {AbsoluteFill, Img, staticFile, interpolate, Easing, delayRender, continu
 import {s, io} from './kit.jsx';
 
 /* ---------- fonts ---------- */
-const fh = delayRender('mac-fonts', {timeoutInMilliseconds: 120000});
+const fh = delayRender('mac-fonts', {timeoutInMilliseconds: 600000});
 Promise.all([
   ['MacUI', 'fonts/mac/Inter.ttf', '100 900'],
   ['Hanken', 'fonts/mac/HankenGrotesk.ttf', '100 900'],

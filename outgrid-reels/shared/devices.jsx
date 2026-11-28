@@ -6,7 +6,7 @@ import React from 'react';
 import {staticFile, delayRender, continueRender} from 'remotion';
 import {abs} from './kit.jsx';
 
-const fh = delayRender('dev-font', {timeoutInMilliseconds: 120000});
+const fh = delayRender('dev-font', {timeoutInMilliseconds: 600000});
 Promise.all([['Regular', 400], ['Medium', 500], ['SemiBold', 600], ['Bold', 700]].map(([n, w]) =>
   new FontFace('MaiUI', `url(${staticFile(`fonts/mai/inter-${n}.otf`)})`, {weight: String(w), unicodeRange: 'U+0000-02FF, U+2000-206F, U+20AC, U+20B9, U+2122, U+2190-21FF, U+2212'}).load().then((f) => document.fonts.add(f))))
   .catch(() => {}).finally(() => continueRender(fh));
