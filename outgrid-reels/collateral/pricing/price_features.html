@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CrusherDesk - Price & Features</title>
+<meta name="viewport" content="width=390">
+<style>
+:root{--ink:#141414;--mute:#5d5b55;--line:#e2e0d8;--paper:#f6f5f0;--card:#fff;--or:#ff6b1a;--or2:#ff9a1f;--orsoft:#fff0e6;--grn:#18a34a}
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:390px var(--H,940px);margin:0}
+:root{--H:940px}
+html,body{background:var(--paper)}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:'tnum' 1,'cv11' 1}
+.page{width:390px;height:var(--H);padding:26px 20px 22px;position:relative;overflow:hidden;display:flex;flex-direction:column;page-break-after:always;background:var(--paper)}
+.page:last-child{page-break-after:auto}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:-.02em}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--ink);display:grid;place-items:center}
+.logo i svg{width:17px;height:17px}
+.logo b{color:var(--or);font-weight:800}
+.pg{font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.06em}
+h1{font-size:30px;line-height:1.08;letter-spacing:-.035em;font-weight:800}
+h1 em{font-style:normal;color:var(--or)}
+.sub{font-size:13px;color:var(--mute);margin-top:9px;line-height:1.45}
+.langs{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:600;padding:5px 9px;border-radius:99px;background:#fff;border:1px solid var(--line)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.plan{border-radius:18px;padding:16px 14px 15px;background:var(--card);border:1.5px solid var(--ink)}
+.plan.pre{background:var(--ink);color:#fff;border-color:var(--ink)}
+.plan .nm{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.plan.pre .nm{color:var(--or2)}
+.plan .pr{font-size:29px;font-weight:800;letter-spacing:-.04em;margin-top:8px;line-height:1}
+.plan .pr small{display:block;font-size:11px;font-weight:600;letter-spacing:0;color:var(--mute);margin-bottom:4px}
+.plan.pre .pr small{color:#b9b6ad}
+.plan .yr{font-size:12px;font-weight:600;margin-top:5px;color:var(--mute)}
+.plan.pre .yr{color:#b9b6ad}
+.plan .ren{margin-top:12px;padding-top:11px;border-top:1px dashed var(--line);font-size:12px;color:var(--mute);line-height:1.35}
+.plan.pre .ren{border-color:#3a3a3a;color:#b9b6ad}
+.plan .ren b{display:block;font-size:17px;color:var(--ink);letter-spacing:-.02em;margin-top:2px}
+.plan.pre .ren b{color:#fff}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--or);color:#fff;padding:3px 7px;border-radius:99px;margin-top:10px}
+.spec{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.spec .row{display:grid;grid-template-columns:62px 1fr 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.35;align-items:start}
+.spec .row:first-child{border-top:0}
+.spec .row .k{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;padding-top:1px}
+.spec .row .v{font-weight:600}
+.spec .row .v.p{font-weight:600}
+.note{margin-top:12px;font-size:11.5px;color:var(--mute);line-height:1.5;display:flex;gap:8px}
+.note b{color:var(--ink)}
+.addon{margin-top:12px;border-radius:14px;background:var(--orsoft);border:1px solid #ffd7bd;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.addon .ic{width:34px;height:34px;border-radius:10px;background:#25d366;display:grid;place-items:center;flex:none}
+.addon .ic svg{width:19px;height:19px}
+.addon p{font-size:12px;line-height:1.4;color:#4a3a2e}
+.addon p b{display:block;font-size:13px;color:var(--ink);margin-bottom:1px}
+.addon .amt{margin-left:auto;font-weight:800;font-size:15px;white-space:nowrap;letter-spacing:-.02em}
+h2{font-size:22px;letter-spacing:-.03em;font-weight:800;line-height:1.15}
+h2 em{font-style:normal;color:var(--or)}
+.lead{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.45}
+.grp{margin-top:15px}
+.grp h3{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--or);display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.grp h3:after{content:"";flex:1;height:1px;background:var(--line)}
+.li{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.3;padding:4.5px 0;font-weight:500}
+.li svg{width:15px;height:15px;flex:none;margin-top:1px}
+.pm{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pm div{background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px;font-size:11px;color:#b9b6ad;line-height:1.3}
+.pm b{display:block;font-size:15px;color:#fff;letter-spacing:-.02em;margin-bottom:1px}
+.cmp{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cmp .hd,.cmp .r{display:grid;grid-template-columns:1fr 70px 70px;align-items:center;padding:0 14px}
+.cmp .hd{background:var(--ink);color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;height:34px}
+.cmp .hd span{text-align:center}.cmp .hd span:first-child{text-align:left}
+.cmp .hd span.pm2{color:var(--or2)}
+.cmp .r{border-top:1px solid var(--line);font-size:12.5px;font-weight:500;line-height:1.3;padding-top:8px;padding-bottom:8px;min-height:38px}
+.cmp .r:nth-child(2){border-top:0}
+.cmp .r .m{display:grid;place-items:center}
+.cmp .r .m svg{width:16px;height:16px}
+.cmp .r .m.no{color:#bdbab0;font-weight:700}
+.cmp .r.hl{background:var(--orsoft)}
+.cmp .r small{display:block;font-size:11px;color:var(--mute);font-weight:500;margin-top:1px}
+.cta{margin-top:auto;background:var(--ink);color:#fff;border-radius:18px;padding:15px 16px;display:flex;align-items:center;gap:12px}
+.cta .t{font-size:12px;color:#b9b6ad;line-height:1.35}
+.cta .t b{display:block;font-size:15px;color:#fff;letter-spacing:-.02em;margin-bottom:1px}
+.cta .ph{margin-left:auto;background:var(--or);color:#fff;font-weight:800;font-size:15px;padding:10px 13px;border-radius:12px;letter-spacing:.01em;white-space:nowrap}
+.fine{margin-top:auto;font-size:10px;color:var(--mute);text-align:center;padding-top:12px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="ck" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#18a34a"/><path d="M4.6 8.3l2.2 2.2 4.6-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ckp" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#ff6b1a"/><path d="M4.6 8.3l2.2 2.2 4.6-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<!-- PAGE 1: price -->
+<section class="page">
+  <div class="top"><div class="logo"><i><svg viewBox="0 0 24 24"><path d="M3 19L9 7l4 7 3-5 5 10z" fill="#ff6b1a"/></svg></i><span>Crusher<b>Desk</b></span></div><div class="pg">1 / 3</div></div>
+  <h1>Price &amp; features<br><em>Standard</em> and <em>Premium</em></h1>
+  <p class="sub">The daily business of a stone crusher on one phone: every trip, brass sold, cash, UPI, udhari and royalty.</p>
+  <div class="langs"><span class="chip">मराठी</span><span class="chip">हिंदी</span><span class="chip">English</span><span class="chip">Works offline</span><span class="chip">Live in a week</span></div>
+
+  <div class="plans">
+    <div class="plan">
+      <div class="nm">Standard</div>
+      <div class="pr"><small>First year</small>₹50,000</div>
+      <div class="yr">Setup &amp; training included</div>
+      <div class="ren">Renewal per year<b>₹30,000</b></div>
+    </div>
+    <div class="plan pre">
+      <div class="nm">Premium</div>
+      <div class="pr"><small>First year, from</small>₹1,00,000</div>
+      <div class="yr">On-site setup &amp; training</div>
+      <div class="ren">Renewal per year<b>₹50,000</b></div>
+    </div>
+  </div>
+
+  <div class="spec">
+    <div class="row"><span class="k">Best for</span><span class="v">Weighbridge, credit customers, royalty, Tally</span><span class="v">Large, multi-plant operators</span></div>
+    <div class="row"><span class="k">Users</span><span class="v">10</span><span class="v">Unlimited</span></div>
+    <div class="row"><span class="k">Plants</span><span class="v">2</span><span class="v">Multiple</span></div>
+    <div class="row"><span class="k">Setup</span><span class="v">Video-call setup &amp; staff training</span><span class="v">On-site setup &amp; training</span></div>
+    <div class="row"><span class="k">Support</span><span class="v">WhatsApp &amp; phone</span><span class="v">Priority support</span></div>
+  </div>
+
+  <div class="addon">
+    <div class="ic"><svg viewBox="0 0 24 24"><path fill="#fff" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.8a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 012.89 6.99c0 5.45-4.44 9.88-9.89 9.88M20.46 3.49A11.8 11.8 0 0012.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 005.69 1.45c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.48-8.41"/></svg></div>
+    <p><b>WhatsApp add-on, any plan</b>Challan to customer, statements and an 8 PM owner summary.</p>
+    <div class="amt">₹15,000<br><span style="font-size:10.5px;font-weight:600;color:var(--mute)">per year</span></div>
+  </div>
+  <p class="note"><span>•</span><span><b>All prices include GST.</b> Custom work beyond the plan, such as special reports or new integrations, is quoted separately.</span></p>
+
+  <div class="cta"><div class="t"><b>Want a live demo?</b>On your crusher, your numbers.</div><div class="ph">8010950380</div></div>
+</section>
+
+<!-- PAGE 2: both include -->
+<section class="page">
+  <div class="top"><div class="logo"><i><svg viewBox="0 0 24 24"><path d="M3 19L9 7l4 7 3-5 5 10z" fill="#ff6b1a"/></svg></i><span>Crusher<b>Desk</b></span></div><div class="pg">2 / 3</div></div>
+  <h2>Both plans <em>include</em></h2>
+  <p class="lead">Everything below is in Standard and in Premium. Every feature can be switched on or off per plant.</p>
+
+  <div class="grp"><h3>Daily operations</h3>
+    <div class="li"><svg><use href="#ck"/></svg>Trip entry on phone and web in under 30 seconds</div>
+    <div class="li"><svg><use href="#ck"/></svg>Brass, ton or CFT; many materials per truck</div>
+    <div class="li"><svg><use href="#ck"/></svg>Customer-wise rates; freight included or separate</div>
+    <div class="li"><svg><use href="#ck"/></svg>Discount, round-off and freight per trip</div>
+    <div class="li"><svg><use href="#ck"/></svg>Cash, UPI, credit, part payments, advances</div>
+    <div class="li"><svg><use href="#ck"/></svg>Challan print, thermal or A4</div>
+    <div class="li"><svg><use href="#ck"/></svg>Offline entry; syncs when network returns</div>
+    <div class="li"><svg><use href="#ck"/></svg>Marathi, Hindi, English; photo proofs</div>
+  </div>
+
+  <div class="grp"><h3>Money, stock &amp; owner view</h3>
+    <div class="li"><svg><use href="#ck"/></svg>Customer ledger: dues, payments, statements</div>
+    <div class="li"><svg><use href="#ck"/></svg>Site cash book; purchases, supplier bills</div>
+    <div class="li"><svg><use href="#ck"/></svg>Stock: produced, purchased, sold, closing</div>
+    <div class="li"><svg><use href="#ck"/></svg>Owner dashboard on phone; PDF, Excel reports</div>
+    <div class="li"><svg><use href="#ck"/></svg>Delivery sites: ex-factory or with transport</div>
+    <div class="li"><svg><use href="#ck"/></svg>Credit limit; block dispatch when overdue</div>
+    <div class="li"><svg><use href="#ck"/></svg>Direct Tally sync; stock transfer between plants</div>
+    <div class="li"><svg><use href="#ck"/></svg>Bills with or without GST; bulk bills</div>
+    <div class="li"><svg><use href="#ck"/></svg>Opening balances and Excel import at setup</div>
+  </div>
+
+  <div class="grp"><h3>Royalty &amp; control</h3>
+    <div class="li"><svg><use href="#ck"/></svg>DigiTP pass read from screenshot, photo or QR</div>
+    <div class="li"><svg><use href="#ck"/></svg>Royalty register and pass checks</div>
+    <div class="li"><svg><use href="#ck"/></svg>Weighbridge capture; hand-typed weights flagged</div>
+    <div class="li"><svg><use href="#ck"/></svg>Checked → Invoiced → Ledgered lock, edit history</div>
+    <div class="li"><svg><use href="#ck"/></svg>Roles: owner, partner, accountant, staff</div>
+    <div class="li"><svg><use href="#ck"/></svg>Instant user removal, logged out everywhere</div>
+    <div class="li"><svg><use href="#ck"/></svg>Recycle bin for entries deleted by mistake</div>
+  </div>
+  <div class="fine">Outgrid Labs · CrusherDesk · 8010950380</div>
+</section>
+
+<!-- PAGE 3: premium adds -->
+<section class="page">
+  <div class="top"><div class="logo"><i><svg viewBox="0 0 24 24"><path d="M3 19L9 7l4 7 3-5 5 10z" fill="#ff6b1a"/></svg></i><span>Crusher<b>Desk</b></span></div><div class="pg">3 / 3</div></div>
+  <h2>What <em>Premium</em> adds</h2>
+  <p class="lead">For operators with several crushers, an RMC plant, a fleet or boulder intake from mines.</p>
+
+  <div class="pm"><div><b>Unlimited users</b>Standard: 10</div><div><b>Multiple plants</b>Standard: 2</div></div>
+
+  <div class="cmp">
+    <div class="hd"><span>Feature</span><span>Standard</span><span class="pm2">Premium</span></div>
+    <div class="r"><span>Returns and credit notes</span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+    <div class="r"><span>Profit and loss report</span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+    <div class="r"><span>E-invoice and e-way bill</span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+    <div class="r"><span>Truck photos on the challan</span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+    <div class="r"><span>Anomaly and push alerts to owner</span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+    <div class="r"><span>Device limit; pending-trip state</span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+    <div class="r"><span>Transporter statements from trips</span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+    <div class="r"><span>Diesel and spares, per vehicle</span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+    <div class="r"><span>Boulder intake from mines</span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+    <div class="r"><span>Fleet document expiry alerts<small>Insurance, PUC</small></span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+    <div class="r"><span>Yield and machine hours</span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+    <div class="r"><span>Number-plate reading, RFID at gate<small>Needs hardware</small></span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+    <div class="r hl"><span>On-site setup, priority support</span><span class="m no">—</span><span class="m"><svg><use href="#ckp"/></svg></span></div>
+  </div>
+  <div class="cta"><div class="t"><b>Not sure which plan?</b>Tell us your plant, we'll tell you.</div><div class="ph">8010950380</div></div>
+</section>
+</body></html>
