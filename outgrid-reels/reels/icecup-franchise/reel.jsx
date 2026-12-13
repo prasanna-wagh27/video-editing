@@ -697,5 +697,120 @@ const Reel = () => {
   );
 };
 
-const Root = () => <Composition id="Reel" component={Reel} durationInFrames={TOTAL} fps={FPS} width={1080} height={1920} />;
+
+/* ===================== v2 "Clean": footage first ===================== */
+// transition into each clip (index = clip index): whip left/right, or a soft zoom-through
+const TRANS = [null, 'zoom', 'whipL', 'whipR', 'zoom', 'whipL', 'whipR', 'zoom', 'whipL', 'zoom'];
+const FootageClean = ({F}) => (
+  <>
+    <svg width="0" height="0" style={{position: 'absolute'}}>
+      <defs>
+        {CLIPS.map(([key], i) => {
+          const from = s(CLIPS[i][1]), dur = s(CLIPS[i][2]) - from, lf = F - from;
+          const tin = TRANS[i], tout = TRANS[i + 1];
+          const a = tin && tin.startsWith('whip') ? io(lf, 0, 6, 1, 0, Easing.out(Easing.cubic)) : 0;
+          const b = tout && tout.startsWith('whip') ? io(lf, dur - 5, dur, 0, 1, Easing.in(Easing.cubic)) : 0;
+          const bx = 34 * Math.max(a, b);
+          return <filter key={key} id={`hb-${key}`} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation={`${bx.toFixed(2)} 0`} /></filter>;
+        })}
+      </defs>
+    </svg>
+    {CLIPS.map(([key, a, b, src, rate, z0, z1, fy], i) => {
+      const from = s(a), dur = s(b) - s(a);
+      if (F < from - 1 || F >= from + dur + 1) return null;
+      const lf = F - from;
+      const tin = TRANS[i], tout = TRANS[i + 1];
+      const kIn = tin ? io(lf, 0, 6, 1, 0, Easing.out(Easing.cubic)) : 0;
+      const kOut = tout ? io(lf, dur - 5, dur, 0, 1, Easing.in(Easing.cubic)) : 0;
+      // gentle push only (max ~4%) so the upscaled footage stays crisp
+      const kb = interpolate(lf, [0, dur], [1 + (z0 - 1) * 0.3, 1 + (z1 - 1) * 0.3], {easing: Easing.inOut(Easing.sin)});
+      let sc = kb, tx = 0, css = '';
+      if (tin === 'zoom') { sc *= 1 + 0.16 * kIn; css += kIn > 0.01 ? `blur(${(10 * kIn).toFixed(2)}px) ` : ''; }
+      if (tout === 'zoom') { sc *= 1 + 0.18 * kOut; css += kOut > 0.01 ? `blur(${(12 * kOut).toFixed(2)}px) ` : ''; }
+      const whipIn = tin && tin.startsWith('whip'), whipOut = tout && tout.startsWith('whip');
+      if (whipIn) { tx += (tin === 'whipL' ? 1 : -1) * 150 * kIn; sc *= 1 + 0.45 * kIn; }
+      if (whipOut) { tx += (tout === 'whipL' ? -1 : 1) * 150 * kOut; sc *= 1 + 0.45 * kOut; }
+      const useHB = (whipIn && kIn > 0.01) || (whipOut && kOut > 0.01);
+      if (useHB) css += `url(#hb-${key}) `;
+      return (
+        <Sequence key={key} from={from} durationInFrames={dur} layout="none">
+          <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
+            <AbsoluteFill style={{transform: `translateX(${tx}px) scale(${sc})`, transformOrigin: `50% ${fy}%`, filter: css.trim() || undefined}}>
+              <OffthreadVideo src={staticFile('footage.mp4')} startFrom={Math.round(src * FPS)} playbackRate={rate} muted style={{width: 1080, height: 1920}} />
+            </AbsoluteFill>
+          </AbsoluteFill>
+        </Sequence>
+      );
+    })}
+  </>
+);
+
+/* warm light leak that drifts across on each cut */
+const LightLeak = ({F}) => {
+  let o = 0, x = 0, warm = 0;
+  CLIPS.slice(1).forEach(([, a], i) => { const d = F - s(a); if (d >= -4 && d < 12) { const k = d < 0 ? (d + 4) / 4 : 1 - d / 12; if (k > o) { o = k; x = d; warm = i % 2; } } });
+  if (o <= 0) return null;
+  const cx = warm ? 20 + x * 4 : 80 - x * 4;
+  return <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.55 * o, background: `radial-gradient(ellipse 70% 55% at ${cx}% 40%, ${warm ? 'rgba(255,170,70,0.9)' : 'rgba(255,214,120,0.85)'} 0%, rgba(255,120,60,0.25) 45%, rgba(0,0,0,0) 75%)`}} />;
+};
+
+const ShadeClean = () => <>
+  <AbsoluteFill style={{background: 'linear-gradient(0deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.18) 22%, rgba(0,0,0,0) 36%)'}} />
+  <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.28) 100%)'}} />
+</>;
+
+/* hook: two lines of type on the real shot, nothing else */
+const HookClean = ({F}) => {
+  if (!vis(F, 0, 3.85)) return null;
+  const o = fadeOut(F, 3.85, 5);
+  const k1 = Math.max(0.85, pop(F, 0, 10, 220));
+  const k2 = pop(F, 2.05, 12);
+  return <AbsoluteFill style={{opacity: o}}>
+    <AbsoluteFill style={{background: 'linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.45) 26%, rgba(0,0,0,0) 48%)'}} />
+    <Center y={1215}>
+      <T size={60} w={700} stroke={5}>फक्त</T>
+      <div style={{transform: `scale(${k1})`, marginTop: -4}}><T size={124} w={900} color={YEL} stroke={8} style={{letterSpacing: '-0.035em', textShadow: '0 8px 0 rgba(0,0,0,0.35)'}}>₹2.5 लाखांपासून</T></div>
+      <div style={{transform: `scale(${0.85 + 0.15 * k2}) translateY(${(1 - k2) * 30}px)`, opacity: Math.min(1, k2 * 2), marginTop: 6}}><T size={76} w={800} stroke={6}>आईस्क्रीम शॉप कसं दिसतं?</T></div>
+    </Center>
+  </AbsoluteFill>;
+};
+
+/* the one graphic that must stay: the phone number (the VO says "number on screen") */
+const CtaClean = ({F}) => {
+  if (!vis(F, 38.3, TOTAL_S + 1)) return null;
+  const k = pop(F, 38.4, 13);
+  const big = io(F, s(42.0), s(42.6), 0, 1, Easing.inOut(Easing.cubic));
+  const y = 1080 - 330 * big;
+  return <AbsoluteFill>
+    <AbsoluteFill style={{background: `rgba(0,0,0,${0.35 * big})`}} />
+    <Center y={y} style={{opacity: Math.min(1, k * 2), transform: `translateY(${(1 - k) * 40}px) scale(${1 + 0.18 * big})`}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 22, padding: '18px 40px 14px 22px', borderRadius: 999, background: 'rgba(10,12,11,0.62)', backdropFilter: 'blur(14px)', border: '2px solid rgba(255,255,255,0.18)'}}>
+        <div style={{width: 92, height: 92, borderRadius: 46, background: LIME, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Ico d={IC.phone} size={54} sw={2.3} /></div>
+        <div>
+          <T size={32} w={600} color="rgba(255,255,255,0.8)">फ्रँचायझीसाठी संपर्क</T>
+          <T size={80} w={800} color={WHITE} style={{letterSpacing: '0.01em', lineHeight: 1.05}}>97683 38976</T>
+        </div>
+      </div>
+    </Center>
+  </AbsoluteFill>;
+};
+
+const CleanReel = () => {
+  const F = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{background: '#000', fontFamily: FONT}}>
+      <FootageClean F={F} />
+      <ShadeClean />
+      <LightLeak F={F} />
+      <HookClean F={F} />
+      <CtaClean F={F} />
+      {F < s(41.9) && <Captions F={F} />}
+    </AbsoluteFill>
+  );
+};
+
+const Root = () => <>
+  <Composition id="Reel" component={Reel} durationInFrames={TOTAL} fps={FPS} width={1080} height={1920} />
+  <Composition id="Clean" component={CleanReel} durationInFrames={TOTAL} fps={FPS} width={1080} height={1920} />
+</>;
 registerRoot(Root);

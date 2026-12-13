@@ -25,7 +25,7 @@ for ((a=0; a<TOTAL; a+=CHUNK)); do
 done
 DUR=$(python3 -c "print($TOTAL/$FPS)")
 ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i "$TMP/list.txt" -i "$PUB/${AUDIO:-vo.mp3}" -map 0:v -map 1:a \
-  -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -c:a aac -b:a 160k -af apad -t "$DUR" -movflags +faststart "$DIR/out/${NAME}.mp4"
+  -c:v libx264 -crf ${CRF:-18} -preset ${PRESET:-medium} -pix_fmt yuv420p -c:a aac -b:a 160k -af apad -t "$DUR" -movflags +faststart "$DIR/out/${NAME}.mp4"
 ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames:format=duration -of compact "$DIR/out/${NAME}.mp4"
 ffmpeg -hide_banner -i "$DIR/out/${NAME}.mp4" -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
 if [ $# -gt 0 ]; then
