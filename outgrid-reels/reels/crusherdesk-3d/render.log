@@ -3,3 +3,11 @@ frames 0-499 ok
 frames 500-999 ok
 frames 1000-1499 ok
 frames 1500-1999 ok
+frames 2000-2499 ok
+frames 2500-2705 ok
+stream|codec_name=h264|width=1080|height=1920|r_frame_rate=30/1|nb_frames=2706|
+stream|codec_name=aac|r_frame_rate=0/0|nb_frames=4230
+format|duration=90.200000
+[Parsed_volumedetect_0 @ 0x560f9d307040] mean_volume: -17.1 dB
+[Parsed_volumedetect_0 @ 0x560f9d307040] max_volume: -1.1 dB
+reels/crusherdesk-3d/stills/check_crusherdesk_3d_v1.jpg
