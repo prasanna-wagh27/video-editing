@@ -94,6 +94,35 @@ def tex_standee(w=640, h=900):
     d.text((w/2, 842), 'प्रत्येक व्हिजिटला स्टॅम्प मिळवा', font=f2, fill=(80, 90, 100), anchor='mm')
     return im
 
+def tex_latte(n=512):
+    im = Image.new('RGBA', (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.ellipse((0, 0, n-1, n-1), fill=(120, 70, 38, 255))
+    d.ellipse((n*0.08, n*0.08, n*0.92, n*0.92), fill=(170, 112, 66, 255))
+    # rosetta: stacked crescents + heart top + stem
+    for k in range(6):
+        y = n*(0.70-k*0.085); w = n*(0.30-k*0.035)
+        d.ellipse((n/2-w, y-w*0.55, n/2+w, y+w*0.55), fill=(248, 236, 218, 255))
+        d.ellipse((n/2-w*0.86, y-w*0.62, n/2+w*0.86, y+w*0.35), fill=(170, 112, 66, 255))
+    d.ellipse((n*0.39, n*0.20, n*0.61, n*0.36), fill=(248, 236, 218, 255))
+    d.line((n/2, n*0.18, n/2, n*0.82), fill=(170, 112, 66, 255), width=int(n*0.018))
+    return im.filter(ImageFilter.GaussianBlur(n*0.004))
+
+def tex_coin(n=256):
+    im = Image.new('RGBA', (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.ellipse((0, 0, n-1, n-1), fill=(236, 186, 64, 255)); d.ellipse((n*0.07, n*0.07, n*0.93, n*0.93), outline=(196, 142, 30, 255), width=int(n*0.04))
+    f = K.ImageFont.truetype(K._inter('Black'), int(n*0.42))
+    d.text((n/2+3, n/2+5), '₹5', font=f, fill=(176, 122, 20, 255), anchor='mm'); d.text((n/2, n/2), '₹5', font=f, fill=(255, 226, 130, 255), anchor='mm')
+    return im
+
+def tex_note(w=512, h=240):
+    """Generic cash note (not a real currency design): green paper with a ₹ mark."""
+    im = Image.new('RGBA', (w, h), (150, 196, 150, 255)); d = ImageDraw.Draw(im)
+    d.rectangle((10, 10, w-10, h-10), outline=(80, 130, 90, 255), width=8)
+    d.ellipse((w*0.62, h*0.18, w*0.9, h*0.82), fill=(176, 214, 176, 255))
+    f = K.ImageFont.truetype(K._inter('Black'), 120); d.text((w*0.3, h/2), '₹', font=f, fill=(60, 110, 74, 255), anchor='mm')
+    for k in range(4): d.line((w*0.5, h*(0.3+k*0.13), w*0.58, h*(0.3+k*0.13)), fill=(90, 140, 100, 255), width=6)
+    return im
+
 def tex_cupband():
     im = Image.new('RGB', (256, 64), (255, 255, 255)); d = ImageDraw.Draw(im); d.rectangle((0, 24, 256, 40), fill=GREEN); return im
 
@@ -120,17 +149,33 @@ class Person:
                        .add(box(0.13, 0.08, 0.24), (40, 40, 44), T(0, -0.8, 0.04)).array())
         s.arm = R.mesh(Builder().add(capsule(0.06, 0.48, 12), shirt, T(0, -0.3, 0), flat=False)
                        .add(sphere(0.06, 2), skin, T(0, -0.6, 0), flat=False).array())
-    def items(s, x, z, heading, phase=0.0, moving=1.0, y=0.0, scale=1.0, wave=0.0):
+    def items(s, x, z, heading, phase=0.0, moving=1.0, y=0.0, scale=1.0, wave=0.0, sit=0.0):
         """heading: angle around y (0 = facing +z). phase: walk cycle in radians."""
         B = chain(T(x, y, z), Ry(heading), S(scale))
         sw = math.sin(phase)*0.5*moving; bob = abs(math.sin(phase))*0.03*moving
-        hip = 0.86+bob; out = []
+        hip = 0.86+bob-0.36*sit; out = []
         out.append(I(s.torso, chain(B, T(0, hip+0.38, 0)), gloss=0.05))
         out.append(I(s.head, chain(B, T(0, hip+0.86, 0)), gloss=0.15))
-        out.append(I(s.leg, chain(B, T(-0.1, hip, 0), Rx(sw))))
-        out.append(I(s.leg, chain(B, T(0.1, hip, 0), Rx(-sw))))
-        out.append(I(s.arm, chain(B, T(-0.25, hip+0.62, 0), Rx(-sw*0.8), Rz(-0.08))))
-        out.append(I(s.arm, chain(B, T(0.25, hip+0.62, 0), Rx(sw*0.8 - wave*2.6), Rz(0.08+wave*0.3))))
+        out.append(I(s.leg, chain(B, T(-0.1, hip, 0), Rx(sw-1.45*sit))))
+        out.append(I(s.leg, chain(B, T(0.1, hip, 0), Rx(-sw-1.45*sit))))
+        out.append(I(s.arm, chain(B, T(-0.25, hip+0.62, 0), Rx(-sw*0.8-0.9*sit), Rz(-0.08))))
+        out.append(I(s.arm, chain(B, T(0.25, hip+0.62, 0), Rx(sw*0.8 - wave*2.6-0.9*sit), Rz(0.08+wave*0.3))))
+        return out
+
+class Car:
+    def __init__(s, R, color):
+        b = Builder()
+        b.add(rbox(1.8, 0.55, 4.1, 0.25), color, T(0, 0.62, 0))
+        b.add(rbox(1.56, 0.5, 2.1, 0.3), (40, 48, 58), T(0, 1.12, -0.2))
+        b.add(box(1.5, 0.08, 1.95), color, T(0, 1.4, -0.2))
+        for z in (1.95, -2.02): b.add(box(1.5, 0.12, 0.04), (250, 240, 200) if z > 0 else (220, 50, 50), T(0, 0.72, z))
+        s.body = R.mesh(b.array())
+        w = Builder(); w.add(cyl(0.33, 0.24, 24), (28, 28, 30), Ry(math.pi/2), flat=False).add(cyl(0.18, 0.26, 16), (190, 194, 200), Ry(math.pi/2), flat=False)
+        s.wheel = R.mesh(w.array())
+    def items(s, x, z, heading, dist=0.0):
+        B = chain(T(x, 0, z), Ry(heading)); spin = dist/0.33; out = [I(s.body, B, gloss=0.8)]
+        for wx in (-0.86, 0.86):
+            for wz in (1.3, -1.3): out.append(I(s.wheel, chain(B, T(wx, 0.33, wz), Rx(spin))))
         return out
 
 def walk_path(pts, t):
@@ -221,8 +266,8 @@ class World:
         for k in range(5):
             a = k*1.25; b.add(sphere(0.055, 1), (196, 136, 70), chain(T(0.3+math.cos(a)*0.12, 1.24, -1.6+math.sin(a)*0.12), S(1.2, 0.7, 1)))
         # tablet POS
-        b.add(box(0.06, 0.18, 0.04), (40, 40, 44), T(-0.35, 1.16, -1.85))
-        b.add(box(0.36, 0.25, 0.02), (24, 24, 28), chain(T(-0.35, 1.32, -1.84), Rx(-0.35)))
+        b.add(box(0.06, 0.18, 0.04), (40, 40, 44), T(-2.1, 1.16, -1.88))
+        b.add(box(0.36, 0.25, 0.02), (24, 24, 28), chain(T(-2.1, 1.32, -1.87), Rx(-0.35)))
         s.m_int = R.mesh(b.array())
         s.floor = R.mesh(quad_arr(16, 16, (255, 255, 255), (8, 8)))
         s.menu = q(1.7, 0.98); s.planks_M = chain(T(0, 0, -1), Rx(-math.pi/2))
@@ -293,15 +338,28 @@ class World:
                     Person(R, (246, 196, 72), seed=3), Person(R, (150, 90, 170), seed=4), Person(R, (64, 160, 150), seed=5),
                     Person(R, (236, 236, 236), (40, 44, 56), seed=6)]
         s.barista = Person(R, (245, 245, 240), (40, 44, 52), seed=7, apron=True)
+        s.sitters = [Person(R, (210, 120, 150), seed=8), Person(R, (90, 110, 140), seed=9, hair=(80, 50, 30))]
+        s.cars = [Car(R, (214, 52, 48)), Car(R, (240, 240, 236)), Car(R, (52, 92, 170))]
+        s.t_latte = R.texture(tex_latte()); s.latte = q(0.118, 0.118)
+        s.t_coin = R.texture(tex_coin()); s.t_note = R.texture(tex_note())
+        s.coin = R.mesh(Builder().add(cyly(0.045, 0.009, 40), (236, 186, 64), flat=False).array()); s.coinface = q(0.088, 0.088)
+        s.note = q(0.16, 0.075)
+        s.mug = R.mesh(Builder().add(cyly(0.045, 0.09, 24), (250, 250, 250), T(0, 0.045, 0), flat=False).array())
 
     # ---- item lists ----
-    def interior(s, standee=0.0, cup=True, extra=()):
+    def interior(s, standee=0.0, cup=True, extra=(), sitters=True):
         it = [I(s.m_int, gloss=0.08),
               I(s.floor, s.planks_M, tex=s.t_planks, gloss=0.12),
               I(s.menu, T(1.4, 2.3, -3.6), tex=s.t_menu),
               I(s.wallglow, T(-1.6, 2.4, -3.605), alpha=0.18, shadow=False)]
         for x in (-1.6, 0.0, 1.6): it.append(I(s.bulb, T(x, 2.72, -1.55), emis=(1.0, 0.92, 0.7), shadow=False))
-        if cup: it.append(I(s.cup, T(-0.35, 1.08, -1.3), gloss=0.7))
+        if cup:
+            it.append(I(s.cup, T(-0.35, 1.08, -1.3), gloss=0.7))
+            it.append(I(s.latte, chain(T(-0.35, 1.08+0.1158, -1.3), Rx(-math.pi/2), Rz(0.5)), tex=s.t_latte, gloss=0.4, shadow=False))
+        if sitters:
+            it += s.sitters[0].items(2.0, 0.9, math.pi/2+0.28, 0, 0, sit=1.0)
+            it += s.sitters[1].items(3.4, 0.5, -math.pi/2+0.28, 0, 0, sit=1.0)
+            it.append(I(s.mug, T(2.5, 0.78, 0.75), gloss=0.5)); it.append(I(s.mug, T(2.95, 0.78, 0.6), gloss=0.5))
         for x in (1.0, 1.4): it.append(I(s.cup_small, T(x, 1.13, -1.62), gloss=0.5))
         if standee > 0:
             sc = standee

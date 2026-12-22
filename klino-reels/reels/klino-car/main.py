@@ -12,6 +12,9 @@ if __name__ == '__main__':
         cols = 6; rows = (len(ims)+cols-1)//cols; sheet = Image.new('RGB', (360*cols, 640*rows), (0, 0, 0))
         for i, im in enumerate(ims): sheet.paste(im, ((i % cols)*360, (i//cols)*640))
         sheet.save(os.path.join(RD, 'stills', 'sheet.jpg'), quality=85)
+    elif mode == 'audio':
+        import sfx
+        pk = sfx.mix(os.path.join(RD, 'public', 'vo.mp3'), sfx_events(), sys.argv[2], END); print('peak', round(pk, 3), 'cues', len(sfx_events()))
     else:
         out = sys.argv[2]; a0 = float(sys.argv[4]) if len(sys.argv) > 4 else 0.0; a1 = float(sys.argv[5]) if len(sys.argv) > 5 else END
         n0, n1 = int(round(a0*FPS)), int(round(a1*FPS))

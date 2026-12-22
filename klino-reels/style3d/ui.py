@@ -301,7 +301,7 @@ def scr_review(img, d, taps=0, words=0, posted=0):
     # post button
     bc = GREEN_D if posted else GREEN
     d.rounded_rectangle((60, 1110, W2-60, 1240), 65, fill=bc)
-    d.text((W2//2, 1175), 'पोस्ट झालं ✓' if posted else 'Google वर पोस्ट करा', font=MUK('800', 26), fill=WHITE, anchor='mm')
+    d.text((W2//2, 1175), 'Google वर पोस्ट झालं' if posted else 'Google वर पोस्ट करा', font=MUK('800', 26), fill=WHITE, anchor='mm')
     d.text((W2//2, 1300), 'कस्टमर स्वतः पोस्ट करतो', font=MUK('600', 20), fill=(110, 118, 126), anchor='mm')
 
 def star(d, cx, cy, r, col, ri=0.45):
@@ -400,3 +400,17 @@ def logo_spr(size=150):
     lg = Image.open(K.LOGO).convert('RGBA').resize((size, size), Image.LANCZOS)
     m = Image.new('L', (size, size), 0); ImageDraw.Draw(m).ellipse((0, 0, size-1, size-1), fill=255); lg.putalpha(m)
     return lg, -size//2, -size//2
+
+@functools.lru_cache(None)
+def watermark():
+    """Small Klino lockup for the top-left corner: logo + wordmark on a soft white pill."""
+    lg = Image.open(K.LOGO).convert('RGBA').resize((96, 96), Image.LANCZOS)
+    m = Image.new('L', (96, 96), 0); ImageDraw.Draw(m).ellipse((0, 0, 95, 95), fill=255); lg.putalpha(m)
+    f = INT('Bold', 30)
+    def fn_(im, d, ox, oy):
+        w = tl(d, 'Klino', f)/2; cw = 48+10+w+26; x0, y0, h = 44, 78, 64
+        soft_shadow(im, (ox+x0*2, oy+y0*2, ox+(x0+cw)*2, oy+(y0+h)*2), 64, 10, 70, (0, 5))
+        d.rounded_rectangle((ox+x0*2, oy+y0*2, ox+(x0+cw)*2, oy+(y0+h)*2), 64, fill=(255, 255, 255, 235))
+        im.alpha_composite(lg, (ox+(x0+8)*2, oy+(y0+8)*2))
+        d.text((ox+(x0+8+48+12)*2, oy+(y0+h/2+1)*2), 'Klino', font=f, fill=NAVY, anchor='lm')
+    return sprite(400, 200, fn_, pad=0)

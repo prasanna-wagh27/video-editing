@@ -7,15 +7,18 @@ python3 main.py stills 0.5 6.5 12 15.3 19.9 23.9 26.8 32.9 35.6 40.2 44.5 49.2 5
 mkdir -p out/parts
 for r in "0 23.3" "23.3 46.6" "46.6 69.8"; do set -- $r; python3 main.py video out/parts/p_$1.mp4 public/vo.mp3 $1 $2 & done; wait
 printf "file 'p_0.mp4'\nfile 'p_23.3.mp4'\nfile 'p_46.6.mp4'\n" > out/parts/list.txt
-ffmpeg -y -f concat -safe 0 -i out/parts/list.txt -i public/vo.mp3 -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -af apad -t 69.8 -movflags +faststart out/klino_car_v1.mp4
+python3 main.py audio out/vo_sfx.wav     # VO + sound effects
+ffmpeg -y -f concat -safe 0 -i out/parts/list.txt -i out/vo_sfx.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -af apad -t 69.8 -movflags +faststart out/klino_car_v2.mp4
 ```
 
 ## Scene timeline
 
 | Shot | Time (s) | What happens |
 |---|---|---|
-| hook | 0.0-1.05 | Close-up of a steaming coffee cup on the counter |
-| money | 1.05-7.85 | Camera pulls back over the counter; "₹5 रोजचा खर्च", then "+₹15-20K महिन्याला एक्स्ट्रा फायदा" |
+| dive | 0.0-0.95 | Spiralling overhead dive onto the latte art, steam, chip "कॅफे मालकांसाठी" |
+| coin | 0.95-3.1 | Low counter shot; a ₹5 coin tumbles down on "फक्त", lands on "५" with a flash and wobbles; "₹5 रोजचा खर्च" |
+| card | 3.1-4.45 | A 3D Klino stamp card spins in above the counter with sparkles; chip "Digital Stamp Card" |
+| rain | 4.45-7.85 | Coins and notes rain onto the counter, camera pulls back; counter "+₹15,000" then "+₹15-20K" |
 | customers | 7.85-13.15 | Street: two customers walk into the cafe, chips "कॉफी ✓", "बिल ₹140", walk out |
 | return_rate | 13.15-15.85 | Customer walks away down the street; counter "3 पुन्हा येणारे कस्टमर्स", chip "खूप कमी" |
 | review_ask | 15.85-20.45 | Barista asks "Google Review द्याल?", customer says "हो, देतो!" and leaves; Google card "नवीन: 0", chip "विसरले" |

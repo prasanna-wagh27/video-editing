@@ -89,33 +89,128 @@ def top(base, t, t0, label, num=None, t1=None, style='dark'):
 CUP = (-0.35, 1.08, -1.3)
 BARISTA = [(0, 0.2, -2.5)]
 
-def shot_hook(t):
-    eye, tgt, fov = cam(t, [(0, (-0.02, 1.29, -0.93), (-0.35, 1.15, -1.3), 38), (1.1, (-0.13, 1.27, -1.0), (-0.35, 1.15, -1.3), 35)])
-    base, VP = draw3d(Wd.interior(standee=0), eye, tgt, fov, dict(INTERIOR_LIGHT, radius=1.6, center=CUP), INTERIOR_ENV, BG_IN)
-    steam(base, VP, t, 1.0, (-0.35, 1.19, -1.3), 1.3)
+# ----- hook (0-7.85 s): overhead dive onto latte art, ₹5 coin drop, spinning stamp card, rain of money -----
+SFX = []   # (time, kind) sound cues, mixed under the VO by main.py
+def shot_dive(t):
+    p = U.ease_out(U.clamp(t/0.95)); a = 1.25-1.45*p; r = 0.10+0.30*p; h = 0.62-0.42*p
+    eye = (CUP[0]+math.sin(a)*r, CUP[1]+0.12+h, CUP[2]+math.cos(a)*r); tgt = (CUP[0], 1.17, CUP[2])
+    base, VP = draw3d(Wd.interior(standee=0), eye, tgt, 40-6*p, dict(INTERIOR_LIGHT, radius=1.2, center=CUP), INTERIOR_ENV, BG_IN)
+    steam(base, VP, t, 1.0, (-0.35, 1.19, -1.3), 1.4)
+    top(base, t, 0, 'कॅफे मालकांसाठी', None, None, 'green')
     return base
 
-def shot_money(t):
-    t0 = 1.05
-    eye, tgt, fov = cam(t, [(t0, (-0.13, 1.27, -1.0), (-0.35, 1.15, -1.3), 35), (2.9, (0.5, 1.75, 1.8), (0.0, 1.35, -1.6), 44), (7.9, (1.2, 1.85, 2.7), (0.1, 1.4, -1.7), 46)])
-    its = Wd.interior(standee=0, extra=Wd.barista.items(0.25, -2.5, 0.0, t*0.7, 0.0, wave=0))
+COIN = (-0.17, -1.13); COIN_T0, COIN_LAND = at(1, 'फक्त')-0.12, at(1, '५')
+def coin_M(t):
+    x, z = COIN; y0 = 1.08+0.0045
+    if t < COIN_T0: return None
+    if t < COIN_LAND:
+        q = (t-COIN_T0)/(COIN_LAND-COIN_T0); y = 1.95-(1.95-y0)*q*q
+        return chain(T(x, y, z), Rx((t-COIN_T0)*16), Rz((t-COIN_T0)*5))
+    u = t-COIN_LAND; y = y0+max(0.0, 0.05*math.sin(u/0.2*math.pi)) if u < 0.2 else y0
+    tilt = 0.32*math.exp(-u*3.2)*abs(math.sin(u*22)); spin = u*9
+    return chain(T(x, y+0.04*math.sin(tilt), z), Ry(spin), Rx(tilt))
+def coin_items(M):
+    return [I(Wd.coin, M, gloss=1.0, tint=(1, 1, 1)), I(Wd.coinface, chain(M, T(0, 0.0047, 0), Rx(-math.pi/2)), tex=Wd.t_coin, gloss=1.0, shadow=False),
+            I(Wd.coinface, chain(M, T(0, -0.0047, 0), Rx(math.pi/2)), tex=Wd.t_coin, gloss=1.0, shadow=False)]
+def flash(base, VP, pt, t, t0, dur=0.45, col=(255, 214, 90)):
+    if not (t0 <= t <= t0+dur): return
+    q = project(VP, pt)
+    if not q: return
+    p = (t-t0)/dur; L = Image.new('RGBA', (900, 900), (0, 0, 0, 0)); d = ImageDraw.Draw(L); r = 60+330*U.ease_out(p)
+    d.ellipse((450-r, 450-r*0.45, 450+r, 450+r*0.45), outline=col+(int(230*(1-p)),), width=12)
+    for k in range(10):
+        ang = k*math.pi/5+0.3; rr = 80+260*U.ease_out(p)
+        x, y = 450+math.cos(ang)*rr, 450+math.sin(ang)*rr*0.6; sz = 10*(1-p)+2
+        d.ellipse((x-sz, y-sz, x+sz, y+sz), fill=col+(int(255*(1-p)),))
+    base.alpha_composite(L, (int(q[0]-450), int(q[1]-450)))
+def shot_coin(t):
+    eye, tgt, fov = cam(t, [(0.95, (0.12, 1.24, -0.62), (-0.24, 1.13, -1.2), 38), (3.1, (-0.02, 1.2, -0.7), (-0.22, 1.11, -1.18), 34)])
+    M = coin_M(t); ex = coin_items(M) if M is not None else []
+    base, VP = draw3d(Wd.interior(standee=0, extra=ex), eye, tgt, fov, dict(INTERIOR_LIGHT, radius=1.2, center=(-0.2, 1.1, -1.25)), INTERIOR_ENV, BG_IN)
+    steam(base, VP, t, 1.0, (-0.35, 1.19, -1.3), 1.0)
+    top(base, t, 0, 'कॅफे मालकांसाठी', None, COIN_LAND-0.1, 'green')
+    flash(base, VP, (COIN[0], 1.09, COIN[1]), t, COIN_LAND)
+    U.counter(base, t, COIN_LAND-0.05, '₹5', 'रोजचा खर्च', 470, 'green', bump=COIN_LAND)
+    return base
+
+CARD_TEX = R.texture(U.stamp_card_img(4, 0, 1, 900, 540)); CARD_FACE = R.mesh(quad_arr(0.36, 0.216)); CARD_POS = (-0.3, 1.45, -1.2)
+CARD_SLAB = R.mesh(Builder().add(rbox(0.36, 0.006, 0.216, 0.025), (24, 150, 70)).array())
+CARD_T0 = at(1, 'हा')+0.05
+def card_items(t):
+    if t < CARD_T0: return []
+    p = U.clamp((t-CARD_T0)/0.75); sc = U.ease_back(p, 1.4) if p < 1 else 1.0
+    spin = (1-U.ease_out(p))*math.pi*4; bob = math.sin(t*2.0)*0.02; sway = math.sin(t*1.3)*0.18
+    B = chain(T(CARD_POS[0], CARD_POS[1]+bob, CARD_POS[2]), Ry(spin+sway), Rx(-0.12), S(max(sc*1.35, 0.001)))
+    return [I(CARD_SLAB, chain(B, Rx(math.pi/2)), gloss=0.6), I(CARD_FACE, chain(B, T(0, 0, 0.004)), tex=CARD_TEX, gloss=0.5),
+            I(CARD_FACE, chain(B, T(0, 0, -0.004), Ry(math.pi)), tex=CARD_TEX, gloss=0.5)]
+def sparkles(base, VP, pt, t, t0, n=14, rad=260):
+    q = project(VP, pt)
+    if not q or t < t0: return
+    d = ImageDraw.Draw(base, 'RGBA'); rng = random.Random(5)
+    for k in range(n):
+        ph = rng.uniform(0, 6.28); sp = rng.uniform(0.6, 1.4); rr = rad*rng.uniform(0.6, 1.1)
+        a = ph+(t-t0)*sp; x, y = q[0]+math.cos(a)*rr, q[1]+math.sin(a)*rr*0.7; tw = 0.5+0.5*math.sin(t*6+ph*3)
+        sz = 4+7*tw; al = int(220*tw*U.clamp((t-t0)/0.4))
+        d.polygon([(x, y-sz*2), (x+sz*0.5, y), (x, y+sz*2), (x-sz*0.5, y)], fill=(255, 236, 150, al))
+        d.polygon([(x-sz*2, y), (x, y+sz*0.5), (x+sz*2, y), (x, y-sz*0.5)], fill=(255, 236, 150, al))
+def shot_card(t):
+    eye, tgt, fov = cam(t, [(3.1, (0.25, 1.5, -0.05), (-0.28, 1.38, -1.2), 40), (4.45, (0.08, 1.52, -0.15), (-0.3, 1.42, -1.2), 37)])
+    M = coin_M(t)
+    base, VP = draw3d(Wd.interior(standee=0, extra=card_items(t)+coin_items(M)), eye, tgt, fov, dict(INTERIOR_LIGHT, radius=2.0, center=(-0.3, 1.2, -1.3)), INTERIOR_ENV, BG_IN)
+    sparkles(base, VP, CARD_POS, t, CARD_T0+0.3)
+    flash(base, VP, CARD_POS, t, CARD_T0+0.5, 0.5, (90, 230, 140))
+    sub_chip(base, t, at(1, 'टूल')-0.05, 'Digital Stamp Card', 'green', check=True)
+    return base
+
+rng_ = random.Random(21); RAIN = []
+for k in range(90):
+    t0 = 4.5+rng_.uniform(0, 2.4); kind = 'note' if k % 3 == 0 else 'coin'
+    x = rng_.uniform(-1.9, 1.7); z = rng_.uniform(-1.5, -1.15) if x > 0.6 else rng_.uniform(-1.85, -1.15)
+    if abs(x-CUP[0]) < 0.14 and abs(z-CUP[2]) < 0.14: x += 0.3
+    RAIN.append((t0, kind, x, z, rng_.uniform(0, 6.28), rng_.uniform(0, 0.006)))
+RAIN_LANDS = sorted(t0+0.55 for t0, *_ in RAIN)
+def rain_items(t):
+    out = []
+    for t0, kind, x, z, rot, dy in RAIN:
+        if t < t0: continue
+        q = U.clamp((t-t0)/0.55); yl = 1.08+(0.0045 if kind == 'coin' else 0.002)+dy; y = 2.7-(2.7-yl)*q*q
+        if kind == 'coin':
+            tilt = (1-q)*(t-t0)*14
+            M = chain(T(x, y+0.003, z), Ry(rot), Rx(tilt), S(1.6)); out += coin_items(M)
+        else:
+            fl = (1-q); M = chain(T(x+math.sin((t-t0)*7+rot)*0.08*fl, y, z), Ry(rot+(t-t0)*3*fl), Rx(-math.pi/2+math.sin((t-t0)*9)*0.9*fl), Rz(math.sin((t-t0)*6)*0.5*fl), S(1.7))
+            out.append(I(Wd.note, M, tex=Wd.t_note, gloss=0.1))
+    return out
+def shot_rain(t):
+    eye, tgt, fov = cam(t, [(4.45, (0.25, 1.55, 0.25), (-0.3, 1.3, -1.3), 42), (5.6, (0.6, 1.7, 1.2), (-0.1, 1.3, -1.5), 44), (7.85, (1.25, 1.9, 2.8), (0.05, 1.38, -1.65), 46)])
+    its = Wd.interior(standee=0, extra=card_items(t)+coin_items(coin_M(t))+rain_items(t)+Wd.barista.items(0.25, -2.5, 0.0, t*0.7, 0.0))
     base, VP = draw3d(its, eye, tgt, fov, INTERIOR_LIGHT, INTERIOR_ENV, BG_IN)
-    steam(base, VP, t, U.clamp(1-(t-1.8)/0.8), (-0.35, 1.19, -1.3), 1.0)
-    U.counter(base, t, at(1, 'फक्त')-0.1, '₹5', 'रोजचा खर्च', 470, 'green', t1=at(1, 'महिन्याला')-0.25)
-    U.counter(base, t, at(1, '१५')-0.15, '+₹15–20K', 'महिन्याला एक्स्ट्रा फायदा', 470, 'green', bump=at(1, 'फायदा'))
+    sparkles(base, VP, CARD_POS, t, 4.0)
+    t15 = at(1, '१५')-0.1; t20 = at(1, '२०')
+    if t < t20:
+        v = int(round(15000*U.ease_out(U.clamp((t-t15)/0.4))/500)*500)
+        U.counter(base, t, t15, f'+₹{v:,}', 'महिन्याला एक्स्ट्रा फायदा', 470, 'green')
+    else:
+        U.counter(base, t, t20-0.3, '+₹15–20K', 'महिन्याला एक्स्ट्रा फायदा', 470, 'green', bump=t20)
     return base
 
+def cars(t, sched):
+    out = []
+    for ci, (t0, lane, d) in enumerate(sched):
+        x = -26*d+(t-t0)*8.5*d
+        if abs(x) < 30: out += Wd.cars[ci % 3].items(x, lane, math.pi/2*d, abs(t-t0)*8.5)
+    return out
 P1_C = [(7.85, -7.0, -2.4), (9.6, 0.5, -2.4), (10.3, 1.0, -4.4), (11.3, 1.0, -4.4), (11.9, 0.8, -2.6), (13.2, -5.2, -2.0)]
 P2_C = [(7.85, 9.5, -2.1), (10.2, 1.5, -2.3), (10.8, 1.0, -4.4), (11.9, 1.0, -4.4), (12.4, 1.3, -2.7), (13.2, 6.0, -2.2)]
 P3_C = [(7.85, -12, 4.0), (13.2, 12, 4.4)]   # passer-by on the far pavement edge (road side)
 def shot_customers(t):
     eye, tgt, fov = cam(t, [(7.85, (-1.6, 1.9, 9.2), (0.5, 1.9, -3.0), 46), (13.15, (0.6, 1.9, 8.3), (0.5, 1.9, -3.0), 46)])
     i1, p1 = person_items(P[0], P1_C, t); i2, p2 = person_items(P[1], P2_C, t)
-    base, VP = draw3d(Wd.exterior(extra=i1+i2), eye, tgt, fov, EXTERIOR_LIGHT, EXTERIOR_ENV, BG_SKY)
+    base, VP = draw3d(Wd.exterior(extra=i1+i2+cars(t, [(7.94, 1.3, 1)])), eye, tgt, fov, EXTERIOR_LIGHT, EXTERIOR_ENV, BG_SKY)
     top(base, t, 7.95, 'रोज नवीन कस्टमर्स')
     q = project(VP, (1.0, 3.0, -3.7))
     if q:
-        a, sc, dy = U.anim(t, at(2, 'कॉफी')-0.1, at(2, 'बिल')-0.2); U.place(base, U.chip_at('कॉफी ✓', 'white', 30), q[0], q[1]+dy, a, sc)
+        a, sc, dy = U.anim(t, at(2, 'कॉफी')-0.1, at(2, 'बिल')-0.2); U.place(base, U.chip_at('कॉफी', 'white', 30, check=True), q[0], q[1]+dy, a, sc)
     q = project(VP, head_pt(p1))
     if q:
         a, sc, dy = U.anim(t, at(2, 'बिल')-0.1, at(2, 'जातात')+0.2); U.place(base, U.chip_at('बिल ₹140', 'yellow', 28), q[0], q[1]+dy, a, sc)
@@ -220,7 +315,7 @@ def shot_growth(t):
     eye, tgt, fov = cam(t, [(36.2, (-3.6, 5.0, 11.6), (0.5, 3.0, -3.0), 42), (42.0, (2.6, 4.6, 11.2), (0.5, 3.0, -3.0), 42)])
     its = []
     for p, path, te in STREAM: its += person_items(p, path, t)[0]
-    base, VP = draw3d(Wd.exterior(extra=its), eye, tgt, fov, dict(EXTERIOR_LIGHT, radius=14), EXTERIOR_ENV, BG_SKY)
+    base, VP = draw3d(Wd.exterior(extra=its+cars(t, [(35.4, 4.6, 1), (37.2, 1.3, -1), (39.6, 4.6, 1)])), eye, tgt, fov, dict(EXTERIOR_LIGHT, radius=14), EXTERIOR_ENV, BG_SKY)
     q = project(VP, (1.0, 4.6, -3.6))
     for p, path, te in STREAM:
         if q and te <= t <= te+1.1:
@@ -248,7 +343,7 @@ RPX, RPY = 305, 385
 CHIP_C = [(143, 202), (327, 202), (143, 257)]
 def shot_ai_review(t):
     eye, tgt, fov = cam(t, [(45.1, (4.0, 1.4, 2.2), (2.7, 0.95, 0.6), 42), (52.2, (3.7, 1.35, 2.0), (2.7, 0.95, 0.6), 42)])
-    its = Wd.interior(standee=1.0, extra=[I(Wd.cup, T(2.75, 0.78, 0.62), gloss=0.7)])
+    its = Wd.interior(standee=1.0, extra=[I(Wd.cup, T(2.75, 0.78, 0.62), gloss=0.7)], sitters=False)
     base, VP = draw3d(its, eye, tgt, fov, dict(INTERIOR_LIGHT, radius=3.5, center=(2.0, 0.8, 0)), INTERIOR_ENV, BG_IN, blur=8)
     top(base, t, 0, '5-Star Google Reviews', 3)
     taps = sum(1 for x in TAPS if t >= x); words = int(U.clamp((t-TYPE0)/(TYPE1-TYPE0))*len(U.REVIEW)); posted = int(t >= POST+0.15)
@@ -310,7 +405,7 @@ def shot_end(t):
     U.place(base, U.text_spr('klino.in', '500', 36, (120, 126, 134)), 540, 1270, a3)
     return base
 
-SHOTS = [(0.0, 1.05, shot_hook), (1.05, 7.85, shot_money), (7.85, 13.15, shot_customers), (13.15, 15.85, shot_return_rate),
+SHOTS = [(0.0, 0.95, shot_dive), (0.95, 3.1, shot_coin), (3.1, 4.45, shot_card), (4.45, 7.85, shot_rain), (7.85, 13.15, shot_customers), (13.15, 15.85, shot_return_rate),
          (15.85, 20.45, shot_review_ask), (20.45, 24.6, shot_klino), (24.6, 30.6, shot_scan), (30.6, 33.4, shot_stamps),
          (33.4, 36.2, shot_regular), (36.2, 42.0, shot_growth), (42.0, 45.1, shot_reviews), (45.1, 52.2, shot_ai_review),
          (52.2, 54.3, shot_no_fake), (54.3, 57.45, shot_safe), (57.45, 61.9, shot_price), (61.9, 67.55, shot_cta), (67.55, END+1, shot_end)]
@@ -322,9 +417,21 @@ for ci, c in enumerate(CHUNKS):
     hide = min(nxt, c[-1]['e']+0.6) if nxt-c[-1]['e'] > 0.9 else nxt
     SUBS.append((show, min(hide, 67.55), c, tuple(w['w'] for w in c)))
 
+CUTS = [a for a, b, fn in SHOTS][1:]
+WHIP_SKIP = {67.55}
+def whip(img, k, direction=1):
+    """Horizontal motion smear for the first frames after a cut (k: 1 -> 0)."""
+    a = np.asarray(img).astype('f4'); acc = np.zeros_like(a); n = 9; step = int(10*k)+1
+    for i in range(n):
+        acc += np.roll(a, (i-n//2)*step*direction+int(60*k*direction), axis=1)
+    return Image.fromarray((acc/n).astype('u1'))
 def frame(t):
     for a, b, fn in SHOTS:
         if a <= t < b: base = fn(t); break
+    for ci, c in enumerate(CUTS):
+        if c not in WHIP_SKIP and c <= t < c+0.14:
+            base = whip(base, 1-(t-c)/0.14, 1 if ci % 2 == 0 else -1); break
+    if t < 67.55: U.place(base, U.watermark(), 0, 0)
     for show, hide, c, tokens in SUBS:
         if show <= t < hide:
             act = -1
@@ -332,3 +439,19 @@ def frame(t):
                 if w['s'] <= t: act = i
             U.place(base, U.sub_sprite(tokens, act), 0, U.SUBY)
     return base.convert('RGB')
+
+# ---------- sound cues (quiet, under the VO) ----------
+def sfx_events():
+    ev = [(c-0.12, 'whoosh') for c in CUTS if c not in WHIP_SKIP]
+    ev += [(COIN_LAND, 'clink'), (COIN_LAND+0.2, 'tick'), (CARD_T0+0.05, 'whoosh'), (CARD_T0+0.5, 'ding')]
+    ev += [(x, 'clink') for x in RAIN_LANDS[::6]]
+    ev += [(at(1, '२०'), 'pop'), (at(3, 'पुन्हा'), 'pop'), (at(4, 'खूप'), 'pop'), (at(5, 'Google')-0.2, 'pop'), (at(5, 'हो')-0.15, 'pop'),
+           (at(5, 'पडताच')-0.1, 'pop'), (STANDEE_POP, 'whoosh'), (STANDEE_POP+0.25, 'ding'), (at(7, 'काऊंटरवर'), 'pop'),
+           (at(8, 'कस्टमरने')-0.1, 'whoosh'), (at(8, 'की'), 'ding'), (at(8, 'App')-0.1, 'pop'), (at(8, 'Digital')-0.1, 'pop'),
+           (30.62, 'pop'), (at(9, 'ऑफर')-0.1, 'ding'), (at(10, 'Regular')-0.1, 'ding'), (at(12, '5-Star')-0.2, 'pop')]
+    ts = at(9, 'स्टॅम्प')-0.1; ev += [(ts+k*0.115, 'tick') for k in range(9)]
+    ev += [(te, 'tick') for p, path, te in STREAM]
+    ev += [(x, 'tick') for x in TAPS] + [(POST, 'ding'), (45.15, 'whoosh')]
+    ev += [(at(14, 'फेक')-0.15, 'pop'), (at(14, 'स्पॅम')-0.15, 'pop'), (at(15, 'प्रोफाइल')-0.2, 'ding'), (at(16, 'दिवसाचे')-0.1, 'pop')]
+    ev += [(61.95, 'pop'), (at(18, 'Klino'), 'pop'), (67.6, 'ding')] + [(62.3+k*0.28, 'tick') for k in range(9)]
+    return sorted(ev)
