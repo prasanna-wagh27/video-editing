@@ -25,7 +25,7 @@ FS = '''
 uniform sampler2DShadow shadow; uniform sampler2D tex; uniform int use_tex;
 uniform vec3 tint; uniform float gloss; uniform vec3 emis; uniform vec3 L; uniform vec3 eye;
 uniform vec3 sky; uniform vec3 gnd; uniform vec3 sun; uniform vec3 fogc; uniform float fog0; uniform float fog1;
-uniform float alpha;
+uniform float alpha; uniform float toon; uniform vec3 rimc; uniform vec3 fill; uniform vec3 Lf;
 in vec3 v_n; in vec3 v_col; in vec2 v_uv; in vec4 v_ls; in vec3 v_w;
 out vec4 f;
 void main(){
@@ -40,10 +40,29 @@ void main(){
   vec3 V = normalize(eye-v_w); vec3 Hh = normalize(L+V);
   float sp = pow(max(dot(n,Hh),0.0), 70.0)*gloss*sh;
   float fr = pow(1.0-max(dot(n,V),0.0), 3.0)*gloss*0.4;
-  vec3 c = base*(amb + sun*d*mix(0.22,1.0,sh)) + vec3(sp) + fr*sky + emis;
+  float lit = d*mix(0.22,1.0,sh);
+  if(toon > 0.5){
+    lit = smoothstep(0.12,0.17,d*sh)*0.55 + smoothstep(0.5,0.55,d*sh)*0.45;
+    sp = smoothstep(0.45,0.5,sp)*0.5*gloss; fr = 0.0;
+  }
+  float df = max(dot(n,normalize(Lf)),0.0);
+  float rim = pow(1.0-max(dot(n,V),0.0), 2.2)*smoothstep(-0.2,0.4,dot(n,-normalize(vec3(L.x,0.0,L.z))));
+  if(toon > 0.5) rim = smoothstep(0.5,0.55,rim);
+  vec3 c = base*(amb + sun*lit + fill*df) + vec3(sp) + fr*sky + rim*rimc + emis;
   float dist = length(eye-v_w); c = mix(c, fogc, clamp((dist-fog0)/(fog1-fog0),0.0,1.0)*0.75);
   f = vec4(c*a, a);
 }'''
+NVS = '''
+#version 330
+uniform mat4 M; uniform mat4 V; uniform mat4 P;
+in vec3 in_pos; in vec3 in_nrm;
+out vec3 v_n; out float v_d;
+void main(){ vec4 w = V*M*vec4(in_pos,1.0); v_d = -w.z; v_n = mat3(V)*transpose(inverse(mat3(M)))*in_nrm; gl_Position = P*w; }'''
+NFS = '''
+#version 330
+uniform int oid;
+in vec3 v_n; in float v_d; out vec4 f;
+void main(){ vec3 n = normalize(v_n); if(!gl_FrontFacing) n = -n; f = vec4(n, v_d + float(oid)*0.0); }'''
 SVS = '''
 #version 330
 uniform mat4 M; uniform mat4 LVP; in vec3 in_pos;
@@ -133,12 +152,15 @@ class Renderer:
         s.smf = ctx.framebuffer(depth_attachment=s.smt)
         s.white = s.texture(Image.new('RGBA', (2, 2), (255, 255, 255, 255)))
         s.prog['shadow'] = 0; s.prog['tex'] = 1
+        s.nprog = ctx.program(vertex_shader=NVS, fragment_shader=NFS)
+        s.ntex = ctx.texture((W, H), 4, dtype='f4'); s.nfb = ctx.framebuffer(color_attachments=[s.ntex], depth_attachment=ctx.depth_renderbuffer((W, H)))
 
     def mesh(s, arr):
         vbo = s.ctx.buffer(np.ascontiguousarray(arr, 'f4').tobytes())
         vao = s.ctx.vertex_array(s.prog, [(vbo, '3f 3f 3f 2f', 'in_pos', 'in_nrm', 'in_col', 'in_uv')])
         svao = s.ctx.vertex_array(s.sprog, [(vbo, '3f 32x', 'in_pos')])
-        return (vao, svao)
+        nvao = s.ctx.vertex_array(s.nprog, [(vbo, '3f 3f 20x', 'in_pos', 'in_nrm')])
+        return (vao, svao, nvao)
 
     def texture(s, img, repeat=False, mip=True):
         img = img.convert('RGBA').transpose(Image.FLIP_TOP_BOTTOM)
@@ -167,6 +189,8 @@ class Renderer:
         p['VP'].write(gl(VP)); p['LVP'].write(gl(LVP)); p['L'].value = tuple(L); p['eye'].value = tuple(map(float, eye))
         p['sky'].value = tuple(env.get('sky', (0.62, 0.64, 0.68))); p['gnd'].value = tuple(env.get('gnd', (0.36, 0.33, 0.30)))
         p['sun'].value = tuple(env.get('sun', (0.62, 0.58, 0.52)))
+        p['toon'].value = float(env.get('toon', 0.0)); p['rimc'].value = tuple(env.get('rim', (0.0, 0.0, 0.0)))
+        p['fill'].value = tuple(env.get('fill', (0.0, 0.0, 0.0))); p['Lf'].value = tuple(env.get('fill_dir', (0.6, 0.3, 0.7)))
         p['fogc'].value = tuple(env.get('fogc', (0.85, 0.87, 0.9))); p['fog0'].value = env.get('fog0', 60.0); p['fog1'].value = env.get('fog1', 140.0)
         s.smt.use(0)
         order = sorted(items, key=lambda it: it.get('alpha', 1) < 1)  # opaque first
@@ -181,7 +205,45 @@ class Renderer:
             s.ctx.depth_mask = True
         s.ctx.copy_framebuffer(s.out, s.ms)
         a = np.frombuffer(s.out.read(components=4), 'u1').reshape(s.H, s.W, 4)[::-1]
+        ow = env.get('outline', 0)
+        if ow:
+            s.nfb.use(); s.nfb.clear(0, 0, 0, 1000.0); s.ctx.disable(moderngl.BLEND)
+            s.nprog['V'].write(gl(V)); s.nprog['P'].write(gl(P))
+            for it in items:
+                if it.get('alpha', 1) < 0.5 or it.get('no_outline'): continue
+                s.nprog['M'].write(gl(it['M'])); it['m'][2].render()
+            nd = np.frombuffer(s.ntex.read(), 'f4').reshape(s.H, s.W, 4)[::-1]
+            a = outline(a, nd, ow, env.get('ink', (28, 22, 30)), env.get('ink_mix', 0.0))
         return a, VP
+
+def outline(rgba, nd, width, ink, ink_mix):
+    """Screen-space ink lines from depth and normal discontinuities."""
+    n = nd[..., :3]; d = nd[..., 3]
+    e = np.zeros(d.shape, 'f4')
+    for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        d2 = np.roll(np.roll(d, -dy, 0), -dx, 1); n2 = np.roll(np.roll(n, -dy, 0), -dx, 1)
+        rel = np.abs(d-d2)/np.maximum(np.minimum(d, d2), 1e-3)
+        ed = np.clip((rel-0.035)*25, 0, 1)
+        en = np.clip(((1-(n*n2).sum(-1))-0.35)*4, 0, 1)
+        e = np.maximum(e, np.maximum(ed, en))
+    w = int(round(width))
+    if w > 1:
+        e0 = e.copy()
+        for k in range(1, w):
+            for dy, dx in ((0, k), (k, 0), (0, -k), (-k, 0)): e = np.maximum(e, np.roll(np.roll(e0, dy, 0), dx, 1))
+    e = (e + np.roll(e, 1, 0) + np.roll(e, -1, 0) + np.roll(e, 1, 1) + np.roll(e, -1, 1))/5 if width < 2.5 else e
+    e = np.clip(e*1.4, 0, 1)[..., None]
+    col = rgba[..., :3].astype('f4'); al = rgba[..., 3:4].astype('f4')/255.0
+    inkc = np.array(ink, 'f4')[None, None, :]*al
+    if ink_mix > 0: inkc = inkc*(1-ink_mix) + col*0.35*ink_mix
+    out = rgba.astype('f4').copy(); out[..., :3] = col*(1-e)+inkc*e
+    out[..., 3:4] = np.maximum(al, e*(al > 0.01))*255
+    return out.clip(0, 255).astype('u1')
+
+def grade(img, sat=1.0, con=1.0, lift=0.0):
+    a = img.astype('f4'); g = a.mean(-1, keepdims=True)
+    a = g+(a-g)*sat; a = (a-128)*con+128+lift
+    return a.clip(0, 255).astype('u1')
 
 def project(VP, p, W=1080, H=1920):
     v = VP @ np.array([p[0], p[1], p[2], 1.0])

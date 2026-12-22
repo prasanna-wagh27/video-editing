@@ -87,3 +87,7 @@ Raw RGB frames piped to FFmpeg: libx264, preset slow, CRF 17, yuv420p, 30 fps, A
 ## Car format (3D story reels)
 
 `style3d/` holds a second format copied from Prasanna's "car" reference: the story told in a low-poly 3D cafe and street, with step chips, big counters and word-box subtitles on top. Rendered with a small OpenGL renderer (no browser). Guide: `style3d/README.md`. First reel: `reels/klino-car/out/klino_car_v1.mp4`.
+
+## 2D illustration style (v3, chosen)
+
+`style2d/` is the flat vector cartoon style (skia) chosen after comparing toon 3D, soft 3D and 2D stills (`reels/klino-car/options/`). First reel: `reels/klino-2d/out/klino_2d_v3.mp4`. Guide: `style2d/README.md`.

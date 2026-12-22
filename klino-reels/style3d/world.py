@@ -10,8 +10,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'style'))
 import render as K   # Klino 2D kit: fonts, colours, logo, qr()
 
-GREEN = (31, 181, 81); GREEN_D = (18, 120, 58); NAVY = (11, 22, 38); CREAM = (240, 232, 214)
-WOOD = (170, 114, 72); WOOD_D = (120, 78, 48); MARBLE = (238, 235, 229); SAGE = (52, 84, 68)
+GREEN = (31, 181, 81); GREEN_D = (18, 120, 58); NAVY = (11, 22, 38); CREAM = (34, 92, 112)
+WOOD = (214, 140, 76); WOOD_D = (150, 88, 44); MARBLE = (250, 248, 244); SAGE = (250, 250, 248)
+BRASS = (246, 178, 40); TERRA = (226, 110, 74)
 
 def I(m, M=None, **k):
     d = dict(m=m, M=np.eye(4) if M is None else M); d.update(k); return d
@@ -30,6 +31,21 @@ def tex_planks():
             d.line((x, y0, x, y0+63), fill=(140, 100, 70), width=2); x += L
         d.line((0, y0, 512, y0), fill=(150, 108, 76), width=2)
     return im.filter(ImageFilter.GaussianBlur(0.6))
+
+def tex_subway(w=512, h=256):
+    im = Image.new('RGB', (w, h), (210, 226, 228)); d = ImageDraw.Draw(im); tw, th = 64, 32
+    for r in range(h//th):
+        off = (tw//2) if r % 2 else 0
+        for c in range(-1, w//tw+1):
+            x = c*tw+off; y = r*th; d.rounded_rectangle((x+2, y+2, x+tw-2, y+th-2), 6, fill=(252, 252, 250))
+    return im
+
+def tex_checker(n=512, k=8):
+    im = Image.new('RGB', (n, n), (250, 248, 242)); d = ImageDraw.Draw(im); c = n//k
+    for i in range(k):
+        for j in range(k):
+            if (i+j) % 2: d.rectangle((i*c, j*c, i*c+c, j*c+c), fill=(40, 46, 54))
+    return im
 
 def tex_slats(color=WOOD, n=14):
     im = Image.new('RGB', (512, 256), color); d = ImageDraw.Draw(im)
@@ -202,7 +218,7 @@ def heading_of(pts, t, default=0.0):
 class World:
     def __init__(s, R):
         s.R = R; r = random.Random(1)
-        s.t_planks = R.texture(tex_planks(), repeat=True)
+        s.t_planks = R.texture(tex_checker(), repeat=True); s.t_subway = R.texture(tex_subway(), repeat=True)
         s.t_slats = R.texture(tex_slats(), repeat=True)
         s.t_conc = R.texture(tex_concrete((210, 208, 204)), repeat=True)
         s.t_road = R.texture(tex_concrete((96, 100, 108), seed=5, lines=False), repeat=True)
@@ -215,18 +231,19 @@ class World:
         # ===== interior static =====
         b = Builder()
         b.add(box(12, 0.1, 0.1), WOOD_D, T(0, 0.05, -3.55))
-        b.add(box(12, 1.2, 0.06), SAGE, T(0, 0.6, -3.58))            # wainscot
-        b.add(box(12, 0.05, 0.1), (212, 176, 110), T(0, 1.22, -3.55))  # brass rail
+        b.add(box(12, 1.2, 0.06), (40, 46, 54), T(0, 0.6, -3.58))            # wainscot
+        b.add(box(12, 0.05, 0.1), BRASS, T(0, 1.22, -3.55))  # brass rail
         b.add(box(12, 4.5, 0.1), CREAM, T(0, 2.25, -3.66))             # wall
-        b.add(box(0.1, 4.5, 10), (232, 222, 202), T(-5.2, 2.25, 0.5))  # left wall
-        b.add(box(0.1, 1.2, 10), SAGE, T(-5.12, 0.6, 0.5))
+        b.add(box(0.1, 4.5, 10), TERRA, T(-5.2, 2.25, 0.5))  # left wall
+        b.add(box(0.1, 1.2, 10), (40, 46, 54), T(-5.12, 0.6, 0.5))
         # counter
         b.add(box(4.9, 1.02, 0.86), WOOD, T(0, 0.51, -1.55))
+        for k in range(25): b.add(box(0.03, 0.9, 0.02), WOOD_D, T(-2.4+k*0.2, 0.5, -1.115))
         b.add(box(5.1, 0.07, 1.0), MARBLE, T(0, 1.045, -1.55))
         b.add(box(4.9, 0.08, 0.04), GREEN, T(0, 0.96, -1.11))          # green accent strip
         b.add(box(4.9, 0.08, 0.9), (60, 44, 32), T(0, 0.04, -1.5))      # kick plate
         # back counter + shelves
-        b.add(box(5.4, 0.95, 0.6), (236, 230, 220), T(0, 0.475, -3.25))
+        b.add(box(5.4, 0.95, 0.6), (40, 46, 54), T(0, 0.475, -3.25))
         b.add(box(5.5, 0.06, 0.66), WOOD_D, T(0, 0.98, -3.25))
         for y in (1.95, 2.5):
             b.add(box(2.6, 0.05, 0.32), WOOD_D, T(-1.6, y, -3.45))
@@ -238,7 +255,7 @@ class World:
         # pendant lamps (cords + shades)
         for x in (-1.6, 0.0, 1.6):
             b.add(cyly(0.008, 1.2, 6), (30, 30, 30), T(x, 3.6, -1.55))
-            b.add(cone(0.24, 0.26, 32), (28, 44, 38), T(x, 2.85, -1.55), flat=False)
+            b.add(cone(0.24, 0.26, 32), BRASS, T(x, 2.85, -1.55), flat=False)
         # plant left
         b.add(cyly(0.26, 0.5, 24), (226, 220, 210), T(-4.2, 0.25, -2.4), flat=False)
         for k in range(9):
@@ -269,9 +286,9 @@ class World:
         b.add(box(0.06, 0.18, 0.04), (40, 40, 44), T(-2.1, 1.16, -1.88))
         b.add(box(0.36, 0.25, 0.02), (24, 24, 28), chain(T(-2.1, 1.32, -1.87), Rx(-0.35)))
         s.m_int = R.mesh(b.array())
-        s.floor = R.mesh(quad_arr(16, 16, (255, 255, 255), (8, 8)))
+        s.floor = R.mesh(quad_arr(16, 16, (255, 255, 255), (4, 4)))
         s.menu = q(1.7, 0.98); s.planks_M = chain(T(0, 0, -1), Rx(-math.pi/2))
-        s.wallglow = q(4.6, 2.6, (255, 236, 200))
+        s.wallglow = q(4.6, 2.6, (255, 236, 200)); s.backsplash = q(5.4, 0.9, (255, 255, 255), (5.4/1.6, 1.0))
         s.bulb = R.mesh(Builder().add(sphere(0.07, 2), (255, 255, 255), flat=False).array())
 
         # hero cup (smooth, with saucer, coffee surface, green band)
@@ -349,13 +366,13 @@ class World:
     # ---- item lists ----
     def interior(s, standee=0.0, cup=True, extra=(), sitters=True):
         it = [I(s.m_int, gloss=0.08),
-              I(s.floor, s.planks_M, tex=s.t_planks, gloss=0.12),
+              I(s.floor, s.planks_M, tex=s.t_planks, gloss=0.25),
               I(s.menu, T(1.4, 2.3, -3.6), tex=s.t_menu),
-              I(s.wallglow, T(-1.6, 2.4, -3.605), alpha=0.18, shadow=False)]
+              I(s.wallglow, T(-1.6, 2.4, -3.605), alpha=0.10, shadow=False), I(s.backsplash, T(0, 1.45, -3.6), tex=s.t_subway, gloss=0.4)]
         for x in (-1.6, 0.0, 1.6): it.append(I(s.bulb, T(x, 2.72, -1.55), emis=(1.0, 0.92, 0.7), shadow=False))
         if cup:
             it.append(I(s.cup, T(-0.35, 1.08, -1.3), gloss=0.7))
-            it.append(I(s.latte, chain(T(-0.35, 1.08+0.1158, -1.3), Rx(-math.pi/2), Rz(0.5)), tex=s.t_latte, gloss=0.4, shadow=False))
+            it.append(I(s.latte, chain(T(-0.35, 1.08+0.1158, -1.3), Rx(-math.pi/2), Rz(0.5)), tex=s.t_latte, gloss=0.4, shadow=False, no_outline=True))
         if sitters:
             it += s.sitters[0].items(2.0, 0.9, math.pi/2+0.28, 0, 0, sit=1.0)
             it += s.sitters[1].items(3.4, 0.5, -math.pi/2+0.28, 0, 0, sit=1.0)
