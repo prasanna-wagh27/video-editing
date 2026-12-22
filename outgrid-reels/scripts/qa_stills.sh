@@ -6,7 +6,7 @@ DIR=${1%/}; PROPS=${2:-'{}'}; shift 2
 [ -f .browser ] || scripts/find_browser.sh >/dev/null
 BROWSER=$(cat .browser); OUT="$DIR/stills"; mkdir -p "$OUT"
 for f in "$@"; do
-  npx remotion still "$DIR/reel.jsx" "${COMP:-Reel}" "$OUT/f_$f.png" --frame="$f" --public-dir="$DIR/public" --props="$PROPS" --browser-executable="$BROWSER" --log=error >/dev/null
+  npx remotion still "$DIR/reel.jsx" "${COMP:-Reel}" "$OUT/f_$f.png" --frame="$f" --public-dir="$DIR/public" --props="$PROPS" ${GL:+--gl=$GL} --browser-executable="$BROWSER" --log=error >/dev/null
 done
 n=$#; c=$(( n < 4 ? n : 4 )); ins=(); for f in "$@"; do ins+=(-i "$OUT/f_$f.png"); done
 layout=$(python3 -c "print('|'.join(f'{(i%$c)*540}_{(i//$c)*960}' for i in range($n)))")

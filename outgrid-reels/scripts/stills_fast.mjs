@@ -9,9 +9,9 @@ const [dir, out, scale, ...frames] = process.argv.slice(2);
 const browserExecutable = fs.readFileSync('.browser', 'utf8').trim();
 fs.mkdirSync(out, {recursive: true});
 const serveUrl = await bundle({entryPoint: path.resolve(dir, 'reel.jsx'), publicDir: path.resolve(dir, 'public')});
-const composition = await selectComposition({serveUrl, id: process.env.COMP || 'Reel', inputProps: {}, browserExecutable});
+const composition = await selectComposition({serveUrl, id: process.env.COMP || 'Reel', inputProps: {}, browserExecutable, ...(process.env.GL ? {chromiumOptions: {gl: process.env.GL}} : {})});
 for (const f of frames) {
-  await renderStill({serveUrl, composition, frame: Math.min(Number(f), composition.durationInFrames - 1), output: path.join(out, `f_${f}.png`), scale: Number(scale), browserExecutable, inputProps: {}});
+  await renderStill({serveUrl, composition, frame: Math.min(Number(f), composition.durationInFrames - 1), output: path.join(out, `f_${f}.png`), scale: Number(scale), browserExecutable, inputProps: {}, ...(process.env.GL ? {chromiumOptions: {gl: process.env.GL}} : {})});
   process.stdout.write('.');
 }
 console.log(` ${frames.length} stills -> ${out}`);

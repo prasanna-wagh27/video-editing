@@ -18,7 +18,7 @@ for ((a=0; a<TOTAL; a+=CHUNK)); do
   b=$(( a+CHUNK-1 < TOTAL-1 ? a+CHUNK-1 : TOTAL-1 ))
   f=$(printf "%s/part_%03d.mp4" "$TMP" $i)
   for try in 1 2 3; do
-    if npx remotion render "$ENTRY" "$COMP" "$f" --frames="$a-$b" --muted --public-dir="$PUB" --props="$PROPS" --crf=16 --browser-executable="$BROWSER" --log=error >"$TMP/log" 2>&1; then echo "frames $a-$b ok"; break; fi
+    if npx remotion render "$ENTRY" "$COMP" "$f" --frames="$a-$b" --muted --public-dir="$PUB" --props="$PROPS" --crf=16 ${GL:+--gl=$GL} ${CONC:+--concurrency=$CONC} --browser-executable="$BROWSER" --log=error >"$TMP/log" 2>&1; then echo "frames $a-$b ok"; break; fi
     echo "frames $a-$b failed (try $try)"; tail -3 "$TMP/log"; [ $try = 3 ] && exit 1
   done
   echo "file '$f'" >> "$TMP/list.txt"; i=$((i+1))
