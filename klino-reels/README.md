@@ -83,3 +83,7 @@ The brand sheet lists `#00668E` and `#004038`, but the logo itself is `#1FB551`;
 ### Encode
 
 Raw RGB frames piped to FFmpeg: libx264, preset slow, CRF 17, yuv420p, 30 fps, AAC 192k, `+faststart`. Output is about 10 MB for 68 s.
+
+## Car format (3D story reels)
+
+`style3d/` holds a second format copied from Prasanna's "car" reference: the story told in a low-poly 3D cafe and street, with step chips, big counters and word-box subtitles on top. Rendered with a small OpenGL renderer (no browser). Guide: `style3d/README.md`. First reel: `reels/klino-car/out/klino_car_v1.mp4`.
