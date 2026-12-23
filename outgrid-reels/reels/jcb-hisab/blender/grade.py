@@ -58,6 +58,8 @@ def mid(A, B):
     S_ = lambda c, f: cv2.remap(c, x-f[..., 0], y-f[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     a, b = S_(ca, fA), S_(cb, fB); wA = oa.astype(np.float32); wB = ob.astype(np.float32)
     both = oa & ob; far = np.maximum(za, zb) > np.minimum(za, zb)*1.02+.01; wA[both & far & (za > zb)] = 0; wB[both & far & (zb > za)] = 0
+    # same surface but different content (counters, moving shadows): averaging would show both, so take the later frame
+    dif = cv2.GaussianBlur(np.abs(a-b).max(-1), (0, 0), 1.5); chg = cv2.dilate((dif > .07).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0; wA[chg & both & ~far] = 0
     # background samples that land on the soft fringe of a nearer object would leave a ghost outline: use the other frame there
     N_ = lambda z, f: cv2.remap(z, x-f[..., 0], y-f[..., 1], cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
     wA[N_(na, fA) < np.where(oa, za, zb)*.98-.01] *= .02; wB[N_(nb, fB) < np.where(ob, zb, za)*.98-.01] *= .02

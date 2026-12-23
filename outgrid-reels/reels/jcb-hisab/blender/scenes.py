@@ -243,8 +243,15 @@ def bank(loc=(0,0,0)):
     box('dt', (4.2,.09,.09), (0,.12,2.68), AL, e, .006); label('कर्ज विभाग', .17, (0,.05,2.90), (PI/2,0,0), '#ffffff', e, emit=.6, bg='#0f3f9e')
     for i in range(3): box('stp', (5.0+i*.7,.42,.12), (0,-.35-i*.36,.25-i*.10), GR, e, .012)
     box('por', (12,.9,.30), (0,.2,.15), GR, e, .01)
-    for i in range(5):
-        for j in range(2): x = -4.6+i*2.3; box('uw', (1.5,.06,1.1), (x,.68,5.55+j*0), simple('#4a6a88', .1, coat=1) if (i+j) % 3 else emis('#ffd694', 1.3), e, .01); box('uf', (1.62,.10,.08), (x,.66,4.98), WT, e, .01)
+    sky_gl = simple('#22303f', .12, coat=1, emit='#6f8aa6', es=.16, name='uwd'); warm = simple('#caa468', .5, emit='#ffcf8c', es=.75, name='uww'); cur = simple('#b98a52', .9, emit='#ffb870', es=.30, name='uwc'); fr = simple('#e9e6df', .5, name='uwf')
+    for i in range(5):   # upper-floor windows: recessed pane, frame, mullions, some lit with curtains
+        x = -4.6+i*2.3; lit = i % 2 == 1; box('uw', (1.5,.04,1.1), (x,.70,5.55), warm if lit else sky_gl, e, 0)
+        for q in (-.75, 0, .75): box('uv', (.06,.09,1.16), (x+q,.655,5.55), fr, e, .006)
+        for q in (-.55, .22, .55): box('uh', (1.56,.09,.06), (x,.655,5.55+q), fr, e, .006)
+        box('us', (1.76,.24,.07), (x,.60,4.95), GR, e, .01)
+        if lit:
+            for q in (-1, 1):
+                for r_ in range(4): cyl('ucu', (x+q*(.66-r_*.075),.675,5.02), (x+q*(.66-r_*.075),.675,6.08), .034, cur, e, 12)
     for x in (-3.4,3.4): box('pl', (.8,.8,.7), (x,-1.7,.35), GR, e, .03); 
     return e
 def s12(a, b):

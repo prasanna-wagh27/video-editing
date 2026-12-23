@@ -292,7 +292,7 @@ def pump(loc, rot=0, lines=('0.00', '0.00'), price='98.00'):
     """fuel dispenser; returns (empty, list of display text objects)"""
     e = empty('pump', loc, None, (0,0,rot)); W = simple('#f3f1ea', .3, coat=.5, name='pw'); R = simple('#d2271e', .3, coat=.5, name='pr'); B = simple('#123a7a', .3, coat=.5, name='pb'); K = simple('#0a0b0c', .25, name='pk'); LED = emis('#ff5a1a', 5)
     box('base', (.95,.62,.12), (0,0,.06), simple('#55585a', .7), e, .01); box('body', (.86,.52,1.10), (0,0,.67), W, e, .03, seg=3); box('mid', (.88,.54,.10), (0,0,1.25), B, e, .01); box('head', (.92,.50,.62), (0,0,1.60), W, e, .03, seg=3); box('top', (.98,.56,.16), (0,0,1.98), R, e, .03, seg=3)
-    label('डिझेल', .12, (0,-.284,1.98), (math.pi/2,0,0), '#ffffff', e, emit=.6)
+    label('डिझेल', .092, (0,-.284,1.972), (math.pi/2,0,0), '#ffffff', e, emit=.6)
     box('disp', (.76,.02,.46), (0,-.252,1.60), K, e, .008); tx = []
     lab = simple('#d9dde0', .5, emit='#d9dde0', es=.5)
     for i, (nm, val, un) in enumerate((('रक्कम', lines[0], '₹'), ('लिटर', lines[1], 'L'), ('दर', price, '₹/L'))):
