@@ -1,5 +1,5 @@
 """EXR (every 2nd frame) -> full 30 fps graded 1080x1920 clip.
-In-between frames are rebuilt from Cycles' exact motion vectors (forward splat from both neighbours, depth-weighted), then bloom, AgX, rain, upscale, sharpen, grain.
+In-between frames are rebuilt from Cycles' exact motion vectors (forward splat from both neighbours, depth-weighted), or taken from render_extra.sh where motion is too fast for that, then bloom, AgX, rain, upscale, sharpen, grain.
 usage: python3 grade.py <shot> <exr_dir> <out.mp4> | python3 grade.py <shot> <exr_dir> test <out.png> <local_frame>"""
 import sys, os, glob, math, subprocess, numpy as np, cv2, OpenImageIO as oiio, PyOpenColorIO as ocio
 cv2.setNumThreads(2)
@@ -13,9 +13,21 @@ def read(p):
         if n in ('Combined', 'Vector', 'Depth'): d[n] = i.read_image(k, 0, 0, s.nchannels, oiio.FLOAT).reshape(s.height, s.width, s.nchannels)
         k += 1
     i.close(); return d['Combined'][..., :3], d['Vector'], d['Depth'][..., 0]
+def cam_flow(v, z):
+    """motion of the static world: camera rotation terms + parallax terms / depth, fitted robustly to the static pixels"""
+    sky = (v[..., 0] == 0) & (v[..., 1] == 0); H, W = z.shape; y, x = np.mgrid[0:H, 0:W].astype(np.float64); x = (x-W/2)/H; y = (y-H/2)/H; rot = np.stack([np.ones_like(x), x, y, x*x, x*y, y*y], -1); ys, xs = np.nonzero(~sky & (z < 4000))
+    if len(ys) < 3000: return np.zeros_like(v), sky
+    k = slice(None, None, max(1, len(ys)//12000)); ys, xs = ys[k], xs[k]; A = np.concatenate([rot[ys, xs], rot[ys, xs][:, :3]/z[ys, xs][:, None]], 1); V = v[ys, xs].astype(np.float64); w = np.ones(len(ys))
+    for _ in range(12): C = np.linalg.lstsq(A*w[:, None], V*w[:, None], rcond=1e-6)[0]; e = np.linalg.norm(A@C-V, axis=1); w = 1/(1+(e/max(.05, np.median(e)*1.5))**2)
+    return (rot@C[:6]+(rot[..., :3]@C[6:])*np.where(sky, 0, 1/z)[..., None]).astype(np.float32), sky
+def sky_flow(v, z):
+    """Cycles writes a zero vector for sky: give it the camera's rotation"""
+    m, sky = cam_flow(v, z); v = v.copy(); v[sky] = m[sky]; return v
 def near(v, z):
     """vectors on anti-aliased edges are a mix of two surfaces: replace them (and the depth) with the nearest clean foreground pixel in 5x5"""
-    H, W = z.shape; k3 = np.ones((3, 3), np.uint8); g = np.maximum(cv2.dilate(v[..., 0], k3)-cv2.erode(v[..., 0], k3), cv2.dilate(v[..., 1], k3)-cv2.erode(v[..., 1], k3)); bad = g > .6
+    H, W = z.shape; k3 = np.ones((3, 3), np.uint8); v = sky_flow(v, z)
+    k7 = np.ones((7, 7), np.uint8); st = sum(cv2.dilate(v[..., q], k7)-cv2.erode(v[..., q], k7) for q in (0, 1)) < .8; z = np.where(st, cv2.erode(z, k7), z).astype(np.float32)   # depth is dithered behind glass
+    g = np.maximum(cv2.dilate(v[..., 0], k3)-cv2.erode(v[..., 0], k3), cv2.dilate(v[..., 1], k3)-cv2.erode(v[..., 1], k3)); bad = g > .6
     # smooth but fast deformation also has a gradient; only treat it as an edge when it is a step
     bad &= g > 3*cv2.blur(np.minimum(g, 4), (15, 15))*.5
     zg = np.where(bad, 1e9, z).astype(np.float32); zo = np.full_like(z, 1e9); vo = v.copy(); r = 2; zp = np.pad(zg, r, constant_values=1e9); vp = np.pad(v, ((r, r), (r, r), (0, 0)), mode='edge')
@@ -38,10 +50,11 @@ def mid(A, B):
     """frame halfway between A and B. Vector pass: xy = offset from previous position, zw = offset to next (pixels, y up)"""
     H, W = A[2].shape; y, x = np.mgrid[0:H, 0:W].astype(np.float32); R = []
     for F_, sx, sy, k in ((A, SG[0], SG[1], 2), (B, SG[2], SG[3], 0)):
-        c = np.clip(F_[0], 0, 30); c = (c/(1+c)).astype(np.float32); v = np.stack([sx*F_[1][..., k], sy*F_[1][..., k+1]], -1).astype(np.float32); v, z = near(v, np.minimum(F_[2], 5000).astype(np.float32)); R.append([c, *flow_mid(v, z), cv2.erode(z, np.ones((3, 3)))])
+        c = np.clip(F_[0], 0, 30); c = (c/(1+c)).astype(np.float32); v = np.stack([sx*F_[1][..., k], sy*F_[1][..., k+1]], -1).astype(np.float32); v, z = near(v, np.minimum(F_[2], 5000).astype(np.float32)); R.append([c, *flow_mid(v, z), cv2.erode(z, np.ones((5, 5)))])
     (ca, fa, za, oa, na), (cb, fb, zb, ob, nb) = R
     # a hole in one warp is background uncovered or covered by motion: take the flow of the other side there
     fA = np.where(oa[..., None], fa, np.where(ob[..., None], -fb, 0)); fB = np.where(ob[..., None], fb, np.where(oa[..., None], -fa, 0))
+    m5 = lambda f: np.dstack([cv2.medianBlur(np.ascontiguousarray(f[..., q]).astype(np.float32), 5) for q in (0, 1)]); fA, fB = m5(fA), m5(fB)   # vectors seen through glass are noisy
     S_ = lambda c, f: cv2.remap(c, x-f[..., 0], y-f[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     a, b = S_(ca, fA), S_(cb, fB); wA = oa.astype(np.float32); wB = ob.astype(np.float32)
     both = oa & ob; far = np.maximum(za, zb) > np.minimum(za, zb)*1.02+.01; wA[both & far & (za > zb)] = 0; wB[both & far & (zb > za)] = 0
@@ -52,7 +65,8 @@ def mid(A, B):
     o = np.clip((a*wA[..., None]+b*wB[..., None])/(wA+wB)[..., None], 0, .97)
     # re-soften silhouettes that move against their background (the z-buffered edge is hard)
     k3 = np.ones((3, 3), np.uint8); fm = np.where((oa & (~ob | (za <= zb)))[..., None], fA, -fB); g = sum(cv2.dilate(fm[..., q], k3)-cv2.erode(fm[..., q], k3) for q in (0, 1)); e = cv2.GaussianBlur((g > .8).astype(np.float32), (0, 0), .8)[..., None]; e = np.minimum(1, e*1.3)
-    o = o*(1-e)+cv2.GaussianBlur(cv2.medianBlur(o, 3), (0, 0), .75)*e; return o/(1-o)
+    o = o*(1-e)+cv2.GaussianBlur(cv2.medianBlur(o, 3), (0, 0), .75)*e
+    return o/(1-o)
 cfg = ocio.Config.CreateFromFile('/usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/colormanagement/config.ocio')
 def view(look='AgX - Medium High Contrast'):
     dv = ocio.DisplayViewTransform(src='Linear Rec.709', display='sRGB', view='AgX'); p = ocio.LegacyViewingPipeline(); p.setDisplayViewTransform(dv); p.setLooksOverrideEnabled(True); p.setLooksOverride(look); return p.getProcessor(cfg).getDefaultCPUProcessor()
@@ -80,7 +94,7 @@ def main():
     shot, d, out = sys.argv[1:4]; a, b = CUTS[shot]; n = round(b*30)-round(a*30); P = lambda k: f'{d}/{shot}_{k:04d}.exr'
     
     if out == 'test':
-        i = int(sys.argv[5]); k = 1+i; im = read(P(k))[0] if i % 2 == 0 else mid(read(P(k-1)), read(P(k+1))); cv2.imwrite(sys.argv[4], finish(im, shot, i)[..., ::-1]); return
+        i = int(sys.argv[5]); k = 1+i; im = read(P(k))[0] if i % 2 == 0 or os.path.exists(P(k)) else mid(read(P(k-1)), read(P(k+1))); cv2.imwrite(sys.argv[4], finish(im, shot, i)[..., ::-1]); return
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{TW}x{TH}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-crf', '9', '-preset', 'fast', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE); cur = None; cache = {}
     def get(k):
         if k not in cache:
@@ -88,6 +102,6 @@ def main():
             cache[k] = read(P(k))
         return cache[k]
     for i in range(n):
-        k = 1+i; im = get(k)[0] if i % 2 == 0 else mid(get(k-1), get(k+1)); ff.stdin.write(finish(im, shot, i).tobytes())
+        k = 1+i; im = get(k)[0] if i % 2 == 0 or os.path.exists(P(k)) else mid(get(k-1), get(k+1)); ff.stdin.write(finish(im, shot, i).tobytes())
     ff.stdin.close(); ff.wait(); print(shot, n, 'frames ->', out)
 if __name__ == '__main__': main()
