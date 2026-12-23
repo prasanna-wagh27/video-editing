@@ -270,3 +270,15 @@ scripts/render_encode.sh reels/<name> <name>_v1 '{"font":"anek"}' 3 16 26 45
 | "New voiceover" | replace `public/vo.mp3`, rerun `vo_pauses.sh`, update SEGS, CUTS, cues |
 | "Change the brand look" | `Mark`, `Lockup`, `Watermark`, `BrandOutro` in the kit (affects all reels) |
 | "Make a new video" | `scripts/new_reel.sh`, then §4–§8 |
+
+## 11. Realistic 3D look (Blender Cycles, no GPU): copy from `reels/jcb-hisab/`
+
+Use when the user wants *realistic* rather than vector/iso. Everything is code; budget 12-17 s per rendered frame on 4 CPU cores (a 68 s reel is 3-4 h, resumable).
+
+- **Setup:** `pip install bpy opencv-python-headless OpenImageIO opencolorio` (PyPI; blender.org is blocked). Software EEVEE is slower than Cycles here.
+- **Models:** machines and props are procedural (`blender/jcb.py`, `env.py`, helpers in `lib.py`). People are Microsoft Rocketbox avatars + clips (MIT) via `people.py`; trees are ez-tree (MIT); textures ambientCG (CC0).
+- **Text inside the 3D world:** Blender text does not shape Devanagari. Use `label()` (PIL + raqm texture).
+- **Shots:** one function per shot in `scenes.py`, keyed to VO seconds. Stills first: `python3 scenes.py s05 still out.png 16.2 540 32`. Then `render_all.sh <exr_root>` renders every 2nd frame at 720x1280, 8 spp + OIDN with Depth and Vector passes.
+- **Post:** `grade.py` rebuilds in-between frames from the exact motion vectors, then bloom, AgX, upscale, rain, grain. Check one odd frame of every shot with fast hands (`... test out.png 7`).
+- **Overlay:** `overlay/build.py` writes a transparent HyperFrames composition from `captions.json`; snapshot over stills (`hyperframes snapshot --at ...`), render with `--format png-sequence`. Run long renders as a tracked background task: HyperFrames cancels itself when its parent shell exits. Hind shows Marathi digits as 1,2,3 here; Anek Devanagari shows १,२,३.
+- **Sound:** `sound.py` mixes the VO, recorded beds in `audio/` and the synthesized hits; target -14 LUFS, -1.5 dB peak. Then `assemble.sh`.
