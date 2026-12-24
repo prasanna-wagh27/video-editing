@@ -3,7 +3,7 @@
 # X = windows of real in-between frames (local frame f0 even, f1, step 2) where motion is too fast for motion-vector in-betweens
 B=$(dirname "$(readlink -f "$0")"); O=$1; shift; export SHOTS=$B/shots.json; mkdir -p $O/exr $O/clips; G=$B/../../jcb-hisab/blender/grade.py
 L=${*:-s01 s03 s08 s02 s04 s05 s09 s11 s13 s15 s17 s18 s19 s10 s12 s06 s07 s14 s16}
-declare -A X=([s04]="8 52" [s09]="2 24" [s17]="12 60;84 114" [s18]="26 46" [s19]="2 40")
+declare -A X=([s10]="34 60" [s04]="8 52" [s09]="2 24" [s17]="12 60;84 114" [s18]="26 46" [s19]="2 40")
 r(){ for t in 1 2 3; do python3 $B/scenes.py $1 render $O/exr/$1 720 1280 8 $2 < /dev/null 2>&1 | grep -vE "^$|Fra:|Saved|CUEW|FBX ver" | tee -a $O/exr/$1.log | grep -q DONE && return 0; done; return 1; }
 for s in $L; do
   [ -f $O/exr/$s.done ] || { ok=1; r $s "" || ok=0; IFS=';' read -ra W <<< "${X[$s]}"; for w in "${W[@]}"; do r $s "$w 2" || ok=0; done; [ $ok = 1 ] && touch $O/exr/$s.done || echo "RENDER_FAILED $s" >> $O/progress.txt; }
