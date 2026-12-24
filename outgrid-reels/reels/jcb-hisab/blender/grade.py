@@ -5,6 +5,8 @@ import sys, os, glob, math, subprocess, numpy as np, cv2, OpenImageIO as oiio, P
 cv2.setNumThreads(2)
 CUTS = dict(s01=(0,3.28), s02=(3.28,6.15), s03=(6.15,10.24), s04=(10.24,15.25), s05=(15.25,18.16), s06=(18.16,20.78), s07=(20.78,23.66), s08=(23.66,26.03), s09=(26.03,31.1), s10=(31.1,34.58), s11=(34.58,37.2), s12=(37.2,40.78), s13=(40.78,45.14), s14=(45.14,48.66), s15=(48.66,52.67), s16=(52.67,55.02), s17=(55.02,58.4), s18=(58.4,61.04), s19=(61.04,67.7))
 EXPO = dict(s14=.25, s15=.45, s12=.25, s18=.35, s19=.2, s17=.05); RAIN = {'s14': 1.0, 's15': .9}; TW, TH = 1080, 1920
+if os.environ.get('SHOTS'):   # other reels: json with cuts / expo / rain
+    import json; _s = json.load(open(os.environ['SHOTS'])); CUTS = {k: tuple(v) for k, v in _s['cuts'].items()}; EXPO = _s.get('expo', {}); RAIN = _s.get('rain', {})
 def read(p):
     i = oiio.ImageInput.open(p); d = {}
     k = 0
