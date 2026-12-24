@@ -282,3 +282,9 @@ Use when the user wants *realistic* rather than vector/iso. Everything is code; 
 - **Post:** `grade.py` rebuilds in-between frames from the exact motion vectors, then bloom, AgX, upscale, rain, grain. Check one odd frame of every shot with fast hands (`... test out.png 7`).
 - **Overlay:** `overlay/build.py` writes a transparent HyperFrames composition from `captions.json`; snapshot over stills (`hyperframes snapshot --at ...`), render with `--format png-sequence`. Run long renders as a tracked background task: HyperFrames cancels itself when its parent shell exits. Hind shows Marathi digits as 1,2,3 here; Anek Devanagari shows १,२,३.
 - **Sound:** `sound.py` mixes the VO, recorded beds in `audio/` and the synthesized hits; target -14 LUFS, -1.5 dB peak. Then `assemble.sh`.
+
+### 11.1 Second reel in this look: `reels/boring-business/`
+- New reel = `blender/shots.json` (cuts, exposure) + `blender/sets.py` (café, store, street, godown, tempo, factory, phone, cages, scale) + `blender/scenes.py` (one function per shot). It imports lib/env/jcb/people from `jcb-hisab/blender`; `grade.py` reads the cuts through the `SHOTS` env variable.
+- `scenes.py` `FAST` = shots with small fast objects (hearts, confetti, falling cash, flipping pages): every frame is rendered. `render_all.sh` `X` = short windows of real in-betweens (fast push-ins past thin bars, flicker, driving vehicles). ~1,250 frames at 720×1280, 8 spp ≈ 4.5 h on 4 CPU cores.
+- Studio lights must be hidden from glass (`sets.light` turns off glossy/transmission rays) or shop windows show white squares. Interiors need a ceiling even when the roof is rarely in frame.
+- Phone screens: `ui/build.mjs` (HTML → Playwright PNG), scrolled by keying the Mapping node. Never draw a real app's logo.
