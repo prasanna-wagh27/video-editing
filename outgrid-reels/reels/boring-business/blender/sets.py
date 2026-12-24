@@ -236,6 +236,7 @@ def gala(open_=1.0, fill=.9, lit=1.0, piles=0):
     for s in (-1, 1): box('gd', (.07,.10,3.1), (s*1.76,.10,1.55), STEEL(), None, .004)
     plane('gf', -4.4, 4.4, 0, 6, .10, textured('plaster-color.jpg', None, .35, .8, '#8f8a80', 1.0, 'FLAT')); box('stp', (3.9,.55,.10), (0,-.25,.05), STONE('#a49d92'), None, .01); box('ib', (8.8,.1,4), (0,5.4,2), PLAS('#93a9b3'), None, 0)
     for s in (-1, 1): box('is', (.1,5.4,4), (s*2.5,2.8,2), PLAS('#93a9b3'), None, 0)
+    c = box('ic', (5.2,5.5,.06), (0,2.8,4.0), PLAS('#7d8f98'), None, 0); c.visible_shadow = c.visible_diffuse = c.visible_glossy = c.visible_transmission = False   # seen by the camera only, so the light inside stays
     if fill: rack((-1.2,4.75,.1), 0, 2.2, seed=8, fill=fill); rack((1.25,4.75,.1), 0, 2.2, seed=9, fill=fill); rack((-2.0,2.9,.1), PI/2, 2.3, seed=10, fill=fill); rack((2.0,2.9,.1), -PI/2, 2.3, seed=11, fill=fill)
     if lit: tubelight((-.5,1.6,3.3), 1.2, 0, 10*lit, 34*lit); tubelight((.5,3.6,3.3), 1.2, 0, 10*lit, 34*lit)
     s = empty('sg', (0,-.03,3.78), None, (PI/2,0,0)); box('sb', (3.3,.74,.05), (0,0,0), simple('#f3efe2', .6, name='sgn'), s, .01); label('बॉक्स सप्लाय', .40, (0,.02,.028), (0,0,0), '#1f3f7a', s)
