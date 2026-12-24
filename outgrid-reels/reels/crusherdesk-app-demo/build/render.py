@@ -10,11 +10,11 @@ TOP, BOT, CAPY = 130, 1690, 1722
 Z0 = 0.932
 rd = lambda p: cv2.imread(f'{S}/L/{p}', -1)
 pre = lambda im: (im[..., :3].astype(np.float32) * (im[..., 3:] / 255.0).astype(np.float32), (im[..., 3] / 255.0).astype(np.float32))
-PH, PA = pre(rd('phone.png')); MA = rd('mask.png')[..., 3] / np.float32(255)
+PH, PA = pre(rd('phone.png')); MA = cv2.resize(rd('mask.png')[..., 0], (726, 1622), interpolation=cv2.INTER_AREA) / np.float32(255)
 HEAD = pre(rd('head.png')); ENDL = [pre(rd(f'end{i}.png')) for i in range(5)]
 BG = np.empty((H, W, 3), np.float32); BG[:] = (229, 235, 236)
 yy = np.arange(H, dtype=np.float32)
-FADE = (np.clip((yy - TOP + 14) / 34, 0, 1) * np.clip((BOT + 22 - yy) / 34, 0, 1))[:, None, None]
+FADE = (np.clip((yy - TOP + 20) / 22, 0, 1) * np.clip((BOT + 22 - yy) / 34, 0, 1))[:, None, None]
 CAPS = json.load(open(f'{S}/caps.json'))   # [{a, b, words:[{w, t}]}] seconds
 CA = [c['a'] for c in CAPS]
 ease = lambda x: (lambda x: x * x * x * (x * (6 * x - 15) + 10))(min(1, max(0, x)))
