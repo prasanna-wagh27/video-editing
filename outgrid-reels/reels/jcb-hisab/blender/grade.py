@@ -71,7 +71,7 @@ def mid(A, B):
     k3 = np.ones((3, 3), np.uint8); fm = np.where((oa & (~ob | (za <= zb)))[..., None], fA, -fB); g = sum(cv2.dilate(fm[..., q], k3)-cv2.erode(fm[..., q], k3) for q in (0, 1)); e = cv2.GaussianBlur((g > .8).astype(np.float32), (0, 0), .8)[..., None]; e = np.minimum(1, e*1.3)
     o = o*(1-e)+cv2.GaussianBlur(cv2.medianBlur(o, 3), (0, 0), .75)*e
     return o/(1-o)
-cfg = ocio.Config.CreateFromFile('/usr/local/lib/python3.13/dist-packages/bpy/5.3/datafiles/colormanagement/config.ocio')
+import importlib.util; cfg = ocio.Config.CreateFromFile(importlib.util.find_spec('bpy').submodule_search_locations[0]+'/5.3/datafiles/colormanagement/config.ocio')   # wherever pip put bpy
 def view(look='AgX - Medium High Contrast'):
     dv = ocio.DisplayViewTransform(src='Linear Rec.709', display='sRGB', view='AgX'); p = ocio.LegacyViewingPipeline(); p.setDisplayViewTransform(dv); p.setLooksOverrideEnabled(True); p.setLooksOverride(look); return p.getProcessor(cfg).getDefaultCPUProcessor()
 CPU = view()
