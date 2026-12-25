@@ -48,6 +48,21 @@ def bag(a, side='R', col='#8a4b2a', rot=0):
     e = in_hand(a, side); e.rotation_euler = (0,0,rot); m = simple(col, .6, name='bag'+col); box('bg', (.12,.34,.24), (0,.0,-.31), m, e, .03); box('bf', (.125,.345,.02), (0,0,-.20), simple('#2b1d14', .6, name='bagd'), e, .008)
     for x in (-.035,.035): tube('bh', [(x,-.09,-.20),(x,-.06,-.07),(x,.06,-.07),(x,.09,-.20)], .008, simple('#2b1d14', .6, name='bagd'), e, 3)
     return e
+def grip(e, a, rot, frame, off, size, spread=.028, back=.05, up=.11):
+    """both hands pressed on the sides of a box that rides with the chest. off = box bottom centre in the avatar's own frame at `frame`; returns the carrier empty and the box position in it"""
+    C.scene.frame_set(int(frame)); dg = C.evaluated_depsgraph_get(); ae = a.evaluated_get(dg); mw = ae.matrix_world; R = Matrix.Rotation(-rot, 3, 'Z')
+    hd = lambda n: mw@ae.pose.bones['Bip01 '+n].head; sp = hd('Spine2'); W0 = e.evaluated_get(dg).matrix_world@Vector(off); B = R@(W0-sp)
+    cr = empty('cr'); cr.rotation_euler = (0,0,rot); c = cr.constraints.new('COPY_LOCATION'); c.target = a; c.subtarget = 'Bip01 Spine2'
+    def aim(b, child, tgt):
+        v = b.bone.matrix_local.inverted()@child.bone.head_local; i = max(range(3), key=lambda q: abs(v[q])); c = b.constraints.new('DAMPED_TRACK'); c.target = tgt; c.track_axis = ('TRACK_' if v[i] > 0 else 'TRACK_NEGATIVE_')+'XYZ'[i]
+    for sd, s in (('L', 1), ('R', -1)):
+        U, F_, H = (a.pose.bones[f'Bip01 {sd} {n}'] for n in ('UpperArm', 'Forearm', 'Hand'))
+        for b in [U]+list(U.children_recursive):
+            for c in list(b.constraints): b.constraints.remove(c)
+        S = R@(hd(f'{sd} UpperArm')-sp); l1 = (hd(f'{sd} Forearm')-hd(f'{sd} UpperArm')).length; l2 = (hd(f'{sd} Hand')-hd(f'{sd} Forearm')).length
+        W = B+Vector((s*(size[0]/2+spread), back, up)); D_ = W-S; d = min(D_.length, (l1+l2)*.985); u = D_.normalized(); W = S+u*d; k = (l1*l1-l2*l2+d*d)/(2*d); h = math.sqrt(max(0, l1*l1-k*k)); p = Vector((s*.30, .55, -1)); p = (p-u*p.dot(u)).normalized()
+        E = empty('el', S+u*k+p*h, cr); T = empty('wr', W, cr); G = empty('fg', W+Vector((-s*.025, -.30, .02)), cr); aim(U, F_, E); aim(F_, H, T); aim(H, next(c for c in H.children if 'Finger2' in c.name), G)
+    return cr, B
 def texting(e, a, start, off=70, clip='m_cell_phone_textmessage'):
     """arms and hands from the texting clip on top of whatever the body does; phone in the right hand"""
     o2, a2 = people.imp(f'{people.P}/anim/{clip}.fbx'); drv = next(o for o in o2 if o.type == 'ARMATURE'); act = next(x for x in a2 if x.name.startswith('Bip01') and 'Footsteps' not in x.name)

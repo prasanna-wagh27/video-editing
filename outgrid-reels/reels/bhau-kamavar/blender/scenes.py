@@ -14,9 +14,9 @@ def drop(o, t, h=.5, d=.20):
     for ff, v in ((f-d*30-1, 0), (f-d*30, 1)): o.scale = tuple(a*v for a in s0); o.keyframe_insert('scale', frame=ff)
 def carry(who, clip, loc, rot, start, off, k=0, n=1, z=.98, y=-.31, nf=None, phase=0, speed=1.0):
     """avatar with a carton in front of the belly; walks when nf is given"""
-    e, a, o = walk(who, clip, loc, rot, start, nf, phase, speed) if nf else P(who, clip, loc, rot, start, off); X, Y, Z = SZ[k]; c = carton((0,y,z), 0, k, e)
-    for i in range(1, n): carton((.01*i,y,z+i*(Z+.001)), .05*i, k, e)
-    hold(a, c, (X/2+.02, .05, .06), (-X/2-.02, .05, .06)); return e, a, o
+    e, a, o = walk(who, clip, loc, rot, start, nf, phase, speed) if nf else P(who, clip, loc, rot, start, off); X, Y, Z = SZ[k]; cr, B = grip(e, a, rot, start, (0, -.13-Y/2, z), (X, Y, Z))
+    for i in range(n): carton((B[0]+.01*i, B[1], B[2]+i*(Z+.001)), .05*i, k, cr)
+    return e, a, o
 def sitter(loc, rot, start, seat=None, pitch=1.0, phone=True, yaw=-.30):
     """the cousin sitting, busy with the phone"""
     e, a, o = P(BRO, 'm_sit_chair_idle_relaxed_01', loc, rot, start, 30)
@@ -103,7 +103,7 @@ def s14(a, b):
     for i in range(8): o = sack((-.14+r.normal(0,.03), -.35+r.normal(0,.02), .10+i*.262), r.normal(0,.05)+PI*(i % 2), i % 4, None, True); drop(o, 30.35+i*.25, .9, .20)
     light('AREA', (-1.9,-3.9,2.8), 150, '#fff0dc', 2.2, (0,-.4,1.1)); camera([(F(a), (.35,-4.9,1.35), (.04,-.2,1.20)), (F(b), (.0,-4.45,1.38), (.03,-.2,1.32))], 31, 4.5, 4.0)
 def s15(a, b):
-    dukan((9,0)); sky(sun=False, **DAY); n = int((b-a)*30)+4; e, k, _ = carry(W1, 'm_walk_neutral_01', (-1.05,2.0,0), .22, F(a), 0, 2, 1, .90, nf=n, phase=3, speed=.72); e, k, _ = carry(W2, 'f_walk_neutral_01', (.95,1.25,0), -.16, F(a), 0, 1, 1, 1.0, nf=n, phase=14, speed=.62)
+    dukan((9,0)); sky(sun=False, **DAY); n = int((b-a)*30)+4; e, k, _ = carry(W1, 'm_walk_neutral_01', (-.22,2.0,0), -.02, F(a), 0, 2, 1, .90, nf=n, phase=3, speed=.72); e, k, _ = carry(W2, 'f_walk_neutral_01', (.95,1.25,0), -.16, F(a), 0, 1, 1, 1.0, nf=n, phase=14, speed=.62)
     light('AREA', (-1.9,-3.9,2.8), 160, '#fff0dc', 2.2, (0,0,1.1)); camera([(F(a), (.35,-4.0,1.30), (.05,1,1.75)), (F(b), (-.05,-4.9,1.40), (.02,0,1.42))], 30, 5.6, 4.6)
 def s16(a, b):
     dukan((12,40)); sky(sun=False, **DAY); chair((.10,2.25,0), 0, None, '#b8322a', plastic=True); sitter((.10,2.15,-.02), 0, F(a)); e, k, _ = P(W1, 'm_gestic_listen_deny_03', (-.40,-1.1,0), .30, F(a), 6); look(k, .30, .02, .35); e, k, _ = P(W2, 'f_gestic_listen_deny_01', (.42,-1.1,0), -.30, F(a), 6); look(k, -.30, -.02, -.35)
