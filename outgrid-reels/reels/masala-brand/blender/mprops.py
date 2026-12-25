@@ -49,13 +49,13 @@ def powder(col):
         n = N('pwd'+col); v = n.coord('Object'); c = srgb(col); n1 = n.noise(35, 6, .75, v); n2 = n.noise(420, 3, .7, v); d = tuple(q*.45 for q in c[:3])+(1,); l = tuple(min(1, q*1.45+.01) for q in c[:3])+(1,)
         n.p(Base_Color=n.mix(n.math('MULTIPLY', n.ramp(n2, .3, .7), .6), n.mix(n1, d, c), l), Roughness=.97, Specular_IOR_Level=.1); n.bump(n.math('ADD', n.math('MULTIPLY', n1, .7), n.math('MULTIPLY', n2, .35)), .8, .010); return n.m
     return mat(('pwd', col), f)
-def heap(loc, r, h, col, parent=None, seed=0, sharp=1.25):
-    """loose powder cone, base at loc"""
+def heap(loc, r, h, col, parent=None, seed=0, sharp=1.25, fit=False):
+    """loose powder cone, base at loc; fit=True keeps the outer edge an exact circle of radius r (for bowls)"""
     na, nr = 64, 22; rg = np.random.default_rng(seed); ph = rg.uniform(0, 6, 6); V, F_ = [(0,0,h)], []
     for j in range(1, nr+1):
         t = j/nr
         for i in range(na):
-            a = 2*PI*i/na; k = 1+.05*math.sin(2*a+ph[0])+.035*math.sin(5*a+ph[1])+.02*math.sin(9*a+ph[2]); z = h*(math.sqrt((1-t)**2*sharp**2*.64+.012)-.11*(1-0*t))/(math.sqrt(sharp**2*.64+.012)-.11); q = noise.noise(Vector((math.cos(a)*t*4+seed, math.sin(a)*t*4, 0)))*h*.05
+            a = 2*PI*i/na; k = 1+.05*math.sin(2*a+ph[0])+.035*math.sin(5*a+ph[1])+.02*math.sin(9*a+ph[2]); k = 1+(k-1)*(1-t**3) if fit else k; z = h*(math.sqrt((1-t)**2*sharp**2*.64+.012)-.11*(1-0*t))/(math.sqrt(sharp**2*.64+.012)-.11); q = noise.noise(Vector((math.cos(a)*t*4+seed, math.sin(a)*t*4, 0)))*h*.05
             V.append((r*t*k*math.cos(a), r*t*k*math.sin(a), max(0, z+q*(t < .97)*(t > .1))))
     for i in range(na): F_.append((0, 1+i, 1+(i+1) % na))
     for j in range(nr-1):
@@ -64,7 +64,7 @@ def heap(loc, r, h, col, parent=None, seed=0, sharp=1.25):
 def bowl(loc, r=.10, m=None, parent=None, h=None):
     h = h or r*.55; m = m or BRASS(); return revolve('bowl', [(.001,.004),(r*.45,.004),(r*.75,h*.30),(r*.95,h*.75),(r,h),(r*1.03,h),(r*1.03,h*.96),(r*.80,h*.26),(r*.50,0),(.001,0)], m, parent, 48, loc, axis='Z', angle=60)
 def bowl_of(loc, r, col, seed=0, parent=None, m=None, k=1.0):
-    e = empty('bo', loc, parent); bowl((0,0,0), r, m, e); heap((0,0,r*.36), r*.90, r*.70*k, col, e, seed); return e
+    e = empty('bo', loc, parent); bowl((0,0,0), r, m, e); heap((0,0,r*.36), r*.917, r*.70*k, col, e, seed, fit=True); return e
 def chilli_mesh(j=0):
     k = ('chl', j)
     if k in MESHC and MESHC[k].name in D().meshes: return MESHC[k]

@@ -217,14 +217,14 @@ def s26(a, b):
     m = label('बंद', .46, (0,.02,2.32), (PI/2,0,-.0), '#c0261b', None, border='#c0261b', bg='#d9d6cc', rough=.8, pad=(.4,.12)); m.rotation_euler = (PI/2,-.12,0); J.popin(m, F(60.66), 4)
     P(HERO, 'm_gestic_listen_sad_01', (-.05,-1.75,0), .25, F(a), 10); key_((-2.6,-5.0,3.0), 130, '#e6eaee', tgt=(0,-1.5,1.3)); camera([(F(a), (.75,-5.3,1.52), (0,-.9,1.62)), (F(b), (.15,-6.9,1.62), (0,-.6,1.98))], 31, 5.6, fo(0,-1.6,1.5))
 def s27(a, b):
-    shed(9, 7, 4.4, None, e_=55); sky(**IN); grinder((.12,.60,0), 0); box('stl', (.62,.50,.04), (0,.10,.24), WOOD('#8f6238', 3), None, .006); [box('sl', (.05,.05,.22), (x,y+.10,.11), WOOD('#8f6238', 3), None, .004) for x in (-.25,.25) for y in (-.18,.18)]; bowl((0,.20,.26), .19, BRASS()); h = heap((0,.20,.30), .175, .17, RED, None, 2)
-    for t, s in ((a,.45),(b,1.12)): h.scale = (min(1.0, .62+.38*s),min(1.0, .62+.38*s),s); h.keyframe_insert('scale', frame=F(t))
-    linear(h); n = N('fall'); v = n.coord('Object'); n.p(Base_Color=srgb('#b01c0c'), Roughness=.95); st = revolve('st', [(.001,.36),(.020,.36),(.017,.42),(.021,.48),(.022,.54),(.034,.605),(.001,.605)], powder(RED), None, 28, (0,.18,0), axis='Z'); r = np.random.default_rng(3)
+    shed(9, 7, 4.4, None, e_=55); sky(**IN); grinder((.12,.60,0), 0); box('stl', (.50,.60,.04), (0,.17,.24), WOOD('#8f6238', 3), None, .006); [box('sl', (.05,.05,.22), (x,y+.10,.11), WOOD('#8f6238', 3), None, .004) for x in (-.20,.20) for y in (-.18,.14)]; bowl((0,.28,.26), .19, BRASS()); h = heap((0,.28,.3284), .1742, .145, RED, None, 2, fit=True)
+    for t, s in ((a,.45),(b,1.12)): h.scale = (1,1,s); h.keyframe_insert('scale', frame=F(t))
+    linear(h); n = N('fall'); v = n.coord('Object'); n.p(Base_Color=srgb('#b01c0c'), Roughness=.95); st = revolve('st', [(.001,.36),(.020,.36),(.017,.42),(.021,.48),(.022,.54),(.034,.605),(.001,.605)], powder(RED), None, 28, (0,.29,0), axis='Z'); r = np.random.default_rng(3)
     for q in range(int((b-a)*30)+2): st.scale = (1+.06*r.normal(),1+.06*r.normal(),1); st.rotation_euler = (0,0,q*1.7); st.keyframe_insert('scale', frame=1+q); st.keyframe_insert('rotation_euler', frame=1+q)
     seeds((0,.2,.42), 1, .01, '#b01c0c'); g = [link(D().objects.new('gr', MESHC[('seed','#b01c0c',1.0)])) for i in range(170)]
     for i, o in enumerate(g):
         ph = r.uniform(0, 1); an = r.uniform(0, 6.28); w = abs(r.normal(0,.030)); o.scale = (r.uniform(.0014,.0032),)*3
-        for q in range(int((b-a)*30)+2): u = (q/11+ph) % 1; o.location = (w*u*math.cos(an)*1.4+.03*math.cos(an),.18+w*u*math.sin(an)*1.4+.03*math.sin(an),.60-.20*u*u-.02*u); o.keyframe_insert('location', frame=1+q)
+        for q in range(int((b-a)*30)+2): u = (q/11+ph) % 1; o.location = (w*u*math.cos(an)*1.4+.03*math.cos(an),.29+w*u*math.sin(an)*1.4+.03*math.sin(an),.60-.20*u*u-.02*u); o.keyframe_insert('location', frame=1+q)
         linear(o)
     key_((-1.1,-1.6,1.7), 45, tgt=(0,.2,.5), s=1.0); key_((1.4,-1.2,1.3), 22, '#dfe8ff', 1.0, (0,.2,.5)); camera([(F(a), (-.42,-1.28,.92), (0,.2,.50)), (F(b), (.18,-1.12,.86), (0,.2,.47))], 33, 4, fo(0,.12,.42))
 def s28(a, b):
