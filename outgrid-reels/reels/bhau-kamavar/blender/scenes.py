@@ -145,7 +145,7 @@ def s21(a, b):
     for i in range(7): box('b', (.040,.016,.0458), (.0,-.0,.023+i*.046), R_ if i % 2 == 0 else Wt, bar, .003)
     ang = lambda v: (0, v, 0)
     for f, v in ((F(a), 0), (F(49.33), 0), (F(49.52), -PI/2-.05), (F(49.60), -PI/2+.04), (F(49.68), -PI/2)): pass
-    h = heart((0,0,0), .070, None, (0,0,0)); L = label('नातं', .040, (0,-.030,.002), (PI/2,0,0), '#ffffff', None); L.parent = None; hh = empty('hh', (0,0,.072)); h.parent = hh; h.location = (0,0,0); L.parent = hh; L.location = (0,-.036,.004)
+    h = heart((0,0,0), .070, None, (0,0,0)); L = label('नातं', .040, (0,-.030,.002), (PI/2,0,0), '#ffffff', None); L.parent = None; hh = empty('hh', (0,0,.072)); h.parent = hh; h.location = (0,0,0); L.parent = hh; L.location = (0,-.0132,.004)
     key(hh, 'location', [(F(a), (-.30,-.26,.072)), (F(48.45), (-.27,-.26,.072)), (F(49.32), (-.105,-.26,.072)), (F(49.46), (-.085,-.26,.072)), (F(49.62), (-.150,-.26,.072)), (F(49.85), (-.185,-.26,.072)), (F(b), (-.30,-.26,.072))]); key(hh, 'rotation_euler', [(F(48.45), (0,0,0)), (F(49.32), (0,.10,0)), (F(49.50), (0,-.22,0)), (F(49.85), (0,.06,0)), (F(b), (0,0,0))])
     bar.rotation_euler = (0,0,0); [(setattr(bar, 'rotation_euler', (q,0,0)), bar.keyframe_insert('rotation_euler', frame=f)) for f, q in ((F(a),0),(F(49.18),0),(F(49.36),PI/2+.05),(F(49.44),PI/2-.05),(F(49.52),PI/2))]
     bg = label('नातं = नोकरी नाही', .046, (.30,-.34,.0016), (0,0,0), '#ffffff', None, bg='#d3322a', pad=(.4,.14)) if False else None
