@@ -3,7 +3,7 @@ Times are absolute voiceover seconds. Shots in FAST are rendered at every frame,
 import sys, os, json, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sets import *
 CUTS = {k: tuple(v) for k, v in json.load(open(HERE+'/shots.json'))['cuts'].items()}; CUTS['photo'] = (0, 1); FAST = {'s07', 's13', 's14'}
-PH = ((.015,-.085,.045), (.60,0,0)); T0 = 0; OWN, BRO, W1, W2, ELD = 'sachin', 'v17', 'w02', 'f09', 'kaka'
+PH = ((.015,-.085,.045), (.60,0,0)); T0 = 0; OWN, BRO, W1, W2, ELD = 'sachin', 'v17', 'w02', 'f09', 'kaka2'
 def F(t): return (t-T0)*30+1
 def pop(o, t, d=.2, s=1.0): J.popin(o, F(t), d*30, s)
 def drop(o, t, h=.5, d=.20):
