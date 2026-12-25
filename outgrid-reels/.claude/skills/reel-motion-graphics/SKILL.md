@@ -295,4 +295,5 @@ Use when the user wants *realistic* rather than vector/iso. Everything is code; 
 - `look()` turns the head: every bone under the head needs the same turn, or the lips and jaw stay behind. Zoom into a face at 720 px before starting the full render.
 - Walking people close to the camera need every frame rendered (`X` in `render_all.sh`): motion-vector in-betweens leave jagged legs.
 - Text labels on objects sit within ~1 mm of the surface, otherwise their shadow looks like doubled letters.
+- Casting for Marathi reels: dress people as in everyday Maharashtra. For an older relative use `kaka2` (shirt, trousers, moustache; `prep_kaka2.py`), not `kaka` (long kurta + round cap): the client rejected that look.
 - Before the full render, look at 3 crops per shot (start, middle, end) for: people walking through furniture, one person hiding another, props floating off hands.
