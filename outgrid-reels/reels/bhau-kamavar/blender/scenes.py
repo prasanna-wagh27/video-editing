@@ -81,7 +81,7 @@ def s11(a, b):
     lk = padlock(B, (0,-.055,-.02), 3.4); J.popin(lk, F(24.06), 5, 3.4); light('AREA', (-1.6,-3.6,2.5), 115, '#fff0dc', 1.8, (0,-1.1,1.4)); camera([(F(a), (-.25,-3.25,1.55), (.08,-1.1,1.58)), (F(b), (.05,-2.85,1.58), (.10,-1.1,1.62))], 34, 2.8, 1.9)
 def s12(a, b):
     home(night=True); sky(6, 240, .03, sun=False); light('AREA', (0,-1.2,3.1), 120, '#ffd9ba', 2.4, (0,.6,.9)); light('AREA', (2.4,-3.4,2.0), 70, '#ff8a68', 1.4, (0,-.4,1.2)); light('AREA', (-2.2,-4.2,2.4), 85, '#ffe2c8', 2.0, (0,-.4,1.1))
-    e, k, _ = P(ELD, 'm_gestic_talk_excited_01', (.62,-.62,0), -1.15, F(a), 30); look(k, -1.15, .0, 0); e, k, _ = P(BRO, 'm_gestic_talk_nervous_01', (.95,.18,0), -.80, F(a), 30); look(k, -.8, 0, 0); e, k, _ = P(OWN, 'm_gestic_shrug_01', (-.68,-.72,0), 1.05, F(a), 6); look(k, 1.05, .06, 0); e, k, _ = P('v20', 'm_gestic_talk_right_01', (-.55,.42,0), .70, F(a), 30); look(k, .7, 0, 0)
+    e, k, _ = P(ELD, 'm_gestic_talk_excited_01', (.52,-.72,0), -1.15, F(a), 30); look(k, -1.15, .0, 0); e, k, _ = P(BRO, 'm_gestic_talk_nervous_01', (1.16,.02,0), -.90, F(a), 30); look(k, -.9, 0, 0); e, k, _ = P(OWN, 'm_gestic_shrug_01', (-.78,-.72,0), 1.05, F(a), 6); look(k, 1.05, .06, 0); e, k, _ = P('v20', 'm_gestic_talk_right_01', (-.24,.02,0), .55, F(a), 30); look(k, .55, 0, 0)
     camera([(F(a), (.4,-4.35,1.42), (.02,-.3,1.30)), (F(b), (-.25,-3.75,1.48), (.04,-.4,1.32))], 32, 4, 3.6)
 def s13(a, b):
     bokeh_room('#7d7484', seed=7); sky(20, 212, .10, dust=2, clouds=.5, sun_strength=3.0); table(1.9, 1.0); fr = empty('pf', (0,.0,.255), None, (PI/2-.17,0,0)); W_, H_ = .62, .44; F_ = WOOD('#5b3520', 3, .35)
