@@ -1,0 +1,12 @@
+#!/bin/bash
+# resumable render + grade: finished frames are skipped. usage: render_all.sh <work_dir> [shots...]
+# X = windows of real in-between frames (local frame f0 even, f1, step 2) where motion is too fast for motion-vector in-betweens
+B=$(dirname "$(readlink -f "$0")"); O=$1; shift; export SHOTS=$B/shots.json; mkdir -p $O/exr $O/clips; G=$B/../../jcb-hisab/blender/grade.py
+L=${*:-s01 s04 s07 s09 s13 s06 s14 s02 s03 s05 s08 s10 s11 s12 s15 s16 s17 s18 s19 s20 s21 s22 s23}
+declare -A X=([s06]="4 14;22 34;48 72" [s08]="8 36" [s11]="8 22;30 40" [s17]="4 26;34 52" [s20]="26 52;62 76" [s21]="34 62" [s22]="36 76")
+r(){ for t in 1 2 3; do python3 $B/scenes.py $1 render $O/exr/$1 720 1280 8 $2 < /dev/null 2>&1 | grep -vE "^$|Fra:|Saved|CUEW|FBX ver" | tee -a $O/exr/$1.log | grep -q DONE && return 0; done; return 1; }
+for s in $L; do
+  [ -f $O/exr/$s.done ] || { ok=1; r $s "" || ok=0; IFS=';' read -ra W <<< "${X[$s]}"; for w in "${W[@]}"; do r $s "$w 2" || ok=0; done; [ $ok = 1 ] && touch $O/exr/$s.done || echo "RENDER_FAILED $s" >> $O/progress.txt; }
+  [ -f $O/clips/$s.mp4 ] || { nice -n 5 python3 $G $s $O/exr/$s $O/clips/_$s.mp4 >> $O/grade.log 2>&1 && mv $O/clips/_$s.mp4 $O/clips/$s.mp4 || echo "GRADE_FAILED $s" >> $O/progress.txt; }
+  echo "$s $(date +%H:%M)" >> $O/progress.txt
+done; echo ALL >> $O/progress.txt
