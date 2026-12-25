@@ -90,6 +90,10 @@ def s13(a, b):
         for y in (-1, 1): box('fr', (W_/2+.03,.036,.034), (s*(W_/4+.015),y*(H_/2+.012),.002), F_, half, .006)
         box('fr', (.036,H_+.06,.034), (s*(W_/2+.012),0,.002), F_, half, .006); t = F(28.06)
         for f, r, x, z in ((t-1,0,0,0), (t+3,.030,.012,.002), (t+7,.026,.010,.002), (F(28.70),.034,.014,.002), (F(28.70)+8,.115,.052,.006), (F(28.70)+14,.100,.046,.006), (F(b),.125,.058,.008)): half.rotation_euler = (0,0,-s*r); half.location = (s*x,-r*.05,z); half.keyframe_insert('rotation_euler', frame=f); half.keyframe_insert('location', frame=f)
+    whole = [card(UI+'/family.jpg', W_-.001, H_-.001, (0,0,.0045), (0,0,0), fr, rough=.35)]+[box('sm', (.05,.0365,.0345), (0,y*(H_/2+.012),.002), F_, fr, .002) for y in (-1, 1)]   # intact until the first crack
+    for o in whole:
+        for ff, v in ((1, False), (round(F(28.06)), True)): o.hide_render = v; o.keyframe_insert('hide_render', frame=ff)
+        J.linear(o)
     bd = R_ = None; r = np.random.default_rng(6); G = glass('#e8f2f4', .35)
     for i in range(46):   # bits of glass fall from the crack
         x, y = r.normal(0,.016), r.uniform(-.2,.2); q = r.uniform(.006,.017); o = prism('sh', [(-q,-q*.6),(q*.8,-q*.5),(q*.1,q)], -.0008, .0008, G, None, 0); T = F(28.06 if i < 16 else 28.70)+r.uniform(0,2); z0 = .26+y; vx, vy, vz = r.normal(0,.22), r.uniform(-.55,-.12), r.uniform(-.1,.5); w = r.uniform(-9,9,3); tl = (vz+math.sqrt(vz*vz+2*9.8*(z0-.004)))/9.8
