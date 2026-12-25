@@ -17,7 +17,7 @@ def carry(who, clip, loc, rot, start, off, k=0, n=1, z=.98, y=-.31, nf=None, pha
     e, a, o = walk(who, clip, loc, rot, start, nf, phase, speed) if nf else P(who, clip, loc, rot, start, off); X, Y, Z = SZ[k]; c = carton((0,y,z), 0, k, e)
     for i in range(1, n): carton((.01*i,y,z+i*(Z+.001)), .05*i, k, e)
     hold(a, c, (X/2+.02, .05, .06), (-X/2-.02, .05, .06)); return e, a, o
-def sitter(loc, rot, start, seat=None, pitch=.58, phone=True, yaw=-.22):
+def sitter(loc, rot, start, seat=None, pitch=1.0, phone=True, yaw=-.30):
     """the cousin sitting, busy with the phone"""
     e, a, o = P(BRO, 'm_sit_chair_idle_relaxed_01', loc, rot, start, 30)
     if phone:

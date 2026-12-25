@@ -35,7 +35,9 @@ def look(a, rot, pitch=0, yaw=0, neck=.45):
     """turn head (+ neck) on top of the clip: pitch > 0 looks down, yaw > 0 turns to the avatar's left"""
     for bn, k in (('Bip01 Head', 1-neck), ('Bip01 Neck', neck)):
         if bn not in a.pose.bones: continue
-        m = Matrix.Rotation(rot, 3, 'Z')@Euler((pitch*k, 0, yaw*k)).to_matrix()@Matrix.Rotation(-rot, 3, 'Z'); t = empty('lk'); t.rotation_euler = m.to_euler(); c = a.pose.bones[bn].constraints.new('COPY_ROTATION'); c.target = t; c.mix_mode = 'BEFORE'
+        m = Matrix.Rotation(rot, 3, 'Z')@Euler((pitch*k, 0, yaw*k)).to_matrix()@Matrix.Rotation(-rot, 3, 'Z'); t = empty('lk'); t.rotation_euler = m.to_euler(); 
+        # face bones copy world rotation from the clip too, so lips/jaw/eyes must get the same turn as the head
+        for b in [a.pose.bones[bn]]+(list(a.pose.bones[bn].children_recursive) if bn.endswith('Head') else []): c = b.constraints.new('COPY_ROTATION'); c.target = t; c.mix_mode = 'BEFORE'
 def badge(a, col='#e08a2a'):
     """staff ID card on the chest, follows the spine"""
     b = next((n for n in ('Bip01 Spine2', 'Bip01 Spine1', 'Bip01 Spine') if n in a.pose.bones), None); C.view_layer.update(); return b
