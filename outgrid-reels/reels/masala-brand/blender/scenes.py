@@ -4,7 +4,7 @@ import sys, os, json, time; sys.path.insert(0, os.path.dirname(os.path.abspath(_
 from mprops import *
 CUTS = {k: tuple(v) for k, v in json.load(open(HERE+'/shots.json'))['cuts'].items()}; T0 = 0
 def F(t): return (t-T0)*30+1
-P = people.person; HERO, SELL, FR, OWN, SHOP = 'h08', 'v07', 'sachin', 'v14', 'kaka'
+P = people.person; HERO, SELL, FR, OWN, SHOP = 'h08', 'seller', 'sachin', 'v14', 'dukandar'
 def pop(o, t, d=.2, s=1.0): J.popin(o, F(t), d*30, s)
 def vis(o, t0=None, t1=None):
     """scale switch: appears at t0, gone at t1"""
@@ -155,7 +155,7 @@ def s16(a, b):
     for i in range(9): x, y = (-.15+(i % 3)*.15), (-.055+(i//3 % 3)*.055); o = pouch(KIND[i % 3], (x,y+.02,.115+r.uniform(0,.015)+(i//3)*.004), r.normal(0,.15), None, .98); o.rotation_euler = (r.normal(0,.08),r.normal(0,.10),r.normal(0,.2)); drop(o, a+.22+i*.125, .55, .19)
     camera([(F(a), (.42,-.98,.60), (0,.0,.20)), (F(b), (.06,-.88,.62), (0,.02,.22))], 35, 5, fo(0,-.05,.3))
 def s17(a, b):
-    market(1); sky(**DAY); e, arm, v = walk(HERO, (-2.45,-1.75,0), 1.32, a, pre=6); carry(arm, 'R', 1.32); P(SHOP, 'm_idle_neutral_03', (-.35,.55,0), 0, F(a), 10); P('v10', 'm_gestic_talk_relaxed_01', (-3.2,-1.0,0), 2.9, F(a), 10); P('w02', 'f_gestic_listen_relaxed_01', (2.9,-.95,0), 2.8, F(a), 20)
+    market(1); sky(**DAY); e, arm, v = walk(HERO, (-2.45,-1.75,0), 1.32, a, pre=6); carry(arm, 'R', 1.32); P(SHOP, 'm_idle_neutral_03', (-.35,.55,0), 0, F(a), 10); P('cust2', 'm_gestic_talk_relaxed_01', (-3.2,-1.0,0), 2.9, F(a), 10); P('w02', 'f_gestic_listen_relaxed_01', (2.9,-.95,0), 2.8, F(a), 20)
     x0 = -2.45; w = v.x; key_((-3.2,-5.6,3), 110, tgt=(-.5,-1.5,1.2)); camera([(F(t), (x0+w*(t-a)+1.25-.5*(t-a)/(b-a),-1.75+v.y*(t-a)-3.55,1.42), (x0+w*(t-a)+.18,-1.75+v.y*(t-a),1.20)) for t in np.linspace(a, b, 5)], 31)
 def counter(ours=None, sign='किराणा स्टोअर्स', lit=1.15, **k): kirana(0, 3.7, sign, '#a3190f', '#d9c7a2', '#fff3cf', ours, 1, lit, **k); plane('pv', -40, 40, -14, 3, 0, textured('paving-color.jpg', 'paving-normal.jpg', .42, .75, '#b9a990', .8, 'FLAT', 1.0)); [box('nb', (7,3,6.6), (s*5.5,1.4,3.3), PLAS('#bfae96'), None, .02) for s in (-1, 1)]
 def s18(a, b):
@@ -169,10 +169,10 @@ def s19(a, b):
     camera([(F(a), (-.28,-.78,.66), (-.05,.02,.0)), (F(b), (.02,-.66,.66), (.0,.0,.0))], 35, 5.6, fo(0,-.03,.02))
 def s20(a, b):
     counter((1,2)); sky(**DAY)
-    for i, (w, c, x, y, r, o, t, tx) in enumerate((('w01','f_gestic_talk_neutral_01',-.92,-1.35,.30,10,42.80,'छोटा पॅक'),('v20','m_gestic_listen_relaxed_01',.0,-1.15,0,16,43.26,'कमी तिखट'),('w02','f_gestic_listen_accept_01',.92,-1.35,-.30,20,43.62,'ताजा माल'))): P(w, c, (x,y,0), r, F(a), o); bu = bubble(tx); bu.location = (x*.88,y-.10,2.10+(.46 if i == 1 else 0)); pop(bu, t, .2, 1.85)
+    for i, (w, c, x, y, r, o, t, tx) in enumerate((('w01','f_gestic_talk_neutral_01',-.92,-1.35,.30,10,42.80,'छोटा पॅक'),('cust1','m_gestic_listen_relaxed_01',.0,-1.15,0,16,43.26,'कमी तिखट'),('w02','f_gestic_listen_accept_01',.92,-1.35,-.30,20,43.62,'ताजा माल'))): P(w, c, (x,y,0), r, F(a), o); bu = bubble(tx); bu.location = (x*.88,y-.10,2.10+(.46 if i == 1 else 0)); pop(bu, t, .2, 1.85)
     key_((-2.4,-4.6,2.8), 120, tgt=(0,-1.2,1.3)); camera([(F(a), (.35,-6.0,1.60), (0,-1.2,1.55)), (F(b), (.0,-5.35,1.62), (0,-1.2,1.58))], 32, 5, fo(0,-1.3,1.5))
 def s21(a, b):
-    market(1, (1,)); sky(**DAY); e, arm, _ = P(HERO, 'm_gestic_listen_accept_01', (.0,-2.6,0), .12, F(a), 12); tote((.42,-2.52,0), .3); P(SHOP, 'm_idle_neutral_03', (-.35,.55,0), 0, F(a), 40); P('w01', 'f_gestic_listen_relaxed_01', (1.15,-1.0,0), 2.9, F(a), 30); P('v10', 'm_gestic_talk_relaxed_01', (-2.6,-1.1,0), 2.7, F(a), 30)
+    market(1, (1,)); sky(**DAY); e, arm, _ = P(HERO, 'm_gestic_listen_accept_01', (.0,-2.6,0), .12, F(a), 12); tote((.42,-2.52,0), .3); P(SHOP, 'm_idle_neutral_03', (-.35,.55,0), 0, F(a), 40); P('w01', 'f_gestic_listen_relaxed_01', (1.15,-1.0,0), 2.9, F(a), 30); P('cust2', 'm_gestic_talk_relaxed_01', (-2.6,-1.1,0), 2.7, F(a), 30)
     key_((-2.2,-5.4,2.8), 100, tgt=(0,-2.6,1.4)); camera([(F(a), (-.55,-6.0,1.50), (.0,-2.6,1.32)), (F(b), (-.10,-4.75,1.56), (.0,-2.6,1.46))], 33, 3.6, fo(0,-2.6,1.5))
 # ------------------------------------------------------------------ six months, orders, own unit
 def s22(a, b):
@@ -239,7 +239,7 @@ def s29(a, b):
     camera([(F(a), (-.26,-1.10,.42), (0,.04,.17)), (F(66.8), (.0,-.90,.36), (.02,.03,.16)), (F(b), (.05,-.92,.34), (0,.0,.13))], 35, 5, fo(0,-.02,.14))
 def s30(a, b):
     market(1.5, (1,2,3), strings=True); sky(**EVE); P(HERO, 'm_gestic_presentation_right_01', (0,-1.75,0), .0, F(a), 6); P(SHOP, 'm_claphands_01', (-.35,.55,0), 0, F(a), 10); tote((.44,-1.72,0), .2)
-    for w, c, x, y, r, o in (('w01','f_gestic_listen_accept_01',-1.05,-1.35,.65,10),('v20','m_claphands_01',1.05,-1.25,-.60,24),('w02','f_gestic_listen_relaxed_01',1.75,-.85,-.75,20),('v10','m_gestic_listen_accept_01',-1.75,-.80,.70,14)): P(w, c, (x,y,0), r, F(a), o)
+    for w, c, x, y, r, o in (('w01','f_gestic_listen_accept_01',-1.05,-1.35,.65,10),('cust1','m_claphands_01',1.05,-1.25,-.60,24),('w02','f_gestic_listen_relaxed_01',1.75,-.85,-.75,20),('cust2','m_gestic_listen_accept_01',-1.75,-.80,.70,14)): P(w, c, (x,y,0), r, F(a), o)
     key_((-2.8,-5.6,3), 230, '#ffd9b0', 2.4, (0,-1.6,1.3)); camera([(F(a), (-.5,-5.6,1.46), (0,-1.4,1.62)), (F(b), (.1,-7.3,1.75), (0,-1.0,2.10))], 31, 5.6, fo(0,-1.6,1.5))
 # ------------------------------------------------------------------ driver
 def make(name):
