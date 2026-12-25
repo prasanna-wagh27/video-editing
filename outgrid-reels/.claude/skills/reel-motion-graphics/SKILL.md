@@ -288,3 +288,11 @@ Use when the user wants *realistic* rather than vector/iso. Everything is code; 
 - `scenes.py` `FAST` = shots with small fast objects (hearts, confetti, falling cash, flipping pages): every frame is rendered. `render_all.sh` `X` = short windows of real in-betweens (fast push-ins past thin bars, flicker, driving vehicles). ~1,250 frames at 720×1280, 8 spp ≈ 4.5 h on 4 CPU cores.
 - Studio lights must be hidden from glass (`sets.light` turns off glossy/transmission rays) or shop windows show white squares. Interiors need a ceiling even when the roof is rarely in frame.
 - Phone screens: `ui/build.mjs` (HTML → Playwright PNG), scrolled by keying the Mapping node. Never draw a real app's logo.
+
+### 11.2 Third reel in this look: `reels/bhau-kamavar/`
+- `blender/sets.py` adds: home (day/night), wholesale shop inside + front, grain sacks, wall clock with animated hands, attendance board, ID cards, tearing photo frame, speech bubble + padlock, model house/shop. People: `prep_people2.py` (two staff members, walking and gesture clips).
+- `walk()` plays a root-motion clip and moves the parent empty, so bags and boxes follow. `grip()` puts both hands on the sides of a box that rides with the chest; the old `hold()` IK leaves the arms on top of the box. `texting()` puts the phone arm from one clip on a sitting clip.
+- `look()` turns the head: every bone under the head needs the same turn, or the lips and jaw stay behind. Zoom into a face at 720 px before starting the full render.
+- Walking people close to the camera need every frame rendered (`X` in `render_all.sh`): motion-vector in-betweens leave jagged legs.
+- Text labels on objects sit within ~1 mm of the surface, otherwise their shadow looks like doubled letters.
+- Before the full render, look at 3 crops per shot (start, middle, end) for: people walking through furniture, one person hiding another, props floating off hands.
