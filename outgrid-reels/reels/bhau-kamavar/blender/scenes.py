@@ -142,7 +142,7 @@ def s20(a, b):
 def s21(a, b):
     bokeh_room('#84919a', seed=5); sky(22, 214, .10, dust=2, clouds=.5, sun_strength=3.6); table(1.9, 1.0); ghar((-.33,.12,0), .24, .9); dhanda((.30,.06,0), -.22, 1.05); R_ = simple('#d3322a', .4, coat=.3, name='bar1'); Wt = simple('#f7f3ea', .4, coat=.3, name='bar2')
     box('pp', (.05,.06,.17), (.045,-.10,.085), simple('#f2b632', .4, coat=.3, name='bpost'), None, .008); bar = empty('bar', (.045,-.145,.115)); [box('b', (.052,.018,.030), (.0,0,0), R_, bar, .003) for _ in (0,)]
-    for i in range(7): box('b', (.046,.016,.026), (.0,-.0,.023+i*.046), R_ if i % 2 == 0 else Wt, bar, .003)
+    for i in range(7): box('b', (.040,.016,.0458), (.0,-.0,.023+i*.046), R_ if i % 2 == 0 else Wt, bar, .003)
     ang = lambda v: (0, v, 0)
     for f, v in ((F(a), 0), (F(49.33), 0), (F(49.52), -PI/2-.05), (F(49.60), -PI/2+.04), (F(49.68), -PI/2)): pass
     h = heart((0,0,0), .070, None, (0,0,0)); L = label('नातं', .040, (0,-.030,.002), (PI/2,0,0), '#ffffff', None); L.parent = None; hh = empty('hh', (0,0,.072)); h.parent = hh; h.location = (0,0,0); L.parent = hh; L.location = (0,-.036,.004)
