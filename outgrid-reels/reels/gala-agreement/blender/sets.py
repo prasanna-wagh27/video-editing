@@ -85,12 +85,12 @@ def road(neigh=True, lit=.6):
                 for z in (.565,1.115,1.665): [setattr(link(D().objects.new('gd', good_mesh(('jar','pack','box','tin')[int(r.integers(4))], GOODS[int(r.integers(8))]))), 'location', (x-w/2+.75+q*.33, YF-.03, z)) for q in range(int((w-1.3)/.33))]
             for q in range(2):
                 for f in range(int(h//2.7)-1): box('nw', (1.1,.06,1.2), (x-1.2+q*2.4,YF+.03,4.9+f*2.4), emis('#ffcf8c', .7*lit) if (q+f+i) % 2 and lit > .5 else simple('#22303f', .12, coat=1), None, 0); box('nwf', (1.3,.14,.08), (x-1.2+q*2.4,YF-.0,4.24+f*2.4), PLAS('#d8cdb8'), None, .01)
-def facade(state='cafe', sign='माझा कॅफे', scol='#ffb347', open_=.35, lit=1.0, es=4.2, doors=True, board=True):
+def facade(state='cafe', sign='माझा कॅफे', scol='#ffb347', open_=.35, lit=1.0, es=4.2, doors=True, board=True, win=True):
     """front of the unit at y=YF. state raw: rolling shutter; cafe: glass front, awning, neon. returns dict"""
     G = {}; W = PLAS('#c9b79c'); y = YF; up = 3.55
     for s in (-1, 1): box('pi', (.34,.44,HT+.2), (s*(W2+.10),y+.05,HT/2), PLAS('#b9a486'), None, .01)
     box('top', (2*W2+.54,.42,.95), (0,y+.05,HT+.50), PLAS('#b9a486'), None, .01); box('upw', (2*W2+.54,5.2,up), (0,y+2.55,HT+.95+up/2), W, None, .02); box('chj', (2*W2+.9,.75,.09), (0,y-.28,HT+.98), PLAS('#a8977d'), None, .01)
-    for x in (-1.45,0,1.45): box('uw', (1.0,.06,1.3), (x,y-.06,HT+2.35), emis('#ffcf8c', .8*lit) if x == 0 and lit > .5 else simple('#22303f', .12, coat=1), None, 0); [box('uf', (.05,.10,1.4), (x+q,y-.08,HT+2.35), simple('#e9e2d0', .5, name='wfr2'), None, .004) for q in (-.52,0,.52)]; box('us', (1.2,.24,.07), (x,y-.14,HT+1.66), W, None, .01)
+    for x in (-1.45,0,1.45): box('uw', (1.0,.06,1.3), (x,y-.06,HT+2.35), emis('#ffcf8c', .8*lit) if x == 0 and lit > .5 and win else simple('#22303f', .12, coat=1), None, 0); [box('uf', (.05,.10,1.4), (x+q,y-.08,HT+2.35), simple('#e9e2d0', .5, name='wfr2'), None, .004) for q in (-.52,0,.52)]; box('us', (1.2,.24,.07), (x,y-.14,HT+1.66), W, None, .01)
     box('stp', (2*W2-.2,.50,.10), (0,y-.22,-.05), STONE('#a49d92'), None, .01)
     if state == 'raw':
         h = HT*(1-open_); g = G['shutter'] = empty('shut', (0,y+.14,HT-h)); box('sh', (2*W2-.12,.05,HT), (0,0,HT/2), corr('#8f979c', 7, axis='Z', rust=.6), g, 0); box('shb', (2*W2-.12,.07,.09), (0,0,0), STEEL(), g, .005); box('hdl', (.20,.05,.03), (0,-.05,.12), STEEL(), g, .005)

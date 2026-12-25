@@ -36,7 +36,7 @@ def s02(a, b):   # it lands on him
     shell(); interior(); indoor(); man(OWN, 'm_gestic_listen_sad_01', -.10, -1.35, .18, a, 40, .10, .05, .012); man(LORD, 'm_idle_neutral_01', 1.05, .10, -.55, a, 20, .02, .0, .012); light('AREA', (-1.5,-3.7,2.3), 60, '#fff0de', 1.2, (-.1,-1.3,1.5))
     camera([(F(a), (.42,-3.75,1.56), (.02,-1.3,1.44)), (F(b), (.16,-2.95,1.58), (-.02,-1.3,1.50))], 34, 2.6, 2.1)
 def s03(a, b):   # 12 lakh go into the water
-    deskroom('#56707a', 5, 3.0); BB.table(1.9, 1.1); e, s = tank(); m = minicafe((0,.40,0), 0, .01); m.scale = (0,)*3; r = np.random.default_rng(4); B = []
+    deskroom('#56707a', 8, 3.0); BB.table(1.9, 1.1); e, s = tank(); m = minicafe((0,.40,0), 0, .01); m.scale = (0,)*3; r = np.random.default_rng(4); B = []
     hits = [5.00, 5.16, 5.44, 5.60, 5.80, 5.98, 6.24, 6.42, 6.64, 6.80, 7.07, 7.18]; zf = .36
     for i, t in enumerate(hits):
         o = env.bundle((0,0,0), 0, None, 1.22); x0, y0 = ((i*7) % 5-2)*.105+r.normal(0,.01), r.uniform(-.075,.075); lay = i//4; xe, ye, ze = ((i % 4)-1.5)*.155+r.normal(0,.012), r.uniform(-.07,.07), .014+lay*.029; ph = r.uniform(0,6); f = F(t); rz = r.uniform(-.5,.5); tl = r.uniform(-.45,.45)
@@ -193,7 +193,7 @@ def s23(a, b):   # work stays with you, the ready business moves over
     w = empty('mh', (-.265,-.125,.022)); box('w', (.27,.060,.070), (0,0,.035), simple('#e0a030', .35, coat=.4, name='mhb'), w, .010); label('मेहनत', .052, (0,-.0308,.036), (PI/2,0,0), '#3a2208', w); drop(w, 56.32, .40, .18); ky = rowkeys((.34,-.115,.024), -.3, 'गाळा')
     lamp(); camera([(F(a), (-.36,-1.66,.74), (-.12,0,.10)), (F(57.6), (-.16,-1.98,.78), (-.02,0,.10)), (F(58.6), (.08,-2.04,.76), (.0,0,.10)), (F(b), (.12,-2.02,.75), (.0,0,.10))], 34, 5.6, 2.0)
 def s24(a, b):   # he watches from across the road
-    road(lit=.9); shell(y0=YF); interior('नवा कॅफे', '#ff6a8a', y0=YF, key_lights=False); light('AREA', (0,.2,3.0), 150, '#ffe0b8', 2.4, (0,.4,0)); facade('cafe', 'नवा कॅफे', '#ff6a8a', es=4.0, doors=False); sky(**NIGHT); BB.bulbs((-2.6,YF-1.05,3.2), (2.6,YF-1.05,3.2), 13, .22); n = int((b-a)*30)+4
+    road(lit=.9); shell(y0=YF); interior('नवा कॅफे', '#ff6a8a', y0=YF, key_lights=False); light('AREA', (0,.2,3.0), 150, '#ffe0b8', 2.4, (0,.4,0)); facade('cafe', 'नवा कॅफे', '#ff6a8a', es=4.0, doors=False, win=False); sky(**NIGHT); BB.bulbs((-2.6,YF-1.05,3.2), (2.6,YF-1.05,3.2), 13, .22); n = int((b-a)*30)+4
     man(SON, 'm_gestic_talk_cool', .60, -2.95, -.1, a, 30, z=-.10); man(LORD, 'm_gestic_laugh_low', -.35, -2.95, .2, a, 10, z=-.10); man('v10', 'm_gestic_talk_excited_01', 1.75, -3.45, .9, a, 20, z=-.10); man('v20', 'm_gestic_talk_relaxed_01', 2.35, -3.4, -1.0, a, 40, z=-.10); e, k, _ = walk(OWN, 'm_walk_slow_01', (-.75,-6.2,-.21), -.10, F(a), n, 6, .62); look(k, -.10, .24, 0)
     light('AREA', (-2.0,-10.6,2.6), 60, '#a9baff', 1.6, (-.6,-7.0,1.2)); camera([(F(a), (.25,-10.8,1.55), (.02,YF,2.30)), (F(b), (.05,-13.2,1.85), (.02,YF,2.85))], 30, 5.6, 8.0)
 # ------------------------------------------------------------------ driver
