@@ -28,13 +28,15 @@ T = [
  dict(a=46.0, b=48.35, l='नवा कॅफे कोणाचा?', v='मालकाच्या मुलाचा', at=46.55, c=RD, k=.6),
  dict(a=51.2, b=54.2, l='आधी पक्का करार', v='३ ते ५ वर्षं', at=51.55, c=G, k=.4),
 ]
+PAPER = [(21.7, 25.9)]  # subtitle sits on the white agreement here: a dark strip fitted to the text, brighter unspoken words
+on_paper = lambda a: any(x <= a < y for x, y in PAPER)
 o = []; js = []
 for li, (a, b, ws) in enumerate(lines):
     sp = ' '.join(f'<span id="w{li}_{j}" class="w{" k" if hl(li, j, w) else ""}">{html.escape(w)}</span>' for j, (w, t) in enumerate(ws))
-    o.append(f'<div id="c{li}" class="cap clip" data-start="{a:.3f}" data-duration="{b-a:.3f}" data-track-index="1"><p id="p{li}">{sp}</p></div>')
+    o.append(f'<div id="c{li}" class="cap{" pp" if on_paper(a) else ""} clip" data-start="{a:.3f}" data-duration="{b-a:.3f}" data-track-index="1"><p id="p{li}">{sp}</p></div>')
     js.append(f'tl.fromTo("#p{li}",{{opacity:0,y:8}},{{opacity:1,y:0,duration:.14,ease:"power2.out"}},{a:.3f});')
     for j, (w, t) in enumerate(ws):
-        if t > a+.1: js.append(f'tl.fromTo("#w{li}_{j}",{{opacity:.42}},{{opacity:1,duration:.12,ease:"none"}},{t-.03:.3f});')
+        if t > a+.1: js.append(f'tl.fromTo("#w{li}_{j}",{{opacity:{.68 if on_paper(a) else .42}}},{{opacity:1,duration:.12,ease:"none"}},{t-.03:.3f});')
 for n, t in enumerate(T):
     a, b = t['a'], t['b']; cnt = t.get('n'); val = f'<span id="n{n}">{dev(cnt[0])}</span>{cnt[5]}' if cnt else t['v']; sm = ''
     if 'm' in t: sm = f'<div id="s{n}" class="s">{t["s"]} <b id="m{n}">₹{dev(inr(t["m"][0]))}</b></div>'
@@ -60,7 +62,7 @@ open(H+'/index.html', 'w').write(f'''<!DOCTYPE html>
 *{{margin:0;padding:0;box-sizing:border-box}} html,body{{background:transparent}} #root{{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Anek,sans-serif;color:#fff;--y:#ffd25a;--r:#ff8f7a;--g:#8ff0a4}}
 .pv{{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}}
 .cap{{position:absolute;left:120px;width:840px;top:1412px;text-align:center}} .cap p{{font-weight:500;font-size:44px;line-height:1.35;text-shadow:0 0 3px rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.65),0 0 30px rgba(0,0,0,.45)}} .cap .w{{display:inline-block}} .cap .k{{color:var(--y);font-weight:600}}
-.tag{{position:absolute;left:84px;top:236px;width:800px}} .tb{{position:relative;padding:2px 0 2px 26px;text-shadow:0 0 2px rgba(0,0,0,.45),0 2px 12px rgba(0,0,0,.6),0 0 34px rgba(0,0,0,.4)}} .sh{{position:absolute;left:-190px;top:-150px;width:820px;height:470px;background:radial-gradient(closest-side,rgba(8,10,14,.46),rgba(8,10,14,.26) 55%,rgba(8,10,14,0))}} .cap::before{{content:"";position:absolute;left:-20px;right:-20px;top:-50px;bottom:-50px;background:radial-gradient(closest-side,rgba(8,10,14,.40),rgba(8,10,14,.20) 58%,rgba(8,10,14,0))}} .cap p{{position:relative}} .bar{{position:absolute;left:0;top:6px;bottom:8px;width:5px;border-radius:3px;background:var(--c);transform-origin:50% 0;box-shadow:0 0 12px rgba(0,0,0,.35)}}
+.tag{{position:absolute;left:84px;top:236px;width:800px}} .tb{{position:relative;padding:2px 0 2px 26px;text-shadow:0 0 2px rgba(0,0,0,.45),0 2px 12px rgba(0,0,0,.6),0 0 34px rgba(0,0,0,.4)}} .sh{{position:absolute;left:-190px;top:-150px;width:820px;height:470px;background:radial-gradient(closest-side,rgba(8,10,14,.46),rgba(8,10,14,.26) 55%,rgba(8,10,14,0))}} .cap::before{{content:"";position:absolute;left:-20px;right:-20px;top:-50px;bottom:-50px;background:radial-gradient(closest-side,rgba(8,10,14,.40),rgba(8,10,14,.20) 58%,rgba(8,10,14,0))}} .cap.pp::before{{content:none}} .cap.pp p{{display:inline-block;padding:7px 26px 3px;border-radius:12px;background:rgba(14,16,22,.74)}} .cap p{{position:relative}} .bar{{position:absolute;left:0;top:6px;bottom:8px;width:5px;border-radius:3px;background:var(--c);transform-origin:50% 0;box-shadow:0 0 12px rgba(0,0,0,.35)}}
 .y{{--c:var(--y)}} .r{{--c:var(--r)}} .g{{--c:var(--g)}} .l{{font-weight:500;font-size:32px;line-height:1.35}} .v{{font-weight:600;font-size:64px;line-height:1.28;color:var(--c);font-variant-numeric:tabular-nums}} i{{font-style:normal;font-weight:500;font-size:.55em;color:#fff}} u{{color:#fff;opacity:.75;font-size:.7em;text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:var(--r)}} .s{{font-weight:500;font-size:28px;line-height:1.4;color:#f3efe6}} .s b{{font-weight:600;color:#fff}}
 .name{{position:absolute;left:84px;top:160px}} .name span{{font-weight:500;font-size:26px;letter-spacing:.3px;text-shadow:0 1px 8px rgba(0,0,0,.6)}}
 .disc{{position:absolute;left:0;width:1080px;top:1512px;text-align:center;font-weight:500;font-size:25px;text-shadow:0 1px 8px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.5)}}
