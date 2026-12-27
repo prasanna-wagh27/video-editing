@@ -39,8 +39,8 @@ def flyout(x, y, z, n, t0, t1, to, seed=0, s=1.0):
 from env import note_sheet, stack, bundle
 # ------------------------------------------------------------------ hook
 def s01(a, b):   # bus charges at a road-level camera and sweeps past
-    sky(**ROAD); highway(-110, 70); e, h = bus((-17.5,2.5,0), 0, .6, .45); fill(e, 13, 5, 4, 300); roll(e, h, F(a), F(b)+2, 18.5/36); lamps((-20,14))
-    camera([(F(a), (9.6,5.6,.50), (-11,2.75,2.5)), (F(a)+20, (9.9,5.8,.55), (-2.5,2.9,2.4)), (F(b)+1, (10.8,6.2,.75), (5.4,3.0,2.2))], 34)
+    sky(**ROAD); highway(-110, 70); e, h = bus((-10.5,2.5,0), 0, .6, .45); roll(e, h, F(a), F(b)+2, 13.7/36); lamps((-20,14))
+    camera([(F(a), (9.4,5.4,.45), (-7,2.75,2.05)), (F(a)+20, (9.8,5.7,.50), (0,2.9,2.05)), (F(b)+1, (11.0,6.4,.70), (6.2,3.0,1.95))], 31)
 def s02(a, b):   # tracking the name along the side
     sky(**ROAD); highway(-70, 110); v = .85; e, h = bus((0,2.5,0), 0, .6, .45); fill(e, 0, 11, 4.2, 520); roll(e, h, F(a), F(b)+2, v); lamps((14,48)); n = F(b)-F(a)
     camera([(F(a), (3.4,10.9,1.25), (1.5,3.6,1.75)), (F(b), (v*n-.6,10.6,1.55), (v*n+.3,3.6,1.85))], 25); linear(C.scene.camera)

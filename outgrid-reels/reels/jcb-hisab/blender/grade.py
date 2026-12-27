@@ -5,8 +5,9 @@ import sys, os, glob, math, subprocess, numpy as np, cv2, OpenImageIO as oiio, P
 cv2.setNumThreads(2)
 CUTS = dict(s01=(0,3.28), s02=(3.28,6.15), s03=(6.15,10.24), s04=(10.24,15.25), s05=(15.25,18.16), s06=(18.16,20.78), s07=(20.78,23.66), s08=(23.66,26.03), s09=(26.03,31.1), s10=(31.1,34.58), s11=(34.58,37.2), s12=(37.2,40.78), s13=(40.78,45.14), s14=(45.14,48.66), s15=(48.66,52.67), s16=(52.67,55.02), s17=(55.02,58.4), s18=(58.4,61.04), s19=(61.04,67.7))
 EXPO = dict(s14=.25, s15=.45, s12=.25, s18=.35, s19=.2, s17=.05); RAIN = {'s14': 1.0, 's15': .9}; TW, TH = 1080, 1920
+VIG = .20
 if os.environ.get('SHOTS'):   # other reels: json with cuts / expo / rain
-    import json; _s = json.load(open(os.environ['SHOTS'])); CUTS = {k: tuple(v) for k, v in _s['cuts'].items()}; EXPO = _s.get('expo', {}); RAIN = _s.get('rain', {})
+    import json; _s = json.load(open(os.environ['SHOTS'])); CUTS = {k: tuple(v) for k, v in _s['cuts'].items()}; EXPO = _s.get('expo', {}); RAIN = _s.get('rain', {}); VIG = _s.get('vig', .20)   # vignette strength
 def read(p):
     i = oiio.ImageInput.open(p); d = {}
     k = 0
@@ -76,7 +77,7 @@ def view(look='AgX - Medium High Contrast'):
     dv = ocio.DisplayViewTransform(src='Linear Rec.709', display='sRGB', view='AgX'); p = ocio.LegacyViewingPipeline(); p.setDisplayViewTransform(dv); p.setLooksOverrideEnabled(True); p.setLooksOverride(look); return p.getProcessor(cfg).getDefaultCPUProcessor()
 CPU = view()
 R = np.random.default_rng(1); GR = [cv2.GaussianBlur(R.normal(0, 1, (TH, TW)).astype(np.float32), (0, 0), .7) for _ in range(6)]
-yy, xx = np.mgrid[0:TH, 0:TW].astype(np.float32); VG = (1-.20*np.clip((((xx/TW-.5)*1.25)**2+((yy/TH-.5)*1.05)**2)*2.1-.12, 0, 1))[..., None]
+yy, xx = np.mgrid[0:TH, 0:TW].astype(np.float32); VG = (1-VIG*np.clip((((xx/TW-.5)*1.25)**2+((yy/TH-.5)*1.05)**2)*2.1-.12, 0, 1))[..., None]
 DROPS = np.random.default_rng(4).uniform(0, 1, (1500, 4))
 def rain(im, f, amt):
     """three depth layers of falling streaks, drawn at output size, slightly slanted"""

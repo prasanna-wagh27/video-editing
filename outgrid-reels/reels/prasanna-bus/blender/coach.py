@@ -81,7 +81,7 @@ def front_art():
     im.paste(inn, (0, 0), m); d.line([q(-1.06, 1.68), q(1.06, 1.68)], fill='#1c1f23', width=int(.012*FK))
     d.line([q(y, .80+.05*abs(y)**2) for y in np.linspace(-.98, .98, 40)], fill='#9da1a6', width=int(.010*FK)); d.line([q(y, .745+.05*abs(y)**2) for y in np.linspace(-.5, .5, 30)], fill='#2a2c30', width=int(.022*FK))
     for s in (1, -1): d.polygon([q(s*y, z_) for y, z_ in ((.74,.70),(1.16,.72),(1.18,.62),(1.02,.55),(.90,.56))], fill='#101215')
-    for t_, sz, z_, c_, w_ in ((NAME, .150, 3.165, '#ffc04a', 'Bold'), (NAME, .172, 1.37, '#ffffff', 'ExtraBold')): d.text(q(0, z_), t_, font=ImageFont.truetype(POP(w_), int(sz*FK*1.28)), fill=c_, anchor='mm')
+    for t_, sz, z_, c_, w_ in ((NAME, .150, 3.165, '#ffc04a', 'Bold'), (NAME, .150, 1.375, '#ffffff', 'ExtraBold')): d.text(q(0, z_), t_, font=ImageFont.truetype(POP(w_), int(sz*FK*1.28)), fill=c_, anchor='mm')
     im.putalpha(gl); im.save(p); return p
 def rear_art():
     p = os.path.join(UI, 'rear.png')
