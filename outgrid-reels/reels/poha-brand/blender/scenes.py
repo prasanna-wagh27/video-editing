@@ -349,7 +349,7 @@ def s35(a, b):   # sunrise behind the counter; bowls keep coming back
 # ------------------------------------------------------------------ driver
 def make(name):
     a, b = CUTS[name]; kit.T0 = a; NOW[0] = name; reset(); bpy.app.handlers.frame_change_pre.clear(); setup(thr=.05); globals()[name](a, b); aim_steam(); return a, b
-def quick(s, lim=.035):
+def quick(s, lim=.045):
     """even frames whose neighbours differ by a big object move (own motion, not the camera's): share of frame height over 2 frames"""
     obs = [o for o in s.objects if o.type in ('MESH', 'FONT', 'CURVE') and 'steam' not in o]; bb = {o: np.array([tuple(v)+(1,) for v in o.bound_box]) for o in obs}; P = {}; out = []
     for f in range(1, s.frame_end+2, 2):
@@ -365,7 +365,7 @@ def quick(s, lim=.035):
         P = Q_
     return out
 if __name__ == '__main__':
-    name, mode, out = sys.argv[1:4]; t0 = time.time(); a, b = make(name); s = C.scene; print(name, 'built %.1fs' % (time.time()-t0), len(bpy.data.objects), 'objs', flush=True); s.cycles.denoising_prefilter = os.environ.get('PF', 'ACCURATE'); s.cycles.denoising_quality = os.environ.get('DQ', 'BALANCED'); s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('THREADS', 4))
+    name, mode, out = sys.argv[1:4]; t0 = time.time(); a, b = make(name); s = C.scene; print(name, 'built %.1fs' % (time.time()-t0), len(bpy.data.objects), 'objs', flush=True); s.cycles.denoising_prefilter = os.environ.get('PF', 'FAST'); s.cycles.denoising_quality = os.environ.get('DQ', 'BALANCED'); s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('THREADS', 4))
     if mode == 'still':
         W, H, n = [int(x) for x in sys.argv[5:8]] if len(sys.argv) > 7 else (270, 480, 8); s.render.resolution_x, s.render.resolution_y, s.cycles.samples = W, H, n
         for i, u in enumerate(float(x) for x in sys.argv[4].split(',')): t1 = time.time(); s.frame_set(int(round(F(a+(b-a)*u)))); s.render.filepath = out.replace('.png', f'_{i}.png'); bpy.ops.render.render(write_still=True); print(f'  {u} {time.time()-t1:.1f}s', flush=True)
@@ -374,7 +374,7 @@ if __name__ == '__main__':
         try: im.media_type = 'MULTI_LAYER_IMAGE'
         except Exception: pass
         im.file_format = 'OPEN_EXR_MULTILAYER'; im.color_depth = '16'; im.exr_codec = 'ZIP'; Q = sys.argv[7:]
-        s.frame_step = int(Q[2]) if len(Q) > 2 else (1 if name in FULL else 2); s.cycles.max_bounces = 3; s.cycles.diffuse_bounces = 1; s.frame_start = int(Q[0]) if Q else 1; s.frame_end = int(Q[1]) if Q else int(math.ceil((b-a)*30))+1
+        s.frame_step = int(Q[2]) if len(Q) > 2 else (1 if name in FULL else 2); s.cycles.max_bounces = 3; s.cycles.diffuse_bounces = 1; s.cycles.use_light_tree = False; s.frame_start = int(Q[0]) if Q else 1; s.frame_end = int(Q[1]) if Q else int(math.ceil((b-a)*30))+1
         s.render.use_overwrite = False; s.render.use_placeholder = False; os.makedirs(out, exist_ok=True); s.render.filepath = f'{out}/{name}_'; last = [time.time()]
         def post(*_): print(f'  f{s.frame_current} {time.time()-last[0]:.1f}s', flush=True); last[0] = time.time()
         bpy.app.handlers.render_write.append(post); 
