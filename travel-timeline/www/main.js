@@ -1,5 +1,5 @@
 import * as THREE from './three.module.js';
-import {P,legs,stones,labels,cam,END} from './timeline.js';
+import {P,legs,stones,labels,cam,END,K,LAST} from './timeline.js';
 const W=1080,H=1920,R=6371,D2=Math.PI/180;
 const q=new URLSearchParams(location.search),SC=+(q.get('s')||1);
 const rn=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});rn.setPixelRatio(1);rn.setSize(W*SC,H*SC,false);rn.autoClear=false;
@@ -58,8 +58,8 @@ vec2 n=vec2(-t.y,t.x);c.xy+=n*side*wd*2./px*c.w;gl_Position=c;}`;
 const LF=`precision highp float;varying float vS,vD;uniform float head,tail,wd,op,mode;uniform vec3 col;void main(){if(vS>head||vS<tail)discard;float d=abs(vD);float a;vec3 c=col;
 if(mode<.5){a=exp(-d*d*6.5)*.42*(1.-smoothstep(.8,1.,d));}else{a=1.-smoothstep(1.-2.2/wd,1.,d);if(mode>1.5)c=mix(col,vec3(1.),smoothstep(.55,.1,d)*.65);}
 gl_FragColor=vec4(c,a*op);}`;
-const L=legs.map(([n,rev,t0,t1,col,veh,date],i)=>{
- let p=RT[n].pts.slice();if(rev)p.reverse();const N=p.length,km=Math.round(RT[n].km);
+const L=legs.map(([n,rev,t0,t1,col,veh,date,xtra,arr],i)=>{
+ let p=RT[n].pts.slice();if(rev)p.reverse();const N=p.length,km=Math.round(RT[n].km)+xtra;
  const d=p.map(a=>dir(...a)),h=p.map(a=>hAt(...a));
  if(n=='man_kok'){let a=-1,b=-1;p.forEach((q,i)=>{if(q[1]>32.364&&q[1]<32.444&&q[0]<77.172){if(a<0)a=i;b=i;}});let h0=h[a],h1=h[b];for(let i=a;i<=b;i++)h[i]=mix(h0,h1,(i-a)/(b-a));}
  const s=[0];for(let i=1;i<N;i++)s.push(s[i-1]+d[i].distanceTo(d[i-1])*R);const T=s[N-1];
@@ -70,7 +70,7 @@ const L=legs.map(([n,rev,t0,t1,col,veh,date],i)=>{
  const k0=.72,mk=(mode,wd,c,ro,dt,o)=>{const M=new THREE.ShaderMaterial({vertexShader:LV,fragmentShader:LF,transparent:true,depthWrite:false,depthTest:dt,side:THREE.DoubleSide,uniforms:{ex:U.ex,px:U.px,head,tail,lift,wd:{value:wd*SC*k0},col:{value:new THREE.Color().setStyle(c,THREE.LinearSRGBColorSpace)},mode:{value:mode},op:{value:o}}});if(mode==0){M.blending=THREE.CustomBlending;M.blendEquation=THREE.AddEquation;M.blendSrc=THREE.SrcAlphaFactor;M.blendDst=THREE.OneFactor;}
   const m=new THREE.Mesh(G,M);m.frustumCulled=false;m.renderOrder=ro+i*.01;m.userData.o=o;scene.add(m);return m;};
  const k=main?1:.72;const ms=[mk(1,6*k,col,5,false,main?.62:.0),mk(0,30*k,col,6,true,main?.8:.45),mk(1,11*k,'#140d08',7,true,.75),mk(2,7*k,col,8,true,1)];
- return{n,t0,t1,col,veh,date,km,T,s,d,h,head,tail,lift,ms,main};
+ return{n,t0,t1,col,veh,date,arr,km,T,s,d,h,head,tail,lift,ms,main};
 });
 const ease=x=>{x=cl(x);return mix(x,.5-.5*Math.cos(Math.PI*x),.75)};
 function at(l,s){s=cl(s,0,l.T);let a=0,b=l.s.length-1;while(b-a>1){const m=(a+b)>>1;l.s[m]<=s?a=m:b=m}const f=(s-l.s[a])/(l.s[b]-l.s[a]||1);return{d:l.d[a].clone().lerp(l.d[b],f).normalize(),h:mix(l.h[a],l.h[b],f)}}
@@ -138,21 +138,22 @@ function overlay(t,cs){
  // cinematic grade: soft vignette + top scrim for the counter
  let G=g.createRadialGradient(W/2,H*.5,H*.32,W/2,H*.5,H*.68);G.addColorStop(0,'rgba(6,8,16,0)');G.addColorStop(1,'rgba(6,8,16,.42)');g.fillStyle=G;g.fillRect(0,0,W,H);
  G=g.createLinearGradient(0,0,0,620);G.addColorStop(0,'rgba(8,20,48,.34)');G.addColorStop(1,'rgba(6,8,16,0)');g.fillStyle=G;g.fillRect(0,0,W,620);
+ {const e=ss(...K.ei,t);if(e>0){g.globalAlpha=e;{const G=g.createLinearGradient(0,0,0,700);G.addColorStop(0,'rgba(6,10,24,.78)');G.addColorStop(.72,'rgba(6,10,24,.55)');G.addColorStop(1,'rgba(6,10,24,0)');g.fillStyle=G;g.fillRect(0,0,W,700)}g.globalAlpha=1}}
  for(const[p,n,a,b,al]of labels){const o=ss(a,a+.35,t)*(1-ss(b-.35,b,t));if(o>0){const[x,y]=prj(...P[p]);if(y>470&&y<H-60&&x>-50&&x<W+50)label(n,x,y,o,al)}}
  for(const[p,a,b,cap,sub,sd]of stones){if(t<a-.12||t>b)continue;const[x,y]=prj(...P[p]);const k=back((t-a+.12)/.5)*(1-.3*ss(b-.3,b,t));stone(nm[p],cap,sub,x,y+26,Math.max(k,.01),ss(a-.12,a+.1,t)*(1-ss(b-.3,b,t)),sd)}
- const o=ss(3.9,4.5,t)*(1-ss(61.6,62.2,t));let km=0;for(const l of L)km+=l.km*ease((t-l.t0)/(l.t1-l.t0));
- if(o>0){g.globalAlpha=o;let k=0;while(k<L.length-1&&t>=L[k+1].t0)k++;const d0=Date.parse(L[k].date),d1=k<L.length-1?Date.parse(L[k+1].date):d0,te=k<L.length-1?L[k+1].t0:L[k].t1;txt(fmt(mix(d0,d1,cl((t-L[k].t0)/(te-L[k].t0)))),W/2,268,F(700,50),'#ffd21f','center','rgba(16,10,6,.6)',8);odo(km,W/2,304,1);g.globalAlpha=1}
- const a=ss(.3,.9,t)*(1-ss(2.7,3.3,t));if(a>0){g.globalAlpha=a;txt('My Travel',W/2,330,F(800,136),'#fff','center');txt('Timeline',W/2,456,F(800,136),'#fff','center');txt('Jun 2025 – Dec 2026',W/2,532,F(600,48),'#ffd21f','center');g.globalAlpha=1}
- const e=ss(62.6,63.3,t);if(e>0){g.globalAlpha=e;txt('My Travel Timeline',W/2,268,F(800,72),'#fff','center');odo(km*ss(62.4,64.6,t),W/2,316,1.45);txt('Jun 2025 – Dec 2026',W/2,526,F(600,42),'#ffd21f','center');g.globalAlpha=1}
- g.globalAlpha=.6;txt('Imagery: NASA Blue Marble, Sentinel-2 cloudless by EOX (CC BY 4.0)  ·  Roads © OpenStreetMap',W/2,H-26,F(500,21),'#fff','center');g.globalAlpha=1;
+ const o=ss(...K.ci,t)*(1-ss(...K.co,t));let km=0;for(const l of L)km+=l.km*ease((t-l.t0)/(l.t1-l.t0));
+ if(o>0){g.globalAlpha=o;let k=0;while(k<L.length-1&&t>=L[k+1].t0)k++;const l=L[k],d0=Date.parse(l.date),d2=k<L.length-1?Date.parse(L[k+1].date):Date.parse(LAST),d1=l.arr?Date.parse(l.arr):l.main?d0:d2,te=k<L.length-1?L[k+1].t0:l.t1+1;txt(fmt(t<l.t1?mix(d0,d1,cl((t-l.t0)/(l.t1-l.t0))):mix(d1,d2,cl((t-l.t1)/(te-l.t1)))),W/2,268,F(700,50),'#ffd21f','center','rgba(16,10,6,.6)',8);odo(km,W/2,304,1);g.globalAlpha=1}
+ const a=ss(...K.ti,t)*(1-ss(...K.to,t));if(a>0){g.globalAlpha=a;txt('My Travel',W/2,330,F(800,136),'#fff','center');txt('Timeline',W/2,456,F(800,136),'#fff','center');txt('Jun 2025 – Dec 2026',W/2,532,F(600,48),'#ffd21f','center');g.globalAlpha=1}
+ const e=ss(...K.ei,t);if(e>0){g.globalAlpha=e;txt('My Travel Timeline',W/2,268,F(800,72),'#fff','center');odo(Math.round(km*(1-Math.pow(1-cl((t-K.eu[0])/(K.eu[1]-K.eu[0])),3))),W/2,316,1.45);txt('Jun 2025 – Dec 2026  ·  40+ trips',W/2,530,F(700,46),'#ffd21f','center');g.globalAlpha=1}
+ g.globalAlpha=.6;txt('NASA Blue Marble  ·  Sentinel-2 cloudless by EOX (CC BY 4.0)  ·  Roads © OpenStreetMap  ·  Music: “Inspired” Kevin MacLeod (CC BY 4.0)',W/2,H-26,F(500,16.5),'#fff','center');g.globalAlpha=1;
 }
 await document.fonts.load('700 40px Overpass');await document.fonts.load('800 40px Overpass');
 window.info=()=>L.map(l=>[l.n,l.t0,l.t1,Math.round(l.km)]);
 window.frame=(t,ty='image/jpeg')=>{
  const cs=setCam(t),lift=cs.dist*.0016;
- L.forEach((l,i)=>{const f=ease((t-l.t0)/(l.t1-l.t0));l.lift.value=lift;const on=t>l.t0;l.head.value=on?f*l.T+.001:0;let k=1;if(!l.main&&t>12.6&&t<62)k=l.t0<13?1-ss(12.6,14,t)*.65:1;l.ms.forEach(m=>{m.visible=on;m.material.uniforms.op.value=m.userData.o*k})});
+ L.forEach((l,i)=>{const f=ease((t-l.t0)/(l.t1-l.t0));l.lift.value=lift;const on=t>l.t0;l.head.value=on?f*l.T+.001:0;let k=1;if(!l.main&&l.t0<K.dim[0])k=1-ss(K.dim[0],K.dim[1],t)*.65*(1-ss(K.dim[2],K.dim[2]+.6,t));l.ms.forEach(m=>{m.visible=on;m.material.uniforms.op.value=m.userData.o*k})});
  vCar.visible=false;vTr.forEach(v=>v.visible=false);shs.forEach(v=>v.visible=false);
- const l=cur(t);const near=l.main?1:.72;let sz=cs.dist*.0185*near;const vis=t>4.4&&t<61.2;
+ const l=cur(t);const near=l.main?1:.72;let sz=cs.dist*.0185*near;const vis=t>K.v[0]&&t<K.v[1];
  if(vis){const s=ease((t-l.t0)/(l.t1-l.t0))*l.T;if(l.veh=='car')place(vCar,l,s,sz,shs[0]);else{sz*=.62;vTr.forEach((v,i)=>place(v,l,s-i*sz*2.5,sz,shs[i]));vTr.forEach((v,i)=>{if(s-i*sz*2.5<0)v.visible=shs[i].visible=false})}}
  sun.position.copy(C.position).addScaledVector(cs.c,cs.dist*.9);sun.target.position.copy(cs.c).multiplyScalar(R);sun.target.updateMatrixWorld();
  rn.clear();rn.render(sky,C);rn.clearDepth();rn.render(scene,C);rn.clearDepth();rn.render(vs,C);

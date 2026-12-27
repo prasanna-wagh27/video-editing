@@ -54,11 +54,19 @@ oc=np.stack([np.interp(d,stops,cols[:,i]) for i in range(3)],-1).astype(np.float
 dg=gaussian_filter(np.minimum(h,0),1.0); oy,ox=np.gradient(dg,m); oc*=np.clip(1+up(np.clip((-ox*L[0]-oy*L[1])*EX*2.2,-.45,.6)),.5,1.7)[...,None]
 w=np.clip((d-3)/22,0,1)[...,None]; dark=np.clip((.34-lum)/.12,0,1)[...,None]
 if n in 'CD': w=w*0
-c=c*(1-w*dark)+oc*w*dark
+if n in 'AB':
+    # real coastline: solid sea outside it, untouched land inside, soft shallow-water rim
+    m0=np.asarray(Image.open(f'patch/{n}_sea.png')).astype(np.float32)/255
+    e=gaussian_filter(m0,.8)[...,None]; near=gaussian_filter(m0,{'A':5,'B':26}[n]); rim=np.clip((1-near)*2,0,1)[...,None]
+    d2=gaussian_filter(np.maximum(d,3),{'A':2,'B':14}[n]); o2=np.stack([np.interp(d2,stops,cols[:,i]) for i in range(3)],-1).astype(np.float32)
+    o2=np.where((d>150)[...,None],oc,o2)
+    o2=o2*(1-rim*.45)+np.array([.25,.56,.58],np.float32)*rim*.45
+    c=c*(1-e)+o2*e
+else: c=c*(1-w*dark)+oc*w*dark
 c=np.clip(c,0,1); c=c/(1+.12*c)*1.12
 Image.fromarray((np.clip(c,0,1)*255+.5).astype(np.uint8)).save(f'www/{n}.jpg',quality=94,subsampling=0)
 # mesh heights
-mw={'W':1025,'A':1201,'B':1101,'C':1401,'D':1301}[n]; mh=round((mw-1)*h.shape[0]/h.shape[1])+1
+mw={'W':1025,'A':1201,'B':1151,'C':1401,'D':1301}[n]; mh=round((mw-1)*h.shape[0]/h.shape[1])+1
 hh=gaussian_filter(land,max(.3,h.shape[1]/mw*.4)); yy,xx=np.mgrid[0:mh,0:mw]
 g=map_coordinates(hh,[yy*(h.shape[0]-1)/(mh-1),xx*(h.shape[1]-1)/(mw-1)],order=1).astype(np.float32)
 g.tofile(f'www/{n}.bin')
