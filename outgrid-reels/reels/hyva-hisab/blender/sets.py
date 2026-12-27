@@ -80,10 +80,16 @@ def bin_(loc, dust=.6):
         r_ = q*PI/2; R = Matrix.Rotation(r_, 3, 'Z'); f = [R @ Vector(p) for p in ((-a,-a,z0),(a,-a,z0),(b,-b,z1),(-b,-b,z1))]; g = [R @ Vector(p) for p in ((-b,-b,z1),(b,-b,z1),(b,-b,z2),(-b,-b,z2))]; [mesh('hp', p, [(0,1,2,3)], h, e, False) for p in (f, g)]
         for x in (-1.3,0,1.3): p = R @ Vector((x,-b-.05,(z1+z2)/2)); box('hr', (.10,.10,z2-z1), p, m, e, .01, rot=(0,0,r_))
     box('gt', (.95,.95,.18), (0,0,4.28), m, e, .02); box('ct', (.72,.72,.30), (0,0,4.14), PB('rubber', dust=.5, top=9), e, .02); label('खडी क्रशर', .52, (0,-2.02,6.82), (PI/2,0,0), '#ffffff', e, bg='#1f4d8c', border='#e9e6dc', pad=(.4,.12), rad=.08); return e
+def rockface(tint):
+    """blasted rock: horizontal beds, vertical weathering stains and coarse relief, in world space (seen from 25 m and more)"""
+    def f():
+        n = N('rockf'); o = n.coord('Object'); mp = n.add('Mapping'); n.set(mp.inputs['Vector'], o); mp.inputs['Scale'].default_value = (.10,.10,1.1); st = n.noise(1.0, 6, .62, mp.outputs[0]); mv = n.add('Mapping'); n.set(mv.inputs['Vector'], o); mv.inputs['Scale'].default_value = (.9,.9,.07); dr = n.noise(1.0, 5, .6, mv.outputs[0]); g = n.noise(3.2, 8, .68, o)
+        c = n.mix(n.ramp(st, .36, .64), srgb('#6f675d'), srgb(tint)); c = n.mix(n.math('MULTIPLY', n.ramp(dr, .50, .68), .55), c, srgb('#8a6a4c')); c = n.mix(n.math('MULTIPLY', n.ramp(g, .52, .70), .45), c, srgb('#4f4a43')); n.p(Base_Color=c, Roughness=.95, Specular_IOR_Level=.2); n.bump(n.math('ADD', n.math('MULTIPLY', st, .8), g), .9, .35); return n.m
+    return mat(('rockf', tint), f)
 def quarry(tint='#9a948b', y=22):
     """benched rock face"""
     def hf(X, Y): u = np.clip((Y-y+env.fbm(X, Y, 6, 4, 2)*5)/9, 0, 1); s = np.floor(u*3)/3+sm(u*3 % 1, .0, .28)/3; return s*11*(.75+.5*env.fbm(X, Y, 14, 3, 5))+(env.fbm(X, Y, 1.4, 5, 7)-.5)*1.1*np.clip(u*4, 0, 1)-.6*(u <= 0)
-    env.grid('face', -45, 45, y-6, y+24, .35, hf, PB('stone', tint, seed=83, scale=9.0), True)
+    env.grid('face', -45, 45, y-6, y+24, .35, hf, rockface(tint), True)
 def frame(loc, rot=0, nx=3, ny=2, fl=3, bx=3.6, by=4.2, hz=3.1):
     """RC frame under construction: columns, beams, slabs, starter bars, brick infill, props"""
     e = empty('rc', loc, None, (0,0,rot)); c = PB('concrete'); br = BB.brick(); rb = simple('#7a4326', .8, .4, name='rebar'); q = np.random.default_rng(4)
@@ -178,7 +184,7 @@ def dress(r, big=True):
     for s in (1, -1): garland([(5.05,s*1.12,2.70),(5.03,s*1.13,1.95)], K, .062); garland([(5.13,s*1.17,1.02),(5.14,s*1.17,.55)], K, .05)
     label('श्री', .26, (4.950,0,1.835), (PI/2,0,PI/2), '#b3170f', K, rough=.8) if False else None
 def driver(r, clip='m_sit_chair_idle_neutral_01', who='w02', off=0, start=1):
-    e, k, o = man_(who, clip, (0,0,0), 0, start, off); e.parent = r['body']; e.location = (3.74,-.55,1.11); e.rotation_euler = (0,0,PI/2); return e, k
+    e, k, o = man_(who, clip, (0,0,0), 0, start, off); e.parent = r['body']; e.location = (4.02,-.58,1.06); e.rotation_euler = (0,0,PI/2); l = light('AREA', (4.50,-.30,2.66), 9, '#fff1dc', .5, (4.0,-.58,2.0), r['body']); l.visible_camera = l.visible_glossy = l.visible_transmission = False; return e, k
 def pour(r, objs, t0, t1, th, deg=46, seed=0, pile=(1.7, 1.25), bedz=(.18, 1.0), spread=1.0, vy=.25, rest=True, floor=None):
     """loose items slide down the tipping body, leave over the tail and land on a growing heap (all in truck space). th(frame) -> tilt in degrees; pile = radius, height behind the tail"""
     q = np.random.default_rng(seed); n = len(objs); hx, hz = HINGE[0], HINGE[2]; W = lambda x, z, a: (hx+x*math.cos(a)-z*math.sin(a), hz+x*math.sin(a)+z*math.cos(a)); cx = hx-1.15
