@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8"><title>petrol-pump overlay</title><script src="gsap.min.js"></script><style>
+@font-face{font-family:Anek;font-weight:500;src:url(fonts/anek-devanagari-devanagari-500-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}@font-face{font-family:Anek;font-weight:500;src:url(fonts/anek-devanagari-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2212}@font-face{font-family:Anek;font-weight:600;src:url(fonts/anek-devanagari-devanagari-600-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}@font-face{font-family:Anek;font-weight:600;src:url(fonts/anek-devanagari-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2212}
+*{margin:0;padding:0;box-sizing:border-box} html,body{background:transparent} #root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Anek,sans-serif;color:#fff;--y:#ffd25a;--r:#ff8f7a;--g:#8ff0a4}
+.pv{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+.cap{position:absolute;left:90px;width:900px;top:1408px;text-align:center} .cap p{font-weight:500;font-size:51px;line-height:1.35;white-space:nowrap;text-shadow:0 0 3px rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.65),0 0 30px rgba(0,0,0,.45)} .cap .w{display:inline-block} .cap .k{color:var(--y);font-weight:600}
+.tag{position:absolute;left:84px;top:236px;width:800px} .tb{position:relative;display:inline-block;padding:16px 38px 8px 40px;border-radius:22px;background:rgba(14,16,20,.70);text-shadow:0 1px 6px rgba(0,0,0,.45)} .sh{position:absolute;left:-190px;top:-150px;width:820px;height:470px;display:none} .cap::before{content:"";position:absolute;left:-20px;right:-20px;top:-50px;bottom:-50px;background:radial-gradient(closest-side,rgba(8,10,14,.40),rgba(8,10,14,.20) 58%,rgba(8,10,14,0))} .cap p{position:relative} .cap.pill::before{display:none} .cap.pill p{display:inline-block;padding:13px 36px 3px;border-radius:40px;background:rgba(14,16,20,.62);text-shadow:0 1px 6px rgba(0,0,0,.45)} .bar{position:absolute;left:18px;top:22px;bottom:20px;width:5px;border-radius:3px;background:var(--c);transform-origin:50% 0;box-shadow:0 0 12px rgba(0,0,0,.35)}
+.y{--c:var(--y)} .r{--c:var(--r)} .g{--c:var(--g)} .l{font-weight:500;font-size:36px;line-height:1.35} .v{font-weight:600;font-size:70px;line-height:1.28;color:var(--c);font-variant-numeric:tabular-nums} i{font-style:normal;font-weight:500;font-size:.55em;color:#fff} u{color:#fff;opacity:.75;font-size:.7em;text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:var(--r)} .s{font-weight:500;font-size:40px;line-height:1.4;color:#f3efe6} .s b{font-weight:600;color:#fff}
+.name{position:absolute;left:84px;top:160px} .name span{font-weight:500;font-size:26px;letter-spacing:.3px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.disc{position:absolute;left:0;width:1080px;top:1512px;text-align:center;font-weight:500;font-size:25px;text-shadow:0 1px 8px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.5)}
+.wa{height:62px;width:62px;vertical-align:-10px;margin-right:16px} em{font-style:normal;font-weight:600;font-size:64px;line-height:1.28;color:var(--c)} #esh{position:absolute;left:-60px;top:-160px;width:1200px;height:640px;background:radial-gradient(closest-side,rgba(8,10,14,.62),rgba(8,10,14,.36) 55%,rgba(8,10,14,0))} #eb{position:relative} .end{position:absolute;left:0;top:250px;width:1080px;text-align:center;text-shadow:0 0 3px rgba(0,0,0,.4),0 2px 14px rgba(0,0,0,.55)} .q{font-weight:600;font-size:64px;line-height:1.3} .a{font-weight:600;font-size:76px;line-height:1.35;color:var(--y)} .h{font-weight:500;font-size:32px;margin-top:6px} .ln{width:220px;height:3px;background:var(--y);margin:26px auto 16px;border-radius:2px} .nm{font-weight:600;font-size:42px;letter-spacing:.4px}
+</style></head><body><div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="102.0">
+<div id="c0" class="cap clip pill" style="top:1560px" data-start="0.000" data-duration="1.300" data-track-index="1"><p id="p0"><span id="w0_0" class="w">पेट्रोल</span> <span id="w0_1" class="w">पंपावर</span> <span id="w0_2" class="w">रोज</span></p></div>
+<div id="c1" class="cap clip pill" style="top:1560px" data-start="1.300" data-duration="2.160" data-track-index="1"><p id="p1"><span id="w1_0" class="w k">₹५</span> <span id="w1_1" class="w k">लाखांचा</span> <span id="w1_2" class="w k">गल्ला</span> <span id="w1_3" class="w">होतो...</span></p></div>
+<div id="c2" class="cap clip pill" style="top:1404px" data-start="3.500" data-duration="1.180" data-track-index="1"><p id="p2"><span id="w2_0" class="w">पण</span> <span id="w2_1" class="w">मालकाच्या</span> <span id="w2_2" class="w k">खिशात</span></p></div>
+<div id="c3" class="cap clip pill" style="top:1404px" data-start="4.680" data-duration="1.370" data-track-index="1"><p id="p3"><span id="w3_0" class="w">नेमके</span> <span id="w3_1" class="w k">किती</span> <span id="w3_2" class="w">उरतात?</span></p></div>
+<div id="c4" class="cap clip pill" style="top:1404px" data-start="6.140" data-duration="0.630" data-track-index="1"><p id="p4"><span id="w4_0" class="w">समजा,</span></p></div>
+<div id="c5" class="cap clip pill" style="top:1404px" data-start="6.770" data-duration="1.660" data-track-index="1"><p id="p5"><span id="w5_0" class="w">रोहितने</span> <span id="w5_1" class="w">स्वतःच्या</span> <span id="w5_2" class="w">जागेवर</span></p></div>
+<div id="c6" class="cap clip pill" style="top:1404px" data-start="8.430" data-duration="1.320" data-track-index="1"><p id="p6"><span id="w6_0" class="w k">₹१</span> <span id="w6_1" class="w k">कोटी</span> <span id="w6_2" class="w">खर्चून</span></p></div>
+<div id="c7" class="cap clip pill" style="top:1404px" data-start="9.750" data-duration="1.610" data-track-index="1"><p id="p7"><span id="w7_0" class="w">पेट्रोल</span> <span id="w7_1" class="w">पंप</span> <span id="w7_2" class="w">सुरू</span> <span id="w7_3" class="w">केला.</span></p></div>
+<div id="c8" class="cap clip pill" style="top:1404px" data-start="11.360" data-duration="1.380" data-track-index="1"><p id="p8"><span id="w8_0" class="w">रोज</span> <span id="w8_1" class="w k">५,०००</span> <span id="w8_2" class="w">लिटर</span></p></div>
+<div id="c9" class="cap clip pill" style="top:1404px" data-start="12.740" data-duration="1.210" data-track-index="1"><p id="p9"><span id="w9_0" class="w">इंधन</span> <span id="w9_1" class="w">विकलं</span> <span id="w9_2" class="w">जातं</span></p></div>
+<div id="c10" class="cap clip pill" style="top:1404px" data-start="13.950" data-duration="1.300" data-track-index="1"><p id="p10"><span id="w10_0" class="w k">२,०००</span> <span id="w10_1" class="w">लिटर</span> <span id="w10_2" class="w">पेट्रोल</span></p></div>
+<div id="c11" class="cap clip pill" style="top:1404px" data-start="15.250" data-duration="2.020" data-track-index="1"><p id="p11"><span id="w11_0" class="w">आणि</span> <span id="w11_1" class="w k">३,०००</span> <span id="w11_2" class="w">लिटर</span> <span id="w11_3" class="w">डिझेल.</span></p></div>
+<div id="c12" class="cap clip pill" style="top:1404px" data-start="17.270" data-duration="1.320" data-track-index="1"><p id="p12"><span id="w12_0" class="w">म्हणजे</span> <span id="w12_1" class="w">महिन्याचा</span> <span id="w12_2" class="w">टर्नओव्हर</span></p></div>
+<div id="c13" class="cap clip pill" style="top:1404px" data-start="18.590" data-duration="0.860" data-track-index="1"><p id="p13"><span id="w13_0" class="w">झाला</span> <span id="w13_1" class="w">थेट</span></p></div>
+<div id="c14" class="cap clip pill" style="top:1404px" data-start="19.450" data-duration="1.210" data-track-index="1"><p id="p14"><span id="w14_0" class="w k">दीड</span> <span id="w14_1" class="w k">कोटी</span> <span id="w14_2" class="w k">रुपये!</span></p></div>
+<div id="c15" class="cap clip pill" style="top:1404px" data-start="20.660" data-duration="1.410" data-track-index="1"><p id="p15"><span id="w15_0" class="w">गावात</span> <span id="w15_1" class="w">सगळे</span> <span id="w15_2" class="w">म्हणतात,</span></p></div>
+<div id="c16" class="cap clip pill" style="top:1404px" data-start="22.070" data-duration="1.620" data-track-index="1"><p id="p16"><span id="w16_0" class="w">रोहित</span> <span id="w16_1" class="w k">शेठ</span> <span id="w16_2" class="w">झाला!</span></p></div>
+<div id="c17" class="cap clip pill" style="top:1404px" data-start="23.730" data-duration="1.660" data-track-index="1"><p id="p17"><span id="w17_0" class="w">पण</span> <span id="w17_1" class="w">यातले</span> <span id="w17_2" class="w k">९६%</span> <span id="w17_3" class="w">पैसे</span></p></div>
+<div id="c18" class="cap clip pill" style="top:1404px" data-start="25.390" data-duration="1.400" data-track-index="1"><p id="p18"><span id="w18_0" class="w">सरळ</span> <span id="w18_1" class="w k">ऑइल</span> <span id="w18_2" class="w k">कंपनी</span></p></div>
+<div id="c19" class="cap clip pill" style="top:1404px" data-start="26.790" data-duration="1.480" data-track-index="1"><p id="p19"><span id="w19_0" class="w">आणि</span> <span id="w19_1" class="w k">टॅक्समध्ये</span> <span id="w19_2" class="w">जातात.</span></p></div>
+<div id="c20" class="cap clip pill" style="top:1404px" data-start="28.270" data-duration="0.800" data-track-index="1"><p id="p20"><span id="w20_0" class="w">मालकाला</span> <span id="w20_1" class="w">मिळतं</span></p></div>
+<div id="c21" class="cap clip pill" style="top:1404px" data-start="29.070" data-duration="1.720" data-track-index="1"><p id="p21"><span id="w21_0" class="w">फक्त</span> <span id="w21_1" class="w">ठरलेलं</span> <span id="w21_2" class="w k">कमिशन.</span></p></div>
+<div id="c22" class="cap clip pill" style="top:1404px" data-start="30.790" data-duration="2.420" data-track-index="1"><p id="p22"><span id="w22_0" class="w">पेट्रोलमागे</span> <span id="w22_1" class="w k">अंदाजे</span> <span id="w22_2" class="w k">₹४.४०</span></p></div>
+<div id="c23" class="cap clip pill" style="top:1404px" data-start="33.210" data-duration="2.070" data-track-index="1"><p id="p23"><span id="w23_0" class="w">आणि</span> <span id="w23_1" class="w">डिझेलमागे</span> <span id="w23_2" class="w k">₹३.</span></p></div>
+<div id="c24" class="cap clip pill" style="top:1404px" data-start="35.280" data-duration="0.820" data-track-index="1"><p id="p24"><span id="w24_0" class="w">म्हणजे</span> <span id="w24_1" class="w">महिन्याचं</span></p></div>
+<div id="c25" class="cap clip pill" style="top:1404px" data-start="36.100" data-duration="1.370" data-track-index="1"><p id="p25"><span id="w25_0" class="w">एकूण</span> <span id="w25_1" class="w k">कमिशन</span> <span id="w25_2" class="w">आलं</span></p></div>
+<div id="c26" class="cap clip pill" style="top:1404px" data-start="37.470" data-duration="2.100" data-track-index="1"><p id="p26"><span id="w26_0" class="w k">₹५</span> <span id="w26_1" class="w k">लाख</span> <span id="w26_2" class="w k">३४</span> <span id="w26_3" class="w k">हजार.</span></p></div>
+<div id="c27" class="cap clip pill" style="top:1404px" data-start="39.590" data-duration="0.620" data-track-index="1"><p id="p27"><span id="w27_0" class="w">आता</span> <span id="w27_1" class="w">यातून</span></p></div>
+<div id="c28" class="cap clip pill" style="top:1404px" data-start="40.210" data-duration="1.220" data-track-index="1"><p id="p28"><span id="w28_0" class="w k">खर्च</span> <span id="w28_1" class="w">सुरू</span> <span id="w28_2" class="w">होतात.</span></p></div>
+<div id="c29" class="cap clip pill" style="top:1404px" data-start="41.430" data-duration="1.180" data-track-index="1"><p id="p29"><span id="w29_0" class="w k">१०</span> <span id="w29_1" class="w">जणांचा</span> <span id="w29_2" class="w">स्टाफ</span></p></div>
+<div id="c30" class="cap clip pill" style="top:1404px" data-start="42.610" data-duration="1.420" data-track-index="1"><p id="p30"><span id="w30_0" class="w">आणि</span> <span id="w30_1" class="w">मॅनेजरचा</span> <span id="w30_2" class="w k">पगार</span></p></div>
+<div id="c31" class="cap clip pill" style="top:1404px" data-start="44.030" data-duration="1.710" data-track-index="1"><p id="p31"><span id="w31_0" class="w k">₹१</span> <span id="w31_1" class="w k">लाख</span> <span id="w31_2" class="w k">६०</span> <span id="w31_3" class="w k">हजार.</span></p></div>
+<div id="c32" class="cap clip pill" style="top:1404px" data-start="45.740" data-duration="1.040" data-track-index="1"><p id="p32"><span id="w32_0" class="w k">२४</span> <span id="w32_1" class="w">तास</span> <span id="w32_2" class="w">लाईट</span></p></div>
+<div id="c33" class="cap clip pill" style="top:1404px" data-start="46.780" data-duration="1.510" data-track-index="1"><p id="p33"><span id="w33_0" class="w">आणि</span> <span id="w33_1" class="w">जनरेटरचं</span> <span id="w33_2" class="w">डिझेल</span></p></div>
+<div id="c34" class="cap clip pill" style="top:1404px" data-start="48.290" data-duration="1.420" data-track-index="1"><p id="p34"><span id="w34_0" class="w k">₹४५,०००.</span></p></div>
+<div id="c35" class="cap clip pill" style="top:1404px" data-start="49.710" data-duration="1.840" data-track-index="1"><p id="p35"><span id="w35_0" class="w">मेंटेनन्स</span> <span id="w35_1" class="w">आणि</span> <span id="w35_2" class="w">इतर</span> <span id="w35_3" class="w k">खर्च</span></p></div>
+<div id="c36" class="cap clip pill" style="top:1404px" data-start="51.550" data-duration="1.370" data-track-index="1"><p id="p36"><span id="w36_0" class="w k">₹५५,०००.</span></p></div>
+<div id="c37" class="cap clip pill" style="top:1404px" data-start="52.920" data-duration="1.380" data-track-index="1"><p id="p37"><span id="w37_0" class="w">सगळा</span> <span id="w37_1" class="w k">खर्च</span> <span id="w37_2" class="w k">वजा</span> <span id="w37_3" class="w">करून</span></p></div>
+<div id="c38" class="cap clip pill" style="top:1404px" data-start="54.300" data-duration="2.780" data-track-index="1"><p id="p38"><span id="w38_0" class="w">उरतात</span> <span id="w38_1" class="w k">₹२</span> <span id="w38_2" class="w k">लाख</span> <span id="w38_3" class="w k">७४</span> <span id="w38_4" class="w k">हजार.</span></p></div>
+<div id="c39" class="cap clip pill" style="top:1404px" data-start="57.080" data-duration="0.740" data-track-index="1"><p id="p39"><span id="w39_0" class="w">आणि</span> <span id="w39_1" class="w">त्यात</span> <span id="w39_2" class="w">जर</span></p></div>
+<div id="c40" class="cap clip pill" style="top:1404px" data-start="57.820" data-duration="1.440" data-track-index="1"><p id="p40"><span id="w40_0" class="w k">₹८०</span> <span id="w40_1" class="w">लाखांचं</span> <span id="w40_2" class="w k">कर्ज</span></p></div>
+<div id="c41" class="cap clip pill" style="top:1404px" data-start="59.260" data-duration="1.320" data-track-index="1"><p id="p41"><span id="w41_0" class="w">आणि</span> <span id="w41_1" class="w">वर्किंग</span> <span id="w41_2" class="w">कॅपिटलचं</span></p></div>
+<div id="c42" class="cap clip pill" style="top:1404px" data-start="60.580" data-duration="0.870" data-track-index="1"><p id="p42"><span id="w42_0" class="w k">व्याज</span> <span id="w42_1" class="w">असेल,</span></p></div>
+<div id="c43" class="cap clip pill" style="top:1404px" data-start="61.450" data-duration="0.720" data-track-index="1"><p id="p43"><span id="w43_0" class="w">तर</span> <span id="w43_1" class="w">महिन्याचे</span></p></div>
+<div id="c44" class="cap clip pill" style="top:1404px" data-start="62.170" data-duration="1.220" data-track-index="1"><p id="p44"><span id="w44_0" class="w k">₹१</span> <span id="w44_1" class="w k">लाख</span> <span id="w44_2" class="w k">२०</span> <span id="w44_3" class="w k">हजार</span></p></div>
+<div id="c45" class="cap clip pill" style="top:1404px" data-start="63.390" data-duration="1.410" data-track-index="1"><p id="p45"><span id="w45_0" class="w k">तिथेच</span> <span id="w45_1" class="w">जातात.</span></p></div>
+<div id="c46" class="cap clip pill" style="top:1404px" data-start="64.800" data-duration="1.360" data-track-index="1"><p id="p46"><span id="w46_0" class="w">म्हणजे</span> <span id="w46_1" class="w k">१</span> <span id="w46_2" class="w k">कोटी</span> <span id="w46_3" class="w">लावून</span></p></div>
+<div id="c47" class="cap clip pill" style="top:1404px" data-start="66.160" data-duration="1.510" data-track-index="1"><p id="p47"><span id="w47_0" class="w">रोहितच्या</span> <span id="w47_1" class="w">हातात</span> <span id="w47_2" class="w">उरतात</span></p></div>
+<div id="c48" class="cap clip pill" style="top:1404px" data-start="67.670" data-duration="2.010" data-track-index="1"><p id="p48"><span id="w48_0" class="w k">₹१</span> <span id="w48_1" class="w k">लाख</span> <span id="w48_2" class="w k">५४</span> <span id="w48_3" class="w k">हजार.</span></p></div>
+<div id="c49" class="cap clip pill" style="top:1404px" data-start="69.800" data-duration="0.680" data-track-index="1"><p id="p49"><span id="w49_0" class="w">पण</span> <span id="w49_1" class="w">जर</span> <span id="w49_2" class="w">पंप</span></p></div>
+<div id="c50" class="cap clip pill" style="top:1404px" data-start="70.480" data-duration="1.450" data-track-index="1"><p id="p50"><span id="w50_0" class="w k">शांत</span> <span id="w50_1" class="w">रोडवर</span> <span id="w50_2" class="w">असेल</span></p></div>
+<div id="c51" class="cap clip pill" style="top:1404px" data-start="71.930" data-duration="0.920" data-track-index="1"><p id="p51"><span id="w51_0" class="w">आणि</span> <span id="w51_1" class="w">रोजची</span> <span id="w51_2" class="w">विक्री</span></p></div>
+<div id="c52" class="cap clip pill" style="top:1404px" data-start="72.850" data-duration="1.560" data-track-index="1"><p id="p52"><span id="w52_0" class="w">फक्त</span> <span id="w52_1" class="w k">२,०००</span> <span id="w52_2" class="w">लिटरवर</span></p></div>
+<div id="c53" class="cap clip pill" style="top:1404px" data-start="74.410" data-duration="0.770" data-track-index="1"><p id="p53"><span id="w53_0" class="w">आली</span> <span id="w53_1" class="w">तर?</span></p></div>
+<div id="c54" class="cap clip pill" style="top:1404px" data-start="75.250" data-duration="3.180" data-track-index="1"><p id="p54"><span id="w54_0" class="w k">कमिशन</span> <span id="w54_1" class="w k">₹२.१४</span> <span id="w54_2" class="w">लाखांवर</span> <span id="w54_3" class="w">येतं</span></p></div>
+<div id="c55" class="cap clip pill" style="top:1404px" data-start="78.430" data-duration="1.180" data-track-index="1"><p id="p55"><span id="w55_0" class="w">आणि</span> <span id="w55_1" class="w k">खर्च</span> <span id="w55_2" class="w k">वजा</span> <span id="w55_3" class="w">करून</span></p></div>
+<div id="c56" class="cap clip pill" style="top:1404px" data-start="79.610" data-duration="1.000" data-track-index="1"><p id="p56"><span id="w56_0" class="w">हप्त्याचे</span> <span id="w56_1" class="w">पैसे</span></p></div>
+<div id="c57" class="cap clip pill" style="top:1404px" data-start="80.610" data-duration="1.580" data-track-index="1"><p id="p57"><span id="w57_0" class="w k">खिशातून</span> <span id="w57_1" class="w k">भरावे</span> <span id="w57_2" class="w">लागतात!</span></p></div>
+<div id="c58" class="cap clip pill" style="top:1404px" data-start="82.220" data-duration="1.020" data-track-index="1"><p id="p58"><span id="w58_0" class="w">पण</span> <span id="w58_1" class="w k">कर्ज</span> <span id="w58_2" class="w k">फिटलं</span></p></div>
+<div id="c59" class="cap clip pill" style="top:1404px" data-start="83.240" data-duration="1.240" data-track-index="1"><p id="p59"><span id="w59_0" class="w">आणि</span> <span id="w59_1" class="w k">हायवेवर</span> <span id="w59_2" class="w">रोज</span></p></div>
+<div id="c60" class="cap clip pill" style="top:1404px" data-start="84.480" data-duration="1.800" data-track-index="1"><p id="p60"><span id="w60_0" class="w k">१०,०००</span> <span id="w60_1" class="w">लिटर</span> <span id="w60_2" class="w">सेल</span> <span id="w60_3" class="w">झाला,</span></p></div>
+<div id="c61" class="cap clip pill" style="top:1404px" data-start="86.280" data-duration="1.670" data-track-index="1"><p id="p61"><span id="w61_0" class="w">तर</span> <span id="w61_1" class="w">हाच</span> <span id="w61_2" class="w">पंप</span> <span id="w61_3" class="w">महिन्याला</span></p></div>
+<div id="c62" class="cap clip pill" style="top:1404px" data-start="87.950" data-duration="2.060" data-track-index="1"><p id="p62"><span id="w62_0" class="w k">₹५</span> <span id="w62_1" class="w">ते</span> <span id="w62_2" class="w k">₹७</span> <span id="w62_3" class="w k">लाख</span> <span id="w62_4" class="w">देतो.</span></p></div>
+<div id="c63" class="cap clip pill" style="top:1404px" data-start="90.010" data-duration="1.760" data-track-index="1"><p id="p63"><span id="w63_0" class="w">खेळ</span> <span id="w63_1" class="w">पंपाच्या</span> <span id="w63_2" class="w k">नावाचा</span> <span id="w63_3" class="w">नाही,</span></p></div>
+<div id="c64" class="cap clip pill" style="top:1404px" data-start="91.770" data-duration="1.660" data-track-index="1"><p id="p64"><span id="w64_0" class="w">रोजच्या</span> <span id="w64_1" class="w k">लिटरचा</span> <span id="w64_2" class="w">आहे.</span></p></div>
+<div id="c65" class="cap clip pill" style="top:1404px" data-start="93.470" data-duration="1.530" data-track-index="1"><p id="p65"><span id="w65_0" class="w">हे</span> <span id="w65_1" class="w k">अंदाजे</span> <span id="w65_2" class="w">आकडे</span> <span id="w65_3" class="w">आहेत.</span></p></div>
+<div id="c66" class="cap clip pill" style="top:1404px" data-start="95.000" data-duration="0.620" data-track-index="1"><p id="p66"><span id="w66_0" class="w">तुमच्या</span> <span id="w66_1" class="w">ओळखीत</span></p></div>
+<div id="c67" class="cap clip pill" style="top:1404px" data-start="95.620" data-duration="1.270" data-track-index="1"><p id="p67"><span id="w67_0" class="w">कोणाचा</span> <span id="w67_1" class="w">पंप</span> <span id="w67_2" class="w">आहे</span> <span id="w67_3" class="w">का?</span></p></div>
+<div id="c68" class="cap clip pill" style="top:1404px" data-start="96.890" data-duration="1.460" data-track-index="1"><p id="p68"><span id="w68_0" class="w">खरा</span> <span id="w68_1" class="w k">नफा</span> <span id="w68_2" class="w k">किती</span> <span id="w68_3" class="w">उरतो,</span></p></div>
+<div id="c69" class="cap clip pill" style="top:1404px" data-start="98.350" data-duration="0.590" data-track-index="1"><p id="p69"><span id="w69_0" class="w k">कमेंटमध्ये</span> <span id="w69_1" class="w">सांगा.</span></p></div>
+<div id="t0" class="tag clip y" style="left:84px;top:236px" data-start="0.04" data-duration="3.460" data-track-index="2"><div id="sh0" class="sh"></div><div id="tb0" class="tb"><div id="bar0" class="bar"></div><div class="l" id="l0">पंपाचा रोजचा गल्ला</div><div class="v" id="v0"><span id="n0">₹०</span></div></div></div>
+<div id="t1" class="tag clip y" style="left:84px;top:236px" data-start="3.72" data-duration="2.430" data-track-index="2"><div id="sh1" class="sh"></div><div id="tb1" class="tb"><div id="bar1" class="bar"></div><div class="l" id="l1">मालकाच्या खिशात</div><div class="v" id="v1">किती उरतात?</div></div></div>
+<div id="t2" class="tag clip y" style="left:84px;top:236px" data-start="8.56" data-duration="2.800" data-track-index="2"><div id="sh2" class="sh"></div><div id="tb2" class="tb"><div id="bar2" class="bar"></div><div class="l" id="l2">पंप उभारायचा खर्च</div><div class="v" id="v2">₹१ कोटी</div></div></div>
+<div id="t3" class="tag clip g" style="left:84px;top:236px" data-start="11.5" data-duration="2.450" data-track-index="2"><div id="sh3" class="sh"></div><div id="tb3" class="tb"><div id="bar3" class="bar"></div><div class="l" id="l3">रोजची इंधन विक्री</div><div class="v" id="v3"><span id="n3">०</span> <i>लिटर</i></div></div></div>
+<div id="t4" class="tag clip g" style="left:84px;top:236px" data-start="14.08" data-duration="3.190" data-track-index="2"><div id="sh4" class="sh"></div><div id="tb4" class="tb"><div id="bar4" class="bar"></div><div class="l" id="l4">पेट्रोल + डिझेल (लिटर)</div><div class="v" id="v4">२,००० + ३,०००</div></div></div>
+<div id="t5" class="tag clip y" style="left:84px;top:236px" data-start="17.45" data-duration="3.210" data-track-index="2"><div id="sh5" class="sh"></div><div id="tb5" class="tb"><div id="bar5" class="bar"></div><div class="l" id="l5">महिन्याचा टर्नओव्हर</div><div class="v" id="v5">₹१.५ कोटी</div></div></div>
+<div id="t6" class="tag clip y" style="left:84px;top:236px" data-start="20.86" data-duration="2.860" data-track-index="2"><div id="sh6" class="sh"></div><div id="tb6" class="tb"><div id="bar6" class="bar"></div><div class="l" id="l6">गावात चर्चा</div><div class="v" id="v6">रोहित शेठ झाला!</div></div></div>
+<div id="t7" class="tag clip r" style="left:84px;top:236px" data-start="23.9" data-duration="4.360" data-track-index="2"><div id="sh7" class="sh"></div><div id="tb7" class="tb"><div id="bar7" class="bar"></div><div class="l" id="l7">ऑइल कंपनी आणि टॅक्सला</div><div class="v" id="v7">९६% पैसे</div></div></div>
+<div id="t8" class="tag clip g" style="left:84px;top:236px" data-start="28.42" data-duration="2.360" data-track-index="2"><div id="sh8" class="sh"></div><div id="tb8" class="tb"><div id="bar8" class="bar"></div><div class="l" id="l8">मालकाला मिळतं फक्त</div><div class="v" id="v8">ठरलेलं कमिशन</div></div></div>
+<div id="t9" class="tag clip g" style="left:84px;top:236px" data-start="30.93" data-duration="2.270" data-track-index="2"><div id="sh9" class="sh"></div><div id="tb9" class="tb"><div id="bar9" class="bar"></div><div class="l" id="l9">पेट्रोल: एका लिटरमागे</div><div class="v" id="v9">₹४.४०</div></div></div>
+<div id="t10" class="tag clip g" style="left:84px;top:236px" data-start="33.36" data-duration="1.910" data-track-index="2"><div id="sh10" class="sh"></div><div id="tb10" class="tb"><div id="bar10" class="bar"></div><div class="l" id="l10">डिझेल: एका लिटरमागे</div><div class="v" id="v10">₹३.००</div></div></div>
+<div id="t11" class="tag clip g" style="left:84px;top:236px" data-start="35.45" data-duration="4.130" data-track-index="2"><div id="sh11" class="sh"></div><div id="tb11" class="tb"><div id="bar11" class="bar"></div><div class="l" id="l11">महिन्याचं एकूण कमिशन</div><div class="v" id="v11"><span id="n11">₹०</span></div><div id="s11" class="s">रोज ₹१७,८०० × ३० दिवस</div></div></div>
+<div id="t12" class="tag clip r" style="left:84px;top:236px" data-start="39.76" data-duration="1.660" data-track-index="2"><div id="sh12" class="sh"></div><div id="tb12" class="tb"><div id="bar12" class="bar"></div><div class="l" id="l12">आता यातून</div><div class="v" id="v12">खर्च सुरू</div></div></div>
+<div id="t13" class="tag clip r" style="left:84px;top:236px" data-start="41.58" data-duration="4.150" data-track-index="2"><div id="sh13" class="sh"></div><div id="tb13" class="tb"><div id="bar13" class="bar"></div><div class="l" id="l13">१० जणांचा स्टाफ + मॅनेजर</div><div class="v" id="v13">₹१,६०,०००</div></div></div>
+<div id="t14" class="tag clip r" style="left:84px;top:236px" data-start="45.9" data-duration="3.800" data-track-index="2"><div id="sh14" class="sh"></div><div id="tb14" class="tb"><div id="bar14" class="bar"></div><div class="l" id="l14">लाईट + जनरेटरचं डिझेल</div><div class="v" id="v14">₹४५,०००</div></div></div>
+<div id="t15" class="tag clip r" style="left:84px;top:236px" data-start="49.88" data-duration="3.030" data-track-index="2"><div id="sh15" class="sh"></div><div id="tb15" class="tb"><div id="bar15" class="bar"></div><div class="l" id="l15">मेंटेनन्स + इतर खर्च</div><div class="v" id="v15">₹५५,०००</div></div></div>
+<div id="t16" class="tag clip g" style="left:84px;top:236px" data-start="53.06" data-duration="4.010" data-track-index="2"><div id="sh16" class="sh"></div><div id="tb16" class="tb"><div id="bar16" class="bar"></div><div class="l" id="l16">खर्च वजा करून उरले</div><div class="v" id="v16"><span id="n16">₹५,३४,०००</span></div><div id="s16" class="s">एकूण खर्च ₹२,६०,०००</div></div></div>
+<div id="t17" class="tag clip r" style="left:84px;top:236px" data-start="57.26" data-duration="4.180" data-track-index="2"><div id="sh17" class="sh"></div><div id="tb17" class="tb"><div id="bar17" class="bar"></div><div class="l" id="l17">डोक्यावर कर्ज</div><div class="v" id="v17">₹८० लाख</div><div id="s17" class="s">+ वर्किंग कॅपिटलचं व्याज</div></div></div>
+<div id="t18" class="tag clip r" style="left:84px;top:236px" data-start="61.6" data-duration="3.190" data-track-index="2"><div id="sh18" class="sh"></div><div id="tb18" class="tb"><div id="bar18" class="bar"></div><div class="l" id="l18">दर महिन्याला तिथेच जातात</div><div class="v" id="v18">₹१,२०,०००</div></div></div>
+<div id="t19" class="tag clip y" style="left:84px;top:236px" data-start="64.98" data-duration="4.810" data-track-index="2"><div id="sh19" class="sh"></div><div id="tb19" class="tb"><div id="bar19" class="bar"></div><div class="l" id="l19">₹१ कोटी लावून हातात</div><div class="v" id="v19"><span id="n19">₹२,७४,०००</span></div></div></div>
+<div id="t20" class="tag clip r" style="left:84px;top:236px" data-start="69.98" data-duration="1.940" data-track-index="2"><div id="sh20" class="sh"></div><div id="tb20" class="tb"><div id="bar20" class="bar"></div><div class="l" id="l20">पण पंप असेल</div><div class="v" id="v20">शांत रोडवर</div></div></div>
+<div id="t21" class="tag clip r" style="left:84px;top:236px" data-start="72.1" data-duration="3.140" data-track-index="2"><div id="sh21" class="sh"></div><div id="tb21" class="tb"><div id="bar21" class="bar"></div><div class="l" id="l21">रोजची विक्री फक्त</div><div class="v" id="v21"><span id="n21">५,०००</span> <i>लिटर</i></div></div></div>
+<div id="t22" class="tag clip r" style="left:84px;top:236px" data-start="75.42" data-duration="3.000" data-track-index="2"><div id="sh22" class="sh"></div><div id="tb22" class="tb"><div id="bar22" class="bar"></div><div class="l" id="l22">महिन्याचं कमिशन</div><div class="v" id="v22">₹२.१४ लाख</div><div id="s22" class="s">खर्च मात्र ₹२.६० लाख</div></div></div>
+<div id="t23" class="tag clip r" style="left:84px;top:236px" data-start="78.62" data-duration="3.580" data-track-index="2"><div id="sh23" class="sh"></div><div id="tb23" class="tb"><div id="bar23" class="bar"></div><div class="l" id="l23">हप्त्याचे पैसे</div><div class="v" id="v23">स्वतःच्या खिशातून</div></div></div>
+<div id="t24" class="tag clip g" style="left:84px;top:1120px" data-start="82.36" data-duration="1.210" data-track-index="2"><div id="sh24" class="sh"></div><div id="tb24" class="tb"><div id="bar24" class="bar"></div><div class="l" id="l24">₹८० लाखांचं कर्ज</div><div class="v" id="v24">फिटलं</div></div></div>
+<div id="t25" class="tag clip g" style="left:84px;top:236px" data-start="83.74" data-duration="2.530" data-track-index="2"><div id="sh25" class="sh"></div><div id="tb25" class="tb"><div id="bar25" class="bar"></div><div class="l" id="l25">हायवेवर रोज</div><div class="v" id="v25"><span id="n25">२,०००</span> <i>लिटर</i></div></div></div>
+<div id="t26" class="tag clip g" style="left:84px;top:236px" data-start="86.46" data-duration="3.540" data-track-index="2"><div id="sh26" class="sh"></div><div id="tb26" class="tb"><div id="bar26" class="bar"></div><div class="l" id="l26">हाच पंप, दर महिन्याला</div><div class="v" id="v26">₹५ ते ₹७ लाख</div></div></div>
+<div id="t27" class="tag clip r" style="left:84px;top:236px" data-start="90.17" data-duration="1.590" data-track-index="2"><div id="sh27" class="sh"></div><div id="tb27" class="tb"><div id="bar27" class="bar"></div><div class="l" id="l27">खेळ पंपाच्या नावाचा</div><div class="v" id="v27">नाही</div></div></div>
+<div id="t28" class="tag clip g" style="left:84px;top:236px" data-start="91.92" data-duration="1.540" data-track-index="2"><div id="sh28" class="sh"></div><div id="tb28" class="tb"><div id="bar28" class="bar"></div><div class="l" id="l28">खरा खेळ</div><div class="v" id="v28">रोजचे लिटर</div></div></div>
+<div id="t29" class="tag clip y" style="left:84px;top:236px" data-start="93.62" data-duration="1.370" data-track-index="2"><div id="sh29" class="sh"></div><div id="tb29" class="tb"><div id="bar29" class="bar"></div><div class="l" id="l29">पंपानुसार बदलतात</div><div class="v" id="v29">अंदाजे आकडे</div></div></div>
+<div id="t30" class="tag clip y" style="left:84px;top:236px" data-start="95.16" data-duration="3.180" data-track-index="2"><div id="sh30" class="sh"></div><div id="tb30" class="tb"><div id="bar30" class="bar"></div><div class="l" id="l30">ओळखीत कोणाचा</div><div class="v" id="v30">पंप आहे का?</div></div></div>
+<div id="name" class="name clip" data-start="3.6" data-duration="94.7" data-track-index="3"><span id="nm">Tarun Udyojak</span></div>
+<div id="end" class="end clip" data-start="98.42" data-duration="3.58" data-track-index="4"><div id="esh"></div><div id="eb"><div class="q" id="q1">खरा नफा किती उरतो?</div><div class="a" id="q2">कमेंटमध्ये सांगा</div><div class="ln" id="q4"></div><div class="nm" id="q5">Tarun Udyojak</div><div class="h" id="q6">सगळे आकडे अंदाजे आहेत</div></div></div>
+</div><script>
+const D="०१२३४५६७८९",inr=n=>{let s=String(Math.round(n)),t=s.slice(-3),h=s.slice(0,-3).replace(/\B(?=(\d\d)+$)/g,",");return ((h?h+",":"")+t).replace(/\d/g,d=>D[d])};
+const tl=gsap.timeline({paused:true});
+function count(id,a,b,t0,t1,p){const e=document.querySelector(id),q={v:a};tl.to(q,{v:b,duration:t1-t0,ease:"power2.inOut",onUpdate(){e.textContent=p+inr(q.v)}},t0)}
+tl.fromTo("#p0",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},0.000);
+tl.fromTo("#w0_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},0.390);
+tl.fromTo("#w0_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},0.950);
+tl.fromTo("#p1",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},1.300);
+tl.fromTo("#w1_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},1.810);
+tl.fromTo("#w1_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},2.610);
+tl.fromTo("#w1_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},2.890);
+tl.fromTo("#p2",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},3.500);
+tl.fromTo("#w2_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},3.670);
+tl.fromTo("#w2_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},4.270);
+tl.fromTo("#p3",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},4.680);
+tl.fromTo("#w3_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},5.090);
+tl.fromTo("#w3_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},5.350);
+tl.fromTo("#p4",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},6.140);
+tl.fromTo("#p5",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},6.770);
+tl.fromTo("#w5_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},7.320);
+tl.fromTo("#w5_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},7.880);
+tl.fromTo("#p6",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},8.430);
+tl.fromTo("#w6_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},8.860);
+tl.fromTo("#w6_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},9.100);
+tl.fromTo("#p7",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},9.750);
+tl.fromTo("#w7_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},10.260);
+tl.fromTo("#w7_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},10.480);
+tl.fromTo("#w7_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},10.800);
+tl.fromTo("#p8",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},11.360);
+tl.fromTo("#w8_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},11.710);
+tl.fromTo("#w8_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},12.530);
+tl.fromTo("#p9",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},12.740);
+tl.fromTo("#w9_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},13.130);
+tl.fromTo("#w9_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},13.410);
+tl.fromTo("#p10",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},13.950);
+tl.fromTo("#w10_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},14.540);
+tl.fromTo("#w10_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},14.800);
+tl.fromTo("#p11",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},15.250);
+tl.fromTo("#w11_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},15.680);
+tl.fromTo("#w11_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},16.300);
+tl.fromTo("#w11_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},16.580);
+tl.fromTo("#p12",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},17.270);
+tl.fromTo("#w12_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},17.560);
+tl.fromTo("#w12_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},18.140);
+tl.fromTo("#p13",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},18.590);
+tl.fromTo("#w13_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},18.920);
+tl.fromTo("#p14",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},19.450);
+tl.fromTo("#w14_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},19.720);
+tl.fromTo("#w14_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},20.000);
+tl.fromTo("#p15",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},20.660);
+tl.fromTo("#w15_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},21.090);
+tl.fromTo("#w15_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},21.430);
+tl.fromTo("#p16",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},22.070);
+tl.fromTo("#w16_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},22.620);
+tl.fromTo("#w16_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},22.960);
+tl.fromTo("#p17",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},23.730);
+tl.fromTo("#w17_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},23.860);
+tl.fromTo("#w17_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},24.240);
+tl.fromTo("#w17_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},24.460);
+tl.fromTo("#p18",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},25.390);
+tl.fromTo("#w18_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},25.960);
+tl.fromTo("#w18_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},26.340);
+tl.fromTo("#p19",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},26.790);
+tl.fromTo("#w19_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},27.040);
+tl.fromTo("#w19_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},27.660);
+tl.fromTo("#p20",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},28.270);
+tl.fromTo("#w20_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},28.820);
+tl.fromTo("#p21",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},29.070);
+tl.fromTo("#w21_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},29.540);
+tl.fromTo("#w21_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},30.080);
+tl.fromTo("#p22",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},30.790);
+tl.fromTo("#w22_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},31.520);
+tl.fromTo("#w22_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},32.020);
+tl.fromTo("#p23",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},33.210);
+tl.fromTo("#w23_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},33.720);
+tl.fromTo("#w23_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},34.460);
+tl.fromTo("#p24",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},35.280);
+tl.fromTo("#w24_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},35.550);
+tl.fromTo("#p25",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},36.100);
+tl.fromTo("#w25_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},36.530);
+tl.fromTo("#w25_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},36.950);
+tl.fromTo("#p26",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},37.470);
+tl.fromTo("#w26_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},37.900);
+tl.fromTo("#w26_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},38.100);
+tl.fromTo("#w26_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},38.440);
+tl.fromTo("#p27",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},39.590);
+tl.fromTo("#w27_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},39.820);
+tl.fromTo("#p28",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},40.210);
+tl.fromTo("#w28_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},40.540);
+tl.fromTo("#w28_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},40.860);
+tl.fromTo("#p29",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},41.430);
+tl.fromTo("#w29_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},41.640);
+tl.fromTo("#w29_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},42.180);
+tl.fromTo("#p30",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},42.610);
+tl.fromTo("#w30_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},42.880);
+tl.fromTo("#w30_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},43.480);
+tl.fromTo("#p31",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},44.030);
+tl.fromTo("#w31_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},44.400);
+tl.fromTo("#w31_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},44.600);
+tl.fromTo("#w31_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},44.780);
+tl.fromTo("#p32",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},45.740);
+tl.fromTo("#w32_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},45.930);
+tl.fromTo("#w32_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},46.370);
+tl.fromTo("#p33",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},46.780);
+tl.fromTo("#w33_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},47.030);
+tl.fromTo("#w33_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},47.630);
+tl.fromTo("#p34",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},48.290);
+tl.fromTo("#p35",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},49.710);
+tl.fromTo("#w35_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},50.380);
+tl.fromTo("#w35_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},50.640);
+tl.fromTo("#w35_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},50.940);
+tl.fromTo("#p36",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},51.550);
+tl.fromTo("#p37",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},52.920);
+tl.fromTo("#w37_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},53.370);
+tl.fromTo("#w37_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},53.650);
+tl.fromTo("#w37_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},54.030);
+tl.fromTo("#p38",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},54.300);
+tl.fromTo("#w38_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},54.790);
+tl.fromTo("#w38_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},55.290);
+tl.fromTo("#w38_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},55.610);
+tl.fromTo("#w38_4",{opacity:.42},{opacity:1,duration:.12,ease:"none"},55.950);
+tl.fromTo("#p39",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},57.080);
+tl.fromTo("#w39_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},57.310);
+tl.fromTo("#w39_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},57.670);
+tl.fromTo("#p40",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},57.820);
+tl.fromTo("#w40_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},58.350);
+tl.fromTo("#w40_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},58.830);
+tl.fromTo("#p41",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},59.260);
+tl.fromTo("#w41_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},59.750);
+tl.fromTo("#w41_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},60.150);
+tl.fromTo("#p42",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},60.580);
+tl.fromTo("#w42_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},60.990);
+tl.fromTo("#p43",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},61.450);
+tl.fromTo("#w43_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},61.600);
+tl.fromTo("#p44",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},62.170);
+tl.fromTo("#w44_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},62.600);
+tl.fromTo("#w44_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},62.840);
+tl.fromTo("#w44_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},63.020);
+tl.fromTo("#p45",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},63.390);
+tl.fromTo("#w45_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},64.180);
+tl.fromTo("#p46",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},64.800);
+tl.fromTo("#w46_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},65.150);
+tl.fromTo("#w46_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},65.390);
+tl.fromTo("#w46_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},65.770);
+tl.fromTo("#p47",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},66.160);
+tl.fromTo("#w47_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},66.790);
+tl.fromTo("#w47_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},67.070);
+tl.fromTo("#p48",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},67.670);
+tl.fromTo("#w48_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},68.060);
+tl.fromTo("#w48_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},68.280);
+tl.fromTo("#w48_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},68.520);
+tl.fromTo("#p49",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},69.800);
+tl.fromTo("#w49_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},69.950);
+tl.fromTo("#w49_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},70.130);
+tl.fromTo("#p50",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},70.480);
+tl.fromTo("#w50_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},70.990);
+tl.fromTo("#w50_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},71.410);
+tl.fromTo("#p51",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},71.930);
+tl.fromTo("#w51_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},72.120);
+tl.fromTo("#w51_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},72.560);
+tl.fromTo("#p52",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},72.850);
+tl.fromTo("#w52_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},73.280);
+tl.fromTo("#w52_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},73.960);
+tl.fromTo("#p53",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},74.410);
+tl.fromTo("#w53_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},74.700);
+tl.fromTo("#p54",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},75.250);
+tl.fromTo("#w54_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},75.720);
+tl.fromTo("#w54_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},76.240);
+tl.fromTo("#w54_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},77.920);
+tl.fromTo("#p55",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},78.430);
+tl.fromTo("#w55_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},78.640);
+tl.fromTo("#w55_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},78.940);
+tl.fromTo("#w55_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},79.320);
+tl.fromTo("#p56",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},79.610);
+tl.fromTo("#w56_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},80.320);
+tl.fromTo("#p57",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},80.610);
+tl.fromTo("#w57_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},81.160);
+tl.fromTo("#w57_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},81.480);
+tl.fromTo("#p58",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},82.220);
+tl.fromTo("#w58_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},82.370);
+tl.fromTo("#w58_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},82.730);
+tl.fromTo("#p59",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},83.240);
+tl.fromTo("#w59_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},83.610);
+tl.fromTo("#w59_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},84.170);
+tl.fromTo("#p60",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},84.480);
+tl.fromTo("#w60_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},85.270);
+tl.fromTo("#w60_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},85.510);
+tl.fromTo("#w60_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},85.770);
+tl.fromTo("#p61",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},86.280);
+tl.fromTo("#w61_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},86.470);
+tl.fromTo("#w61_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},86.790);
+tl.fromTo("#w61_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},87.170);
+tl.fromTo("#p62",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},87.950);
+tl.fromTo("#w62_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},88.380);
+tl.fromTo("#w62_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},88.480);
+tl.fromTo("#w62_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},88.920);
+tl.fromTo("#w62_4",{opacity:.42},{opacity:1,duration:.12,ease:"none"},89.200);
+tl.fromTo("#p63",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},90.010);
+tl.fromTo("#w63_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},90.300);
+tl.fromTo("#w63_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},90.940);
+tl.fromTo("#w63_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},91.300);
+tl.fromTo("#p64",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},91.770);
+tl.fromTo("#w64_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},92.360);
+tl.fromTo("#w64_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},92.920);
+tl.fromTo("#p65",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},93.470);
+tl.fromTo("#w65_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},93.660);
+tl.fromTo("#w65_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},94.220);
+tl.fromTo("#w65_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},94.500);
+tl.fromTo("#p66",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},95.000);
+tl.fromTo("#w66_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},95.330);
+tl.fromTo("#p67",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},95.620);
+tl.fromTo("#w67_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},96.010);
+tl.fromTo("#w67_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},96.270);
+tl.fromTo("#w67_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},96.510);
+tl.fromTo("#p68",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},96.890);
+tl.fromTo("#w68_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},97.220);
+tl.fromTo("#w68_2",{opacity:.42},{opacity:1,duration:.12,ease:"none"},97.460);
+tl.fromTo("#w68_3",{opacity:.42},{opacity:1,duration:.12,ease:"none"},97.800);
+tl.fromTo("#p69",{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power2.out"},98.350);
+tl.fromTo("#w69_1",{opacity:.42},{opacity:1,duration:.12,ease:"none"},98.940);
+tl.fromTo("#sh0",{opacity:0},{opacity:1,duration:.3,ease:"none"},0.04);
+tl.to("#sh0",{opacity:0,duration:.16,ease:"none"},3.330);
+tl.fromTo("#tb0",{opacity:0},{opacity:1,duration:.18,ease:"none"},0.04);
+tl.fromTo("#bar0",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},0.04);
+tl.fromTo("#l0",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},0.120);
+tl.fromTo("#v0",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},0.060);
+tl.to("#tb0",{opacity:0,duration:.16,ease:"none"},3.330);
+count("#n0",0,500000,0.25,1.85,"₹");
+tl.fromTo("#sh1",{opacity:0},{opacity:1,duration:.3,ease:"none"},3.72);
+tl.to("#sh1",{opacity:0,duration:.16,ease:"none"},5.980);
+tl.fromTo("#tb1",{opacity:0},{opacity:1,duration:.18,ease:"none"},3.72);
+tl.fromTo("#bar1",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},3.72);
+tl.fromTo("#l1",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},3.800);
+tl.fromTo("#v1",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},4.700);
+tl.to("#tb1",{opacity:0,duration:.16,ease:"none"},5.980);
+tl.fromTo("#sh2",{opacity:0},{opacity:1,duration:.3,ease:"none"},8.56);
+tl.to("#sh2",{opacity:0,duration:.16,ease:"none"},11.190);
+tl.fromTo("#tb2",{opacity:0},{opacity:1,duration:.18,ease:"none"},8.56);
+tl.fromTo("#bar2",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},8.56);
+tl.fromTo("#l2",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},8.640);
+tl.fromTo("#v2",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},8.560);
+tl.to("#tb2",{opacity:0,duration:.16,ease:"none"},11.190);
+tl.fromTo("#sh3",{opacity:0},{opacity:1,duration:.3,ease:"none"},11.5);
+tl.to("#sh3",{opacity:0,duration:.16,ease:"none"},13.780);
+tl.fromTo("#tb3",{opacity:0},{opacity:1,duration:.18,ease:"none"},11.5);
+tl.fromTo("#bar3",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},11.5);
+tl.fromTo("#l3",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},11.580);
+tl.fromTo("#v3",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},11.700);
+tl.to("#tb3",{opacity:0,duration:.16,ease:"none"},13.780);
+count("#n3",0,5000,11.7,12.6,"");
+tl.fromTo("#sh4",{opacity:0},{opacity:1,duration:.3,ease:"none"},14.08);
+tl.to("#sh4",{opacity:0,duration:.16,ease:"none"},17.100);
+tl.fromTo("#tb4",{opacity:0},{opacity:1,duration:.18,ease:"none"},14.08);
+tl.fromTo("#bar4",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},14.08);
+tl.fromTo("#l4",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},14.160);
+tl.fromTo("#v4",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},14.080);
+tl.to("#tb4",{opacity:0,duration:.16,ease:"none"},17.100);
+tl.fromTo("#sh5",{opacity:0},{opacity:1,duration:.3,ease:"none"},17.45);
+tl.to("#sh5",{opacity:0,duration:.16,ease:"none"},20.490);
+tl.fromTo("#tb5",{opacity:0},{opacity:1,duration:.18,ease:"none"},17.45);
+tl.fromTo("#bar5",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},17.45);
+tl.fromTo("#l5",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},17.530);
+tl.fromTo("#v5",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},19.360);
+tl.to("#tb5",{opacity:0,duration:.16,ease:"none"},20.490);
+tl.fromTo("#sh6",{opacity:0},{opacity:1,duration:.3,ease:"none"},20.86);
+tl.to("#sh6",{opacity:0,duration:.16,ease:"none"},23.550);
+tl.fromTo("#tb6",{opacity:0},{opacity:1,duration:.18,ease:"none"},20.86);
+tl.fromTo("#bar6",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},20.86);
+tl.fromTo("#l6",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},20.940);
+tl.fromTo("#v6",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},22.090);
+tl.to("#tb6",{opacity:0,duration:.16,ease:"none"},23.550);
+tl.fromTo("#sh7",{opacity:0},{opacity:1,duration:.3,ease:"none"},23.9);
+tl.to("#sh7",{opacity:0,duration:.16,ease:"none"},28.090);
+tl.fromTo("#tb7",{opacity:0},{opacity:1,duration:.18,ease:"none"},23.9);
+tl.fromTo("#bar7",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},23.9);
+tl.fromTo("#l7",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},23.980);
+tl.fromTo("#v7",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},24.230);
+tl.to("#tb7",{opacity:0,duration:.16,ease:"none"},28.090);
+tl.fromTo("#sh8",{opacity:0},{opacity:1,duration:.3,ease:"none"},28.42);
+tl.to("#sh8",{opacity:0,duration:.16,ease:"none"},30.610);
+tl.fromTo("#tb8",{opacity:0},{opacity:1,duration:.18,ease:"none"},28.42);
+tl.fromTo("#bar8",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},28.42);
+tl.fromTo("#l8",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},28.500);
+tl.fromTo("#v8",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},29.530);
+tl.to("#tb8",{opacity:0,duration:.16,ease:"none"},30.610);
+tl.fromTo("#sh9",{opacity:0},{opacity:1,duration:.3,ease:"none"},30.93);
+tl.to("#sh9",{opacity:0,duration:.16,ease:"none"},33.030);
+tl.fromTo("#tb9",{opacity:0},{opacity:1,duration:.18,ease:"none"},30.93);
+tl.fromTo("#bar9",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},30.93);
+tl.fromTo("#l9",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},31.010);
+tl.fromTo("#v9",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},32.010);
+tl.to("#tb9",{opacity:0,duration:.16,ease:"none"},33.030);
+tl.fromTo("#sh10",{opacity:0},{opacity:1,duration:.3,ease:"none"},33.36);
+tl.to("#sh10",{opacity:0,duration:.16,ease:"none"},35.100);
+tl.fromTo("#tb10",{opacity:0},{opacity:1,duration:.18,ease:"none"},33.36);
+tl.fromTo("#bar10",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},33.36);
+tl.fromTo("#l10",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},33.440);
+tl.fromTo("#v10",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},34.450);
+tl.to("#tb10",{opacity:0,duration:.16,ease:"none"},35.100);
+tl.fromTo("#sh11",{opacity:0},{opacity:1,duration:.3,ease:"none"},35.45);
+tl.to("#sh11",{opacity:0,duration:.16,ease:"none"},39.410);
+tl.fromTo("#tb11",{opacity:0},{opacity:1,duration:.18,ease:"none"},35.45);
+tl.fromTo("#bar11",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},35.45);
+tl.fromTo("#l11",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},35.530);
+tl.fromTo("#v11",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},36.120);
+tl.to("#tb11",{opacity:0,duration:.16,ease:"none"},39.410);
+tl.fromTo("#s11",{opacity:0},{opacity:1,duration:.3,ease:"none"},36.400);
+count("#n11",0,534000,36.2,38.5,"₹");
+tl.fromTo("#sh12",{opacity:0},{opacity:1,duration:.3,ease:"none"},39.76);
+tl.to("#sh12",{opacity:0,duration:.16,ease:"none"},41.250);
+tl.fromTo("#tb12",{opacity:0},{opacity:1,duration:.18,ease:"none"},39.76);
+tl.fromTo("#bar12",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},39.76);
+tl.fromTo("#l12",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},39.840);
+tl.fromTo("#v12",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},40.230);
+tl.to("#tb12",{opacity:0,duration:.16,ease:"none"},41.250);
+tl.fromTo("#sh13",{opacity:0},{opacity:1,duration:.3,ease:"none"},41.58);
+tl.to("#sh13",{opacity:0,duration:.16,ease:"none"},45.560);
+tl.fromTo("#tb13",{opacity:0},{opacity:1,duration:.18,ease:"none"},41.58);
+tl.fromTo("#bar13",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},41.58);
+tl.fromTo("#l13",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},41.660);
+tl.fromTo("#v13",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},44.050);
+tl.to("#tb13",{opacity:0,duration:.16,ease:"none"},45.560);
+tl.fromTo("#sh14",{opacity:0},{opacity:1,duration:.3,ease:"none"},45.9);
+tl.to("#sh14",{opacity:0,duration:.16,ease:"none"},49.530);
+tl.fromTo("#tb14",{opacity:0},{opacity:1,duration:.18,ease:"none"},45.9);
+tl.fromTo("#bar14",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},45.9);
+tl.fromTo("#l14",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},45.980);
+tl.fromTo("#v14",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},48.310);
+tl.to("#tb14",{opacity:0,duration:.16,ease:"none"},49.530);
+tl.fromTo("#sh15",{opacity:0},{opacity:1,duration:.3,ease:"none"},49.88);
+tl.to("#sh15",{opacity:0,duration:.16,ease:"none"},52.740);
+tl.fromTo("#tb15",{opacity:0},{opacity:1,duration:.18,ease:"none"},49.88);
+tl.fromTo("#bar15",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},49.88);
+tl.fromTo("#l15",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},49.960);
+tl.fromTo("#v15",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},51.570);
+tl.to("#tb15",{opacity:0,duration:.16,ease:"none"},52.740);
+tl.fromTo("#sh16",{opacity:0},{opacity:1,duration:.3,ease:"none"},53.06);
+tl.to("#sh16",{opacity:0,duration:.16,ease:"none"},56.900);
+tl.fromTo("#tb16",{opacity:0},{opacity:1,duration:.18,ease:"none"},53.06);
+tl.fromTo("#bar16",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},53.06);
+tl.fromTo("#l16",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},53.140);
+tl.fromTo("#v16",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},53.060);
+tl.to("#tb16",{opacity:0,duration:.16,ease:"none"},56.900);
+tl.fromTo("#s16",{opacity:0},{opacity:1,duration:.3,ease:"none"},53.600);
+count("#n16",534000,274000,53.4,55.6,"₹");
+tl.fromTo("#sh17",{opacity:0},{opacity:1,duration:.3,ease:"none"},57.26);
+tl.to("#sh17",{opacity:0,duration:.16,ease:"none"},61.270);
+tl.fromTo("#tb17",{opacity:0},{opacity:1,duration:.18,ease:"none"},57.26);
+tl.fromTo("#bar17",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},57.26);
+tl.fromTo("#l17",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},57.340);
+tl.fromTo("#v17",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},57.840);
+tl.to("#tb17",{opacity:0,duration:.16,ease:"none"},61.270);
+tl.fromTo("#s17",{opacity:0},{opacity:1,duration:.3,ease:"none"},59.780);
+tl.fromTo("#sh18",{opacity:0},{opacity:1,duration:.3,ease:"none"},61.6);
+tl.to("#sh18",{opacity:0,duration:.16,ease:"none"},64.620);
+tl.fromTo("#tb18",{opacity:0},{opacity:1,duration:.18,ease:"none"},61.6);
+tl.fromTo("#bar18",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},61.6);
+tl.fromTo("#l18",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},61.680);
+tl.fromTo("#v18",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},62.190);
+tl.to("#tb18",{opacity:0,duration:.16,ease:"none"},64.620);
+tl.fromTo("#sh19",{opacity:0},{opacity:1,duration:.3,ease:"none"},64.98);
+tl.to("#sh19",{opacity:0,duration:.16,ease:"none"},69.620);
+tl.fromTo("#tb19",{opacity:0},{opacity:1,duration:.18,ease:"none"},64.98);
+tl.fromTo("#bar19",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},64.98);
+tl.fromTo("#l19",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},65.060);
+tl.fromTo("#v19",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},65.760);
+tl.to("#tb19",{opacity:0,duration:.16,ease:"none"},69.620);
+count("#n19",274000,154000,66.3,68.4,"₹");
+tl.fromTo("#sh20",{opacity:0},{opacity:1,duration:.3,ease:"none"},69.98);
+tl.to("#sh20",{opacity:0,duration:.16,ease:"none"},71.750);
+tl.fromTo("#tb20",{opacity:0},{opacity:1,duration:.18,ease:"none"},69.98);
+tl.fromTo("#bar20",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},69.98);
+tl.fromTo("#l20",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},70.060);
+tl.fromTo("#v20",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},70.500);
+tl.to("#tb20",{opacity:0,duration:.16,ease:"none"},71.750);
+tl.fromTo("#sh21",{opacity:0},{opacity:1,duration:.3,ease:"none"},72.1);
+tl.to("#sh21",{opacity:0,duration:.16,ease:"none"},75.070);
+tl.fromTo("#tb21",{opacity:0},{opacity:1,duration:.18,ease:"none"},72.1);
+tl.fromTo("#bar21",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},72.1);
+tl.fromTo("#l21",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},72.180);
+tl.fromTo("#v21",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},72.510);
+tl.to("#tb21",{opacity:0,duration:.16,ease:"none"},75.070);
+count("#n21",5000,2000,72.95,74.05,"");
+tl.fromTo("#sh22",{opacity:0},{opacity:1,duration:.3,ease:"none"},75.42);
+tl.to("#sh22",{opacity:0,duration:.16,ease:"none"},78.250);
+tl.fromTo("#tb22",{opacity:0},{opacity:1,duration:.18,ease:"none"},75.42);
+tl.fromTo("#bar22",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},75.42);
+tl.fromTo("#l22",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},75.500);
+tl.fromTo("#v22",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},75.710);
+tl.to("#tb22",{opacity:0,duration:.16,ease:"none"},78.250);
+tl.fromTo("#s22",{opacity:0},{opacity:1,duration:.3,ease:"none"},77.000);
+tl.fromTo("#sh23",{opacity:0},{opacity:1,duration:.3,ease:"none"},78.62);
+tl.to("#sh23",{opacity:0,duration:.16,ease:"none"},82.030);
+tl.fromTo("#tb23",{opacity:0},{opacity:1,duration:.18,ease:"none"},78.62);
+tl.fromTo("#bar23",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},78.62);
+tl.fromTo("#l23",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},78.700);
+tl.fromTo("#v23",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},80.580);
+tl.to("#tb23",{opacity:0,duration:.16,ease:"none"},82.030);
+tl.fromTo("#sh24",{opacity:0},{opacity:1,duration:.3,ease:"none"},82.36);
+tl.to("#sh24",{opacity:0,duration:.16,ease:"none"},83.400);
+tl.fromTo("#tb24",{opacity:0},{opacity:1,duration:.18,ease:"none"},82.36);
+tl.fromTo("#bar24",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},82.36);
+tl.fromTo("#l24",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},82.440);
+tl.fromTo("#v24",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},82.660);
+tl.to("#tb24",{opacity:0,duration:.16,ease:"none"},83.400);
+tl.fromTo("#sh25",{opacity:0},{opacity:1,duration:.3,ease:"none"},83.74);
+tl.to("#sh25",{opacity:0,duration:.16,ease:"none"},86.100);
+tl.fromTo("#tb25",{opacity:0},{opacity:1,duration:.18,ease:"none"},83.74);
+tl.fromTo("#bar25",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},83.74);
+tl.fromTo("#l25",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},83.820);
+tl.fromTo("#v25",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},83.960);
+tl.to("#tb25",{opacity:0,duration:.16,ease:"none"},86.100);
+count("#n25",2000,10000,84.2,85.1,"");
+tl.fromTo("#sh26",{opacity:0},{opacity:1,duration:.3,ease:"none"},86.46);
+tl.to("#sh26",{opacity:0,duration:.16,ease:"none"},89.830);
+tl.fromTo("#tb26",{opacity:0},{opacity:1,duration:.18,ease:"none"},86.46);
+tl.fromTo("#bar26",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},86.46);
+tl.fromTo("#l26",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},86.540);
+tl.fromTo("#v26",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},87.970);
+tl.to("#tb26",{opacity:0,duration:.16,ease:"none"},89.830);
+tl.fromTo("#sh27",{opacity:0},{opacity:1,duration:.3,ease:"none"},90.17);
+tl.to("#sh27",{opacity:0,duration:.16,ease:"none"},91.590);
+tl.fromTo("#tb27",{opacity:0},{opacity:1,duration:.18,ease:"none"},90.17);
+tl.fromTo("#bar27",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},90.17);
+tl.fromTo("#l27",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},90.250);
+tl.fromTo("#v27",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},91.210);
+tl.to("#tb27",{opacity:0,duration:.16,ease:"none"},91.590);
+tl.fromTo("#sh28",{opacity:0},{opacity:1,duration:.3,ease:"none"},91.92);
+tl.to("#sh28",{opacity:0,duration:.16,ease:"none"},93.290);
+tl.fromTo("#tb28",{opacity:0},{opacity:1,duration:.18,ease:"none"},91.92);
+tl.fromTo("#bar28",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},91.92);
+tl.fromTo("#l28",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},92.000);
+tl.fromTo("#v28",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},92.260);
+tl.to("#tb28",{opacity:0,duration:.16,ease:"none"},93.290);
+tl.fromTo("#sh29",{opacity:0},{opacity:1,duration:.3,ease:"none"},93.62);
+tl.to("#sh29",{opacity:0,duration:.16,ease:"none"},94.820);
+tl.fromTo("#tb29",{opacity:0},{opacity:1,duration:.18,ease:"none"},93.62);
+tl.fromTo("#bar29",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},93.62);
+tl.fromTo("#l29",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},93.700);
+tl.fromTo("#v29",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},93.650);
+tl.to("#tb29",{opacity:0,duration:.16,ease:"none"},94.820);
+tl.fromTo("#sh30",{opacity:0},{opacity:1,duration:.3,ease:"none"},95.16);
+tl.to("#sh30",{opacity:0,duration:.16,ease:"none"},98.170);
+tl.fromTo("#tb30",{opacity:0},{opacity:1,duration:.18,ease:"none"},95.16);
+tl.fromTo("#bar30",{scaleY:0},{scaleY:1,duration:.35,ease:"power3.out"},95.16);
+tl.fromTo("#l30",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,ease:"power3.out"},95.240);
+tl.fromTo("#v30",{opacity:0,x:-18},{opacity:1,x:0,duration:.32,ease:"power3.out"},95.960);
+tl.to("#tb30",{opacity:0,duration:.16,ease:"none"},98.170);
+tl.fromTo("#nm",{opacity:0},{opacity:.82,duration:.4,ease:"none"},3.6);
+tl.to("#nm",{opacity:0,duration:.2,ease:"none"},98.1);
+tl.fromTo("#esh",{opacity:0},{opacity:1,duration:.3,ease:"none"},98.44);
+tl.fromTo("#q1",{opacity:0,y:14},{opacity:1,y:0,duration:.3,ease:"power3.out"},98.46);
+tl.fromTo("#q2",{opacity:0,y:14},{opacity:1,y:0,duration:.35,ease:"power3.out"},98.72);
+tl.fromTo("#q4",{scaleX:0},{scaleX:1,duration:.5,ease:"power2.inOut"},99.3);
+tl.fromTo("#q5",{opacity:0},{opacity:1,duration:.4,ease:"none"},99.5);
+tl.fromTo("#q6",{opacity:0},{opacity:.85,duration:.4,ease:"none"},99.7);
+window.__timelines=window.__timelines||{};window.__timelines["root"]=tl;
+</script></body></html>
