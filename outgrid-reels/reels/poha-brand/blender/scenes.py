@@ -3,7 +3,6 @@ usage: python3 scenes.py <shot> still <out.png> <frac,frac..> [w h spp] | python
 import sys, os, json, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit; from kit import *
 SJ = json.load(open(HERE+'/shots.json')); CUTS = {k: tuple(v) for k, v in SJ['cuts'].items()}; NOW = ['s01']
-FULL = {'s01', 's14'}   # flying poha: every frame rendered; elsewhere every 2nd plus the frames where something moves fast (quick()), grade.py rebuilds the rest from motion vectors
 def w(txt, end=False):
     """start (or end) second of the first word of this shot that contains txt"""
     for t, a, e, s in SJ['words']:
@@ -349,42 +348,17 @@ def s35(a, b):   # sunrise behind the counter; bowls keep coming back
 # ------------------------------------------------------------------ driver
 def make(name):
     a, b = CUTS[name]; kit.T0 = a; NOW[0] = name; reset(); bpy.app.handlers.frame_change_pre.clear(); setup(thr=.05); globals()[name](a, b); aim_steam(); return a, b
-def quick(s, lim=.022):
-    """even frames whose neighbours differ by a big move of an object, or of the camera: share of frame height over 2 frames"""
-    obs = [o for o in s.objects if o.type in ('MESH', 'FONT', 'CURVE') and 'steam' not in o]; bb = {o: np.array([tuple(v)+(1,) for v in o.bound_box]) for o in obs}; P = {}; out = []
-    for f in range(1, s.frame_end+2, 2):
-        s.frame_set(f); cam_ = np.array(s.camera.matrix_world.inverted()); k = s.camera.data.lens/s.camera.data.sensor_height if s.camera.data.sensor_fit == 'VERTICAL' else s.camera.data.lens/36; Q_ = {}
-        for o in obs:
-            if not o.hide_render: Q_[o] = bb[o] @ np.array(o.matrix_world).T
-        m = 0; cw = np.array(s.camera.matrix_world)
-        if 'cam' in P:   # the view's own shift: points on the frame at focus distance and well behind it
-            for d in (s.camera.data.dof.focus_distance, 3*s.camera.data.dof.focus_distance):
-                g = np.array([(x*d/k, y*d/k, -d, 1) for x in (-.28, 0, .28) for y in (-.5, 0, .5)]); q = g @ cw.T @ P['cam'].T; m = max(m, float(np.linalg.norm(q[:, :2]/np.maximum(-q[:, 2:3], .02)*k-g[:, :2]/d*k, axis=1).max()))
-        for o, q in Q_.items():
-            if o not in P: continue
-            c0, c1 = P[o] @ cam_.T, q @ cam_.T; z = np.maximum(-c1[:, 2], .02); on = ((np.abs(c1[:, 0]/z*k) < .33) & (np.abs(c1[:, 1]/z*k) < .55)) | ((np.abs(c0[:, 0]/z*k) < .33) & (np.abs(c0[:, 1]/z*k) < .55))
-            if on.any(): m = max(m, float((np.linalg.norm((c1-c0)[:, :2], axis=1)/z*k)[on].max()))
-        if m > lim: out.append(f-1)
-        P = Q_; P['cam'] = cam_
-    return out
 if __name__ == '__main__':
     name, mode, out = sys.argv[1:4]; t0 = time.time(); a, b = make(name); s = C.scene; print(name, 'built %.1fs' % (time.time()-t0), len(bpy.data.objects), 'objs', flush=True); s.cycles.denoising_prefilter = os.environ.get('PF', 'FAST'); s.cycles.denoising_quality = os.environ.get('DQ', 'BALANCED'); s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('THREADS', 4))
     if mode == 'still':
         W, H, n = [int(x) for x in sys.argv[5:8]] if len(sys.argv) > 7 else (270, 480, 8); s.render.resolution_x, s.render.resolution_y, s.cycles.samples = W, H, n
         for i, u in enumerate(float(x) for x in sys.argv[4].split(',')): t1 = time.time(); s.frame_set(int(round(F(a+(b-a)*u)))); s.render.filepath = out.replace('.png', f'_{i}.png'); bpy.ops.render.render(write_still=True); print(f'  {u} {time.time()-t1:.1f}s', flush=True)
     else:
-        W, H, n = [int(x) for x in sys.argv[4:7]] if len(sys.argv) > 6 else (720, 1280, 8); s.render.resolution_x, s.render.resolution_y, s.cycles.samples = W, H, n; vl = s.view_layers[0]; vl.use_pass_vector = True; vl.use_pass_z = True; im = s.render.image_settings
-        try: im.media_type = 'MULTI_LAYER_IMAGE'
-        except Exception: pass
-        im.file_format = 'OPEN_EXR_MULTILAYER'; im.color_depth = '16'; im.exr_codec = 'ZIP'; Q = sys.argv[7:]
-        s.frame_step = int(Q[2]) if len(Q) > 2 else (1 if name in FULL else 2); s.cycles.max_bounces = 3; s.cycles.diffuse_bounces = 1; s.cycles.use_light_tree = False; s.frame_start = int(Q[0]) if Q else 1; s.frame_end = int(Q[1]) if Q else int(math.ceil((b-a)*30))+1
+        W, H, n = [int(x) for x in sys.argv[4:7]] if len(sys.argv) > 6 else (720, 1280, 8); s.render.resolution_x, s.render.resolution_y, s.cycles.samples = W, H, n; im = s.render.image_settings
+        im.file_format = 'OPEN_EXR'; im.color_mode = 'RGB'; im.color_depth = '16'; im.exr_codec = 'ZIP'; Q = sys.argv[7:]
+        s.frame_step = int(Q[2]) if len(Q) > 2 else 1; s.cycles.max_bounces = 3; s.cycles.diffuse_bounces = 1; s.cycles.use_light_tree = False; s.frame_start = int(Q[0]) if Q else 1; s.frame_end = int(Q[1]) if Q else int(math.ceil((b-a)*30))+1
         s.render.use_overwrite = False; s.render.use_placeholder = False; os.makedirs(out, exist_ok=True); s.render.filepath = f'{out}/{name}_'; last = [time.time()]
         def post(*_): print(f'  f{s.frame_current} {time.time()-last[0]:.1f}s', flush=True); last[0] = time.time()
         bpy.app.handlers.render_write.append(post); 
-        if not Q and name not in FULL:
-            fs = quick(s); print(name, 'main', len(range(1, s.frame_end+1, 2)), 'extra', len(fs), flush=True)
-            if os.environ.get('PLAN'): sys.exit()
         bpy.ops.render.render(animation=True)
-        if not Q and name not in FULL:
-            for f in fs: s.frame_start = s.frame_end = f; s.frame_step = 1; bpy.ops.render.render(animation=True)
         print(name, 'DONE %.0fs' % (time.time()-t0), flush=True)
