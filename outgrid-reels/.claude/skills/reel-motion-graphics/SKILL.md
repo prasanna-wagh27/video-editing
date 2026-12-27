@@ -301,8 +301,13 @@ Use when the user wants *realistic* rather than vector/iso. Everything is code; 
 ### 11.3 Fourth reel in this look: `reels/prasanna-bus/`
 
 - **Voice:** ElevenLabs `eleven_v4`, voice "Rutik", two takes; every number checked by Whisper transcription, best take sped up with `atempo=1.06`. `align_map.py` keeps the take's own pause times and divides by that factor. If `elevenlabsusercontent.com` is blocked, the result's `fallback_download_url` (Google Storage) works.
-- **Vehicles in `blender/sets.py`:** `bus()` is a full-size sleeper coach (livery painted from an image by object x/z, lit berth windows, name on all four sides); `toy()` is the same model at table size, so table-top shots match the road shots. `roll()` moves it with turning wheels, `fill()` gives a soft light that rides along at dusk.
+- **Vehicle in `blender/coach.py`:** `bus()` is a full-size three-axle sleeper coach built after a photo the client sent (body lofted from plan outlines; side, front and rear artwork painted as images and projected; no maker's badge; name on all four sides). In `sets.py`, `toy()` is the same model at table size, so table-top shots match the road shots. `roll()` moves it with turning wheels.
 - **Sets:** `highway`, `toll`, `yard` (depot), `cabin(empties)` (36 berths: closed glowing curtain = passenger, open lit bed = empty), `berths()` (both decks opened up as a tray with pawns), `routemap`, `month`, `galla`, `wallet`, `calc`.
 - **Money piles must be to scale:** one bundle = one fixed amount inside a shot (₹50,000 in the cost split), so the pile left at the end is honest.
-- **Speed:** about 5.5 s per 720x1280 frame at 8 samples on 4 cores.
+- **Speed:** 8 s per 720x1280 frame on the road, 12-15 s at the garden table, 16 s in the cabin (8 samples, 4 cores). Plan about 7 hours. Dusk sets without trees took 5.5 s.
+- **Show the hero object before the full render:** the first bus was replaced after the client sent a photo. Send 2-3 stills of the main vehicle or character first.
+- **Daylight:** the client wanted "bright sunny": `SUNNY` sky, garden behind the table shots, `"vig": .04` in `shots.json` (the default vignette looks dirty on blue sky), and small translucent cards behind text instead of soft dark smudges.
+- Boolean cutters work in world space: build the bus at the origin and move it last, or the wheel arches are cut in the wrong place.
+- `from x import *` can overwrite `HERE`, so a reel reads another reel's `shots.json`; stills at two times that look the same are the symptom.
+- Look at stills from different times in the shot, not one: poke-through (bed rails through curtains) showed only in some frames.
 - Berth lights must sit below the slab of the berth above, otherwise the lower deck stays black.
