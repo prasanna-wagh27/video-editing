@@ -108,10 +108,10 @@ def cabin(empties=(), rows=6, seed=3, cold=1.0):
                 e_ = (i, side, lv) in empties; box('wn', (.02,1.35,.46), (xw-s*.005,yc,z+.46), mat(('wday',), lambda: (lambda n: (n.p(Base_Color=(0,0,0,1), Roughness=.05, Emission_Color=n.mix(n.ramp(n.noise(2.2, 4, .6, n.coord('Object')), .42, .62), srgb('#8fbf6a'), srgb('#e6f3ff')), Emission_Strength=3.0), n.m)[1])(N('wday'))), None, 0)
                 nk = 2 if side == 'L' else 1
                 for k in range(nk): box('pw', ((w-XA-.16)/nk-.04,.30,.11), (xc+(k-(nk-1)/2)*(w-XA-.12)/nk,yc+L/2-.26,z+.14), SH, None, .05, seg=4)
-                tube('rod', [(s*(XA-.01),yc-L/2,z+.80),(s*(XA-.01),yc+L/2,z+.80)], .009, CH, None, 2)
+                tube('rod', [(s*(XA-.048),yc-L/2,z+.80),(s*(XA-.048),yc+L/2,z+.80)], .009, CH, None, 2)
                 y0, y1 = (yc-L/2+.04, yc+L/2-.04) if not e_ else (yc+L/2-.30, yc+L/2-.04)
                 col = '#d8c08a'; m = mat(('cur', e_), lambda: (lambda n: (n.p(Base_Color=srgb(col), Roughness=.95, Emission_Color=srgb('#ffc67a'), Emission_Strength=n.math('MULTIPLY', n.ramp(n.noise(1.4, 2, .5, n.coord('Object')), .30, .75), 0.0 if e_ else .26)), n.m)[1])(N('cur')))
-                q = 40 if not e_ else 16; pts = [(s*(XA-.012)+.020*math.sin(k*(.95 if not e_ else 1.6)+i), y0+(y1-y0)*k/(q*3)) for k in range(q*3+1)]; v = [(x,y,z+.79) for x, y in pts]+[(x*1.0,y,z-.03) for x, y in pts]; n_ = len(pts); mesh('cu', v, [(k,k+1,n_+k+1,n_+k) for k in range(n_-1)], m)
+                q = 40 if not e_ else 16; pts = [(s*(XA-.048)+.020*math.sin(k*(.95 if not e_ else 1.6)+i), y0+(y1-y0)*k/(q*3)) for k in range(q*3+1)]; v = [(x,y,z+.79) for x, y in pts]+[(x*1.0,y,z-.03) for x, y in pts]; n_ = len(pts); mesh('cu', v, [(k,k+1,n_+k+1,n_+k) for k in range(n_-1)], m)
                 if e_: box('bk', (w-XA-.2,.34,.07), (xc,yc-L/2+.30,z+.125), BL, None, .03, seg=3); light('AREA', (xc,yc,z+.74), 5.5*cold, '#f4f8ff', .5, (xc,yc,z)); 
                 elif r.random() < .6: light('POINT', (s*(XA+.25),yc+.4,z+.62), 1.4, '#ffbe7a', .06)
     for i in range(rows): light('AREA', (0,(i+.5)*L,H-.12), 20, '#f3f7ff', .45, (0,(i+.5)*L,0))
