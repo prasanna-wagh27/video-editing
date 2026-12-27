@@ -24,3 +24,6 @@ reels/gala-agreement/overlay/pv/
 reels/hyva-hisab/blender/assets/pbr/
 reels/hyva-hisab/overlay/.hyperframes/
 reels/hyva-hisab/overlay/pv/
+reels/poha-brand/public/vo.wav
+reels/poha-brand/blender/tex/*
+!reels/poha-brand/blender/tex/quote_still.png
