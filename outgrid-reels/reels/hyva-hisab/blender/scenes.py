@@ -56,7 +56,7 @@ def s05(a, b):   # loading under the crusher bin
         for ff, v in ((f-1, .001), (f, s0)): o.scale = (v,)*3; o.keyframe_insert('scale', frame=ff)
     sky(30, 206, .11, **DAY); c = cam(a, b, (1.5,-10.2,1.9), (.55,0,2.75), (.9,-9.2,2.6), (.45,0,2.75), 31, 5.6, 9.8); puff_at(c, [(F(a)-24+i*3.2, (.35+q.normal(0,.7),q.normal(-.3,.5),2.8)) for i in range(26)], (.35,1.5), .26, '#cfc6b8', 34, .7)
 def s06(a, b):   # 40 km on the milestone
-    land(road=True, seed=3); highway(); kmstone('४०\nकि.मी.', (.62,-4.75,-.12), .14, 1.18, size=.21); r = build(dust=.5, load='gravel'); driver(r, who=DRIVER); drive(r, F(a)-10, -19, F(b)+4, 22, PI, 1.75); sky(24, 214, .11, **DAY); fill((-1.2,-8.2,2.0), 45, (.6,-4.8,.5)); cam(a, b, (2.05,-9.2,1.05), (.10,-1.5,1.42), (1.35,-8.7,1.10), (.15,-1.5,1.40), 31, 5.6, 4.9)
+    land(road=True, seed=3); highway(); kmstone('४०\nकि.मी.', (.62,-4.75,-.12), .14, 1.18, size=.21); r = build(dust=.5, load='gravel'); driver(r, who=DRIVER); drive(r, F(a)-10, -19, F(b)+4, 22, PI, 1.75); sky(24, 214, .11, **DAY); fill((-1.2,-8.2,2.0), 45, (.6,-4.8,.5)); cam(a, b, (2.05,-9.4,1.25), (.10,-1.5,.98), (1.35,-8.9,1.30), (.15,-1.5,.96), 31, 5.6, 4.9)
 def tipping(a, t0, t1, deg, x, y, rot):
     r = put(build(dust=.5), x, y, rot); N_ = 26; ease = lambda u: u*u*(3-2*u); th = lambda f: deg*ease(min(1, max(0, (f-F(t0))/(F(t1)-F(t0)))))
     for i in range(N_+1): f = F(t0)+(F(t1)-F(t0))*i/N_; tilt(r, th(f), f)
