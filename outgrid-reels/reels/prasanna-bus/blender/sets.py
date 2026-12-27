@@ -35,7 +35,7 @@ def decal(png, x0, x1, z0, z1, y, side, es, rough=.08, parent=None):
     return mesh('dec', [(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1)], [(0,1,2,3)], m, parent, False, uv=[(0,0),(1,0),(1,1),(0,1)])
 def bus(loc=(0,0,0), rot=0, lit=1.0, heads=1.0, beams=False, tail=1.0, bake_=True, door=0, spin=None):
     """13 m AC sleeper coach, nose along +x. returns (empty, wheel hubs)"""
-    e = empty('bus', loc, None, (0,0,rot)); b = empty('body', (0,0,0), e); hubs = []
+    e = empty('bus'); b = empty('body', (0,0,0), e); hubs = []
     K = simple('#0d0e10', .5, name='bk'); GL = simple('#07090c', .04, coat=1, name='bgl'); CH = simple('#c9ccd0', .18, .95, name='bch'); RB = simple('#141414', .85, name='brb'); RM = simple('#b9bdc2', .30, .85, name='brm'); W_ = simple(PEARL, .28, coat=.8, name='bwh'); NV = simple(NAVY, .25, coat=.8, name='bnv'); OR = simple(ORG, .25, coat=.8, name='bor')
     def paint():
         n = N('livery'); v = n.coord('Object'); m = n.add('Mapping'); n.set(m.inputs[0], v); s = n.add('SeparateXYZ'); n.set(s.inputs[0], v); c = n.add('CombineXYZ'); n.set(c.inputs[0], n.math('DIVIDE', n.math('SUBTRACT', s.outputs[0], X0), X1-X0)); n.set(c.inputs[1], n.math('DIVIDE', n.math('SUBTRACT', s.outputs[2], .2), 3.6))
@@ -62,7 +62,7 @@ def bus(loc=(0,0,0), rot=0, lit=1.0, heads=1.0, beams=False, tail=1.0, bake_=Tru
             for i in range(1, 6): box('seam', (.028,.006,z1-z0), (xa+.42+i*(4.05-xa-.42)/6, y+.015*s, (z0+z1)/2), K, b, 0)
         for x in (-5.0,-1.95,-.70,.55,1.80,2.82,4.28): box('pan', (.012,.008,.86), (x,y,.92), K, b, 0)
         for x in (-1.95,-.70,.55,1.80): box('lch', (.16,.014,.035), (x+.62,y,.60), CH, b, .004)
-        box('rail', (8.2,.012,.018), (-.35,y+.004*s,1.44), CH, b, 0); box('skirt', (12.0,.02,.05), (0,s*1.285,.40), K, b, 0)
+        box('rail', (8.2,.012,.018), (-.35,y+.004*s,1.44), CH, b, 0); [box('skirt', (x1-x0,.02,.05), ((x0+x1)/2,s*1.285,.40), K, b, 0) for x0, x1 in ((-6.0,AX[1]-.66),(AX[1]+.66,AX[0]-.66),(AX[0]+.66,6.0))]
         for x in (-5.6,-4.0,-1.4,.1,1.6,4.6): box('mk', (.09,.02,.035), (x,y,.56), simple('#ff9a1f', .3, emit='#ff8a10', es=2.5*tail+.05, name='mk%.1f' % tail), b, .006)
         label(NAME, .47, (.40,y+.012*s,.955), (PI/2,0,0 if s < 0 else PI), '#ffffff', b, fn=POP('ExtraBold'), rough=.3, emit=.10*lit); label('AC SLEEPER', .27, (-5.28,y+.012*s,2.05), (PI/2,0,0 if s < 0 else PI), '#ffffff', b, fn=POP('Bold'), rough=.3, emit=.08*lit) if False else None
         label('AC SLEEPER', .20, (-.2,y+.010*s,2.46), (PI/2,0,0 if s < 0 else PI), NAVY, b, fn=POP('Bold'), rough=.3)
@@ -87,7 +87,7 @@ def bus(loc=(0,0,0), rot=0, lit=1.0, heads=1.0, beams=False, tail=1.0, bake_=Tru
         for y, r in ((.74,.095),(.98,.110)): cyl('hl', (6.20,s*y,.975), (6.226,s*y,.975), r, CH, b, 24, .004); cyl('hl2', (6.21,s*y,.975), (6.231,s*y,.975), r*.80, hl, b, 24, .004)
         tube('drl', [(6.226,s*.52,.865),(6.226,s*1.10,.865),(6.212,s*1.13,1.16)], .012, dr, b, 2); cyl('fog', (6.16,s*.98,.60), (6.20,s*.98,.60), .065, hl if heads else CH, b, 20, .004)
         box('ind', (.02,.13,.05), (6.205,s*1.03,1.165), simple('#ff9a1f', .3, emit='#ff8a10', es=1.2*heads, name='ind%.1f' % heads), b, .008)
-        if beams: light('SPOT', (6.35,s*.86,.98), 2400*heads, '#fff0d2', .08, (26,s*1.6,-.35), b, 52, .65)
+        if beams: light('SPOT', (6.35,s*.86,.98), 1900*heads, '#fff0d2', .15, (34,s*1.6,-.2), b, 46, 1.0)
     box('grl', (.03,.80,.34), (6.200,0,.98), K, b, .02); [box('gb', (.02,.76,.016), (6.222,0,.86+i*.058), CH, b, .003) for i in range(5)]; box('nb', (.012,.56,.13), (6.185,0,.62), simple('#f4f4ef', .5, name='plate'), b, .006); label('MH 00 PT 0036', .085, (6.194,0,.62), (PI/2,0,PI/2), '#101214', b, fn=POP('Bold')); box('chin', (.10,2.2,.05), (6.10,0,.42), OR, b, .015)
     # rear
     box('rg', (.03,2.05,.72), (-6.085,0,2.95), GL, b, .02); label(NAME, .215, (-6.125,0,2.20), (PI/2,0,-PI/2), '#ffffff', b, fn=POP('ExtraBold'), rough=.3, emit=.12*lit); label('AC SLEEPER', .15, (-6.105,0,2.95), (PI/2,0,-PI/2), '#ffb43a', b, fn=POP('Bold'), emit=.3+1.2*lit)
@@ -97,7 +97,7 @@ def bus(loc=(0,0,0), rot=0, lit=1.0, heads=1.0, beams=False, tail=1.0, bake_=Tru
     # roof AC
     box('ac', (2.7,1.75,.20), (-.2,0,3.84), W_, b, .07, seg=3); [cyl('fan', (x,0,3.90), (x,0,3.955), .30, K, b, 28) for x in (-1.1,-.2,.7)]; box('hat', (.7,.7,.06), (3.2,0,3.78), W_, b, .02)
     if bake_: bake(e)
-    return e, hubs
+    e.location = loc; e.rotation_euler = (0,0,rot); C.view_layer.update(); return e, hubs   # moved only now: the wheel-arch cutters work in world space
 def roll(e, hubs, f0, f1, v, y=None, lin=True):
     """constant speed v (m per frame) along the nose, wheels turning"""
     d = Vector((math.cos(e.rotation_euler[2]), math.sin(e.rotation_euler[2]), 0)); p = Vector(e.location)
