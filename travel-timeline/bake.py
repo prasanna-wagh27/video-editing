@@ -66,7 +66,7 @@ else: c=c*(1-w*dark)+oc*w*dark
 c=np.clip(c,0,1); c=c/(1+.12*c)*1.12
 Image.fromarray((np.clip(c,0,1)*255+.5).astype(np.uint8)).save(f'www/{n}.jpg',quality=94,subsampling=0)
 # mesh heights
-mw={'W':1025,'A':1201,'B':1151,'C':1401,'D':1301}[n]; mh=round((mw-1)*h.shape[0]/h.shape[1])+1
+mw={'W':1025,'A':1201,'B':1501,'C':1401,'D':1301}[n]; mh=round((mw-1)*h.shape[0]/h.shape[1])+1
 hh=gaussian_filter(land,max(.3,h.shape[1]/mw*.4)); yy,xx=np.mgrid[0:mh,0:mw]
 g=map_coordinates(hh,[yy*(h.shape[0]-1)/(mh-1),xx*(h.shape[1]-1)/(mw-1)],order=1).astype(np.float32)
 g.tofile(f'www/{n}.bin')
