@@ -297,3 +297,12 @@ Use when the user wants *realistic* rather than vector/iso. Everything is code; 
 - Text labels on objects sit within ~1 mm of the surface, otherwise their shadow looks like doubled letters.
 - Casting for Marathi reels: dress people as in everyday Maharashtra. For an older relative use `kaka2` (shirt, trousers, moustache; `prep_kaka2.py`), not `kaka` (long kurta + round cap): the client rejected that look.
 - Before the full render, look at 3 crops per shot (start, middle, end) for: people walking through furniture, one person hiding another, props floating off hands.
+
+### 11.3 Fourth reel in this look: `reels/prasanna-bus/`
+
+- **Voice:** ElevenLabs `eleven_v4`, voice "Rutik", two takes; every number checked by Whisper transcription, best take sped up with `atempo=1.06`. `align_map.py` keeps the take's own pause times and divides by that factor. If `elevenlabsusercontent.com` is blocked, the result's `fallback_download_url` (Google Storage) works.
+- **Vehicles in `blender/sets.py`:** `bus()` is a full-size sleeper coach (livery painted from an image by object x/z, lit berth windows, name on all four sides); `toy()` is the same model at table size, so table-top shots match the road shots. `roll()` moves it with turning wheels, `fill()` gives a soft light that rides along at dusk.
+- **Sets:** `highway`, `toll`, `yard` (depot), `cabin(empties)` (36 berths: closed glowing curtain = passenger, open lit bed = empty), `berths()` (both decks opened up as a tray with pawns), `routemap`, `month`, `galla`, `wallet`, `calc`.
+- **Money piles must be to scale:** one bundle = one fixed amount inside a shot (₹50,000 in the cost split), so the pile left at the end is honest.
+- **Speed:** about 5.5 s per 720x1280 frame at 8 samples on 4 cores.
+- Berth lights must sit below the slab of the berth above, otherwise the lower deck stays black.
