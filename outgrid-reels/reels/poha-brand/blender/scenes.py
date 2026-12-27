@@ -52,7 +52,7 @@ def _pop3(e, t0, t1, up=True):
     for q in range(9): u = q/8; v = u*(1+.22*math.sin(u*PI)) if up else 1-u**2; e.scale = (s, s, max(.002, s*v)); e.rotation_euler = (e.rotation_euler[0], e.rotation_euler[1], e.rotation_euler[2]); e.keyframe_insert('scale', frame=F(t0+(t1-t0)*u))
 def s02(a, b):   # the plain cart stands on the sketchbook, then folds flat
     studio('warm', surf=walnut()); book((0,.02,0), .10, 1.25); _card(.34,.22,.2); e = empty('mc', (0,.03,.037), None, (0,0,.45)); e.scale = (.155,)*3; cart(e); t = w('अजिबात'); key(e, 'rotation_euler', [(F(a), (0,0,.75)), (F(t), (0,0,.40))]); _pop3(e, t, t+.28, False)
-    x = empty('x', (0,-.02,.044), None, (0,0,.10)); [box('xb', (.40,.050,.008), (0,0,.004), simple('#e23b2a', .4, coat=.5, name='xred'), x, .004, (0,0,q)) for q in (.65,-.65)]; x.scale = (1,)*3; pop(x, w('नाही'), .24)
+    x = empty('x', (0,-.02,.044), None, (0,0,.10)); [box('xb', (.40,.050,.008), (0,0,.004 if q > 0 else .0085), simple('#e23b2a', .4, coat=.5, name='xred'), x, .004, (0,0,q)) for q in (.65,-.65)]; x.scale = (1,)*3; pop(x, w('नाही'), .24)
     cam([(a, (.40,-1.05,.42), (0,.03,.16)), (t, (.14,-1.02,.50), (0,.03,.13)), (b, (.02,-.86,.66), (0,.02,.04))], 50, 4)
 def s03(a, b):   # the kiosk pops up from the same page
     studio('warm', surf=walnut()); book((0,.02,0), .10, 1.25); _card(.42,.32,.1); e = empty('mk', (0,.04,.037), None, (0,0,.22)); e.scale = (.150,)*3; kiosk(e, lamps=.05, t=(a, b)); _pop3(e, a-.08, a+.26, True); key(e, 'rotation_euler', [(F(a), (0,0,.55)), (F(b), (0,0,.12))]); area((.3,-.8,.6), 14, '#ffe3bd', .5, (0,0,.2))
@@ -90,8 +90,8 @@ def s05(a, b):   # three letters land on the board
     book((-.42,.30,0), .5, .7); cam([(a, (.14,-.46,.62), (.07,.0,.03)), (t, (.10,-.42,.60), (.075,0,.03)), (b, (.075,-.34,.54), (.075,0,.03))], 45, 5, bk=1.12); area((-.7,-.2,.5), 10, '#ffd0a0', .4, (0,0,0))
 def s06(a, b):   # the sun rises out of the bowl
     studio('dawn', table=False, back=False); box('bd', (1.6,.03,2.4), (0,.10,.2), simple(NIGHT, .42, coat=.25, name='sgb'), None, 0); [box('fr', (1.6,.02,.016), (0,.082,z), brass(), None, .003) for z in (-.34,.62)]; cr = simple(CREAM, .35, coat=.4, name='sgl'); ts, tp = w('उगवणारा'), w('पोह्यांची'); y = .070; m = simple(MARI, .4, coat=.4, name='sunm', emit='#ff8a12', es=.55)
-    hz = empty('sun', (0,y,-.16)); revolve('sd', [(.001,-.012),(.118,-.012),(.122,-.004),(.122,.004),(.001,.006)], m, hz, 80, (0,0,0), axis='Y'); keys(hz, 'location', [(a, (0,y,-.18)), (ts-.05, (0,y,-.18)), (w('सूर्य')+.25, (0,y,.045)), (w('सूर्य')+.4, (0,y,.035)), (b, (0,y,.035))])
-    box('mask', (.62,.020,.50), (0,.062,-.262), simple(NIGHT, .42, coat=.25, name='sgb'), None, 0); hl = box('hl', (.52,.012,.010), (0,.050,-.008), cr, None, .003); pop(hl, a+.02, .25)
+    hz = empty('sun', (0,y,-.16)); revolve('sd', [(.001,-.012),(.118,-.012),(.122,-.004),(.122,.004),(.001,.006)], m, hz, 80, (0,0,0), axis='Y'); keys(hz, 'location', [(a, (0,y,-.105)), (ts-.05, (0,y,-.060)), (w('सूर्य')+.25, (0,y,.045)), (w('सूर्य')+.4, (0,y,.035)), (b, (0,y,.035))])
+    box('mask', (.62,.020,.50), (0,.062,-.262), simple(NIGHT, .42, coat=.25, name='sgb'), None, 0); hl = box('hl', (.52,.012,.010), (0,.050,-.008), cr, None, .003); pop(hl, a-.2, .25)
     for i in range(11):
         th = PI*(i+.5)/11; o = box('ry', (.052 if i % 2 == 0 else .036,.012,.013), (.178*math.cos(th),y-.004,.035+.178*math.sin(th)), simple(SUN, .4, coat=.4, name='sgr', emit=SUN, es=.45), None, .005, (0,-th,0)); pop(o, w('सूर्य')+.10+i*.035, .22)
     bw = bowl((0,-.005,-.085), rot=.35, R=.105, h=.080, heapH=.050); pop(bw, tp-.12, .32); steam((0,-.02,.03), .24, .34, (a, b), .55); st = [o for o in D().objects if o.get('steam')]
@@ -349,20 +349,23 @@ def s35(a, b):   # sunrise behind the counter; bowls keep coming back
 # ------------------------------------------------------------------ driver
 def make(name):
     a, b = CUTS[name]; kit.T0 = a; NOW[0] = name; reset(); bpy.app.handlers.frame_change_pre.clear(); setup(thr=.05); globals()[name](a, b); aim_steam(); return a, b
-def quick(s, lim=.045):
-    """even frames whose neighbours differ by a big object move (own motion, not the camera's): share of frame height over 2 frames"""
+def quick(s, lim=.022):
+    """even frames whose neighbours differ by a big move of an object, or of the camera: share of frame height over 2 frames"""
     obs = [o for o in s.objects if o.type in ('MESH', 'FONT', 'CURVE') and 'steam' not in o]; bb = {o: np.array([tuple(v)+(1,) for v in o.bound_box]) for o in obs}; P = {}; out = []
     for f in range(1, s.frame_end+2, 2):
         s.frame_set(f); cam_ = np.array(s.camera.matrix_world.inverted()); k = s.camera.data.lens/s.camera.data.sensor_height if s.camera.data.sensor_fit == 'VERTICAL' else s.camera.data.lens/36; Q_ = {}
         for o in obs:
             if not o.hide_render: Q_[o] = bb[o] @ np.array(o.matrix_world).T
-        m = 0
+        m = 0; cw = np.array(s.camera.matrix_world)
+        if 'cam' in P:   # the view's own shift: points on the frame at focus distance and well behind it
+            for d in (s.camera.data.dof.focus_distance, 3*s.camera.data.dof.focus_distance):
+                g = np.array([(x*d/k, y*d/k, -d, 1) for x in (-.28, 0, .28) for y in (-.5, 0, .5)]); q = g @ cw.T @ P['cam'].T; m = max(m, float(np.linalg.norm(q[:, :2]/np.maximum(-q[:, 2:3], .02)*k-g[:, :2]/d*k, axis=1).max()))
         for o, q in Q_.items():
             if o not in P: continue
             c0, c1 = P[o] @ cam_.T, q @ cam_.T; z = np.maximum(-c1[:, 2], .02); on = ((np.abs(c1[:, 0]/z*k) < .33) & (np.abs(c1[:, 1]/z*k) < .55)) | ((np.abs(c0[:, 0]/z*k) < .33) & (np.abs(c0[:, 1]/z*k) < .55))
             if on.any(): m = max(m, float((np.linalg.norm((c1-c0)[:, :2], axis=1)/z*k)[on].max()))
         if m > lim: out.append(f-1)
-        P = Q_
+        P = Q_; P['cam'] = cam_
     return out
 if __name__ == '__main__':
     name, mode, out = sys.argv[1:4]; t0 = time.time(); a, b = make(name); s = C.scene; print(name, 'built %.1fs' % (time.time()-t0), len(bpy.data.objects), 'objs', flush=True); s.cycles.denoising_prefilter = os.environ.get('PF', 'FAST'); s.cycles.denoising_quality = os.environ.get('DQ', 'BALANCED'); s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('THREADS', 4))
