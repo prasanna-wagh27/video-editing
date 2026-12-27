@@ -189,7 +189,7 @@ def pour(r, objs, t0, t1, th, deg=46, seed=0, pile=(1.7, 1.25), bedz=(.18, 1.0),
     """loose items slide down the tipping body, leave over the tail and land on a growing heap (all in truck space). th(frame) -> tilt in degrees; pile = radius, height behind the tail"""
     q = np.random.default_rng(seed); n = len(objs); hx, hz = HINGE[0], HINGE[2]; W = lambda x, z, a: (hx+x*math.cos(a)-z*math.sin(a), hz+x*math.sin(a)+z*math.cos(a)); cx = hx-1.15
     for i, o in enumerate(objs):
-        u = (i+q.uniform(0, 1))/n; xl = .15+4.2*u; yl = q.uniform(-1, 1)*1.0*spread; zl = q.uniform(*bedz); rel = t0+(t1-t0)*u**.9*.86; g0 = q.uniform(-3, 3, 3); o.parent = r['root']; f = rel; s = 0.0; v = 0.0; dt = 1/30; K = []; a = math.radians(th(f)); K.append((t0-60 if False else t0-2, W(xl, zl, math.radians(th(t0))))); fr = f
+        u = (i+q.uniform(0, 1))/n; xl = .32+4.03*u; yl = q.uniform(-1, 1)*1.0*spread; zl = q.uniform(*bedz); rel = t0+(t1-t0)*u**.9*.86; g0 = q.uniform(-3, 3, 3); o.parent = r['root']; f = rel; s = 0.0; v = 0.0; dt = 1/30; K = []; a = math.radians(th(f)); K += [(ff, W(xl, zl, math.radians(th(ff)))) for ff in np.arange(rel-2*math.ceil((rel-t0+44)/2), rel-1, 2.0)]; fr = f   # ride with the body (it starts to tilt before t0) until release
         for k in range(200):   # slide inside the body
             a = math.radians(th(fr)); p = W(xl-s, zl*max(.35, 1-s*.3), a)
             if k % 2 == 0: K.append((fr, p))
@@ -201,5 +201,5 @@ def pour(r, objs, t0, t1, th, deg=46, seed=0, pile=(1.7, 1.25), bedz=(.18, 1.0),
             if z <= hgt+.03 or k > 80: z = max(hgt, 0)+.03; K.append((fr, (x, z))); break
             if k % 2 == 0: K.append((fr, (x, z)))
         L = q.uniform(.0, .28); K.append((fr+7, (x-L if x < cx else x+L*.3, max(.03, z-L*.6)))); m = len(K); s0 = tuple(o.scale)
-        for j, (ff, (px, pz)) in enumerate(K): w = max(0, (j-1)/m); o.location = (px, yl*(1+.3*(j == m-1)), pz); o.rotation_euler = [c*w*2.2+c for c in g0]; o.keyframe_insert('location', frame=ff); o.keyframe_insert('rotation_euler', frame=ff)
+        for j, (ff, (px, pz)) in enumerate(K): w = max(0, (ff-rel)/max(1, K[-1][0]-rel)); o.location = (px, yl*(1+.3*(j == m-1)), pz); o.rotation_euler = [c*w*2.2+c for c in g0]; o.keyframe_insert('location', frame=ff); o.keyframe_insert('rotation_euler', frame=ff)
         linear(o)
