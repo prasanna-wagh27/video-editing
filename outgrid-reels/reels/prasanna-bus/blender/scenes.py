@@ -5,9 +5,7 @@ from sets import *
 CUTS = {k: tuple(v) for k, v in json.load(open(HERE+'/shots.json'))['cuts'].items()}; FAST = {'s01', 's02', 's03', 's04', 's05', 's08', 's12', 's15', 's20', 's21', 's23', 's24', 's25', 's26', 's28', 's33'}; T0 = 0
 OWN, DR1, DR2, CLN = 'sachin', 'v08', 'kaka2', 'v10'
 def F(t): return (t-T0)*30+1
-def fill(e, x=6, y=8.5, z=3.4, k=420, col='#ffd9b0'):
-    """soft light riding along with the bus so the livery reads at dusk"""
-    light('AREA', (x,y,z), k, col, 4.0, (x-3,1,1.4), e)
+def fill(*_, **__): pass
 def linear(o): J.linear(o)
 def pop(o, t, d=.2, s=1.0): J.popin(o, F(t), d*30, s)
 def drop(o, t, h=.5, d=.20):
@@ -22,8 +20,12 @@ def slide(o, keys):
 def gone(o, t, d=.12):
     s0 = tuple(o.scale)
     for f, v in ((F(t), 1), (F(t+d), .001)): o.scale = tuple(a*v for a in s0); o.keyframe_insert('scale', frame=f)
-def studio(wall='#8b8794', seed=3, warm='#ffe6c4', k=1.0, w=2.6, d=1.9, sun=3.6):
-    bokeh_room(wall, seed=seed); sky(18, 214, .10, dust=2, clouds=.5, sun_strength=sun*k); bigtable(w, d); light('AREA', (-1.2,-1.4,1.5), 24*k, warm, 1.0, (0,0,.1))
+def studio(wall=None, seed=3, warm='#fff1dc', k=1.0, w=2.6, d=1.9, sun=3.6):
+    """bright terrace table with a sunny garden behind it"""
+    r = np.random.default_rng(seed); sky(**{**SUNNY, 'az': 236}); plane('gr', -120, 120, -20, 160, -.90, GRASS()); plane('pv', -9, 9, -8, 3.2, -.80, textured('paving-color.jpg', 'paving-normal.jpg', .6, .8, '#d8cdb8', .7, 'FLAT', .8)); kb = empty('kb', (0,0,-.86)); table(w, d, '#e2b784')
+    for i in range(16): env.tree(('bush1','bush2')[i % 2], (-6+i*.8+r.uniform(-.2,.2), 4.4+r.uniform(-.2,.3), -.9), r.uniform(1.0,1.5))
+    for i in range(16): env.tree(('neem1','mango1','neem2','mango2')[(i+seed) % 4], (-15+i*2.0+r.uniform(-.6,.6), 10+(i % 3)*3+r.uniform(-.8,.8), -.9), r.uniform(5,8))
+    flowers(-5, 5, 3.4, 4.1, 90, seed); [o.location.__setitem__(2, o.location.z-.85) for o in D().objects if o.name.startswith('fl')]; light('AREA', (-1.2,-1.6,1.6), 16*k, warm, 1.2, (0,0,.1))
 def tag(s, loc, col=NAVY, size=.05, rot=(PI/2-.35,0,0), t=None, parent=None, fg='#ffffff'):
     """small standing name plate"""
     e = empty('tag', loc, parent); label(s, size, (0,0,size*.9), rot, fg, e, bg=col, pad=(.42,.12)); 
@@ -37,13 +39,13 @@ def flyout(x, y, z, n, t0, t1, to, seed=0, s=1.0):
 from env import note_sheet, stack, bundle
 # ------------------------------------------------------------------ hook
 def s01(a, b):   # bus charges at a road-level camera and sweeps past
-    sky(**DUSK); highway(-110, 70); e, h = bus((-17.5,2.5,0), 0, 1, 1, True); fill(e, 13, 5, 4, 300); roll(e, h, F(a), F(b)+2, 18.5/36); lamps((-20,14))
+    sky(**ROAD); highway(-110, 70); e, h = bus((-17.5,2.5,0), 0, .6, .45); fill(e, 13, 5, 4, 300); roll(e, h, F(a), F(b)+2, 18.5/36); lamps((-20,14))
     camera([(F(a), (9.6,5.6,.50), (-11,2.75,2.5)), (F(a)+20, (9.9,5.8,.55), (-2.5,2.9,2.4)), (F(b)+1, (10.8,6.2,.75), (5.4,3.0,2.2))], 34)
 def s02(a, b):   # tracking the name along the side
-    sky(**DUSK); highway(-70, 110); v = .85; e, h = bus((0,2.5,0), 0, 1, 1, True); fill(e, 0, 11, 4.2, 520); roll(e, h, F(a), F(b)+2, v); lamps((14,48)); n = F(b)-F(a)
+    sky(**ROAD); highway(-70, 110); v = .85; e, h = bus((0,2.5,0), 0, .6, .45); fill(e, 0, 11, 4.2, 520); roll(e, h, F(a), F(b)+2, v); lamps((14,48)); n = F(b)-F(a)
     camera([(F(a), (3.4,10.9,1.25), (1.5,3.6,1.75)), (F(b), (v*n-.6,10.6,1.55), (v*n+.3,3.6,1.85))], 25); linear(C.scene.camera)
-def s03(a, b):   # crane up behind it: lights, long empty road
-    sky(**DUSK); highway(-70, 190); v = .60; e, h = bus((0,2.5,0), 0, 1, 1, True); fill(e, 9, 10.5, 4.5, 560); roll(e, h, F(a), F(b)+2, v); lamps((14,48)); n = F(b)-F(a)
+def s03(a, b):   # crane up behind it: long open road
+    sky(**ROAD); highway(-70, 190); v = .60; e, h = bus((0,2.5,0), 0, .6, .45); fill(e, 9, 10.5, 4.5, 560); roll(e, h, F(a), F(b)+2, v); lamps((14,48)); n = F(b)-F(a)
     camera([(F(a), (13.2,9.0,1.3), (3.0,2.8,2.0)), (F(a)+n*.5, (v*n*.5+11.5,9.8,3.0), (v*n*.5+1.2,2.4,1.9)), (F(b), (v*n+10.8,10.2,5.2), (v*n+.3,2.2,1.5))], 31)
 def s04(a, b):   # cabin: five open, empty berths
     cabin({(1,'R',0),(1,'R',1),(2,'R',0),(2,'R',1),(3,'R',0)}, cold=4.5); camera([(F(a), (-.20,.15,1.36), (.62,3.1,1.02)), (F(b), (-.20,1.75,1.30), (.66,4.3,1.0))], 19)
@@ -57,7 +59,7 @@ def s06(a, b):
     camera([(F(a), (.12,-1.32,.80), (0,-.02,.08)), (F(b), (-.04,-1.12,.62), (0,.0,.10))], 32, 5.6, 1.25)
 # ------------------------------------------------------------------ the deal
 def s07(a, b):   # delivery: new bus, garland, owner
-    sky(**SUNNY); yard(); e, h = bus((.8,2.9,0), PI, .25, .25); J.garland(J.catenary((-5.50,1.80,1.66), (-5.50,4.00,1.66), .34), None, .055); J.garland(J.catenary((-4.86,1.66,3.12), (-4.86,4.14,3.12), .26), None, .05)
+    sky(**SUNNY); yard(); e, h = bus((.8,2.9,0), PI, .25, .25); G_ = lambda W_, z0, sag: [(.8-front(y, z0-sag*(1-(y/W_)**2))-.05, 2.9-y, z0-sag*(1-(y/W_)**2)) for y in np.linspace(-W_, W_, 25)]; J.garland(G_(.98, 3.06, .20), None, .05); J.garland(G_(.70, 1.06, .16), None, .05)
     q, k, _ = P(OWN, 'm_claphands_01', (-7.35,-1.35,0), -.42, F(a), 10); look(k, -.42, -.05, -.1); light('AREA', (-9.5,-5,3.4), 260, '#ffe9cf', 2.4, (-6,1,1.4))
     camera([(F(a), (-11.6,-7.6,1.2), (-4.2,1.6,2.0)), (F(b), (-9.9,-5.7,1.45), (-5.4,1.2,1.72))], 30, 8, 5.4)
 def s08(a, b):   # 16 lakh own + 64 lakh loan
@@ -92,13 +94,13 @@ def ticket():
 def s13(a, b):   # cash box: takings, not profit
     studio('#8f8a80', 9, k=1.05); g = galla(); g.location = (0,.02,0); r = np.random.default_rng(4)
     for i, x in enumerate((-.277,-.092,.092,.277)): [bundle((x+r.normal(0,.002),.10+r.normal(0,.004),.060+k*.0228), PI/2+r.normal(0,.03), g) for k in range(4-(i%2))]
-    [box('rs', (.72,h_,z_), (0,y_,z_/2+.02), WOOD('#5c3820', 2.6, .45), g, 0) for h_, y_, z_ in ((.28,.09,.036),(.17,-.14,.050))]; CO = simple('#d9b04a', .28, 1.0, name='coin'); CS = simple('#c4c7ca', .28, 1.0, name='coin2')
+    [box('rs', (.72,h_,z_), (0,y_,z_/2+.02), WOOD('#5c3820', 2.6, .45), g, 0) for h_, y_, z_ in ((.28,.09,.036),(.17,-.14,.050))]; CO = simple('#e0b24a', .42, .55, name='coin'); CS = simple('#c9ccd0', .42, .55, name='coin2')
     for i in range(190): x, y = r.uniform(-.34,.34), r.uniform(-.21,-.075); revolve('co', [(.001,0),(.0125,0),(.0125,.0022),(.001,.0022)], CO, g, 18, (x,y,.072+.0022*(i//40)+r.uniform(0,.004)), (r.uniform(-.25,.25),r.uniform(-.25,.25),0), axis='Z')
     tag('गल्ला', (-.17,-.34,0), '#1f6b4a', .058, t=32.2); n = tag('नफा', (.17,-.34,0), '#8a8a86', .058, t=32.95); x = cross((.17,-.372,.058), None, 1.5); x.rotation_euler = (PI/2-.35,0,0); J.popin(x, F(33.38), 5, 1.0)
     camera([(F(a), (.22,-.92,.98), (.02,-.02,.03)), (F(b), (-.04,-.92,.84), (0,-.07,.04))], 32, 5.6, 1.25)
 # ------------------------------------------------------------------ costs
 def s14(a, b):   # diesel
-    sky(**GOLD); plane('ap', -40, 40, -30, 9, 0, CONC('#8d8a84')); plane('gr', -160, 160, -120, 200, -.03, textured('ground-color.jpg', 'ground-normal.jpg', .25, .95, '#a08c62', .7)); e, h = bus((1.2,3.1,0), PI, .5, .2); Wt = simple('#f1efe8', .5, name='tw')
+    sky(**SUNNY); plane('ap', -40, 40, -30, 9, 0, CONC('#8d8a84')); plane('gr', -160, 160, -120, 200, -.03, GRASS()); e, h = bus((1.2,3.1,0), PI, .5, .2); Wt = simple('#f1efe8', .5, name='tw')
     box('can', (15,9,.6), (0,1.6,5.3), Wt, None, .04); box('cf', (15.1,.10,.62), (0,-2.95,5.3), simple('#d2271e', .4, coat=.4, name='pr2'), None, .02); [box('cl', (3,.4,.03), (x,0,4.985), emis('#fff2d8', 9), None, 0) for x in (-4,0,4)]; [box('co', (.4,.4,5.2), (x,-.2,2.5), Wt, None, .03) for x in (-5.6,4.4)]
     box('isl', (2.6,1.1,.20), (-1.0,-.35,.10), simple('#d9d4c6', .8, name='kerb'), None, .04); p, tx = env.pump((-1.0,-.35,.20), 0, ('0','0.0'), '98'); tube('ho', [(-.52,-.45,1.40),(-.10,-.55,1.15),(.05,-.2,.62),(.25,.8,.75),(.42,1.72,.98)], .022, simple('#101113', .6, name='hose'), None, 4); env.nozzle(empty('nz', (.42,1.70,1.0), None, (0,0,PI/2)))
     env.tree('neem1', (-13,16,0), 8); env.tree('mango1', (10,18,0), 9); K = int((b-a)*30)+3; R0, R1 = 0, 350000
@@ -106,7 +108,7 @@ def s14(a, b):   # diesel
         u = min(1, max(0, (sc.frame_current-F(34.0))/(F(36.6)-F(34.0)))); u = u*u*(3-2*u); n = int(R1*u); tx[0].data.body = f'{n//100000},{n//1000%100:02d},{n%1000:03d}' if n > 99999 else f'{n:,}'; tx[1].data.body = f'{R1*u/98:.0f}'
     bpy.app.handlers.frame_change_pre.append(upd); tx[0].scale = (.80,1,1); light('AREA', (-3.4,-5.0,3.2), 130, '#ffe9cf', 1.8, (-1,0,1.4)); camera([(F(a), (-3.4,-5.2,1.35), (-.4,.8,1.95)), (F(b), (-1.75,-2.85,1.75), (-.85,.0,1.80))], 30, 5.6, 4.6)
 def s15(a, b):   # toll
-    sky(**GOLD); highway(-90, 80); bm = toll(); e, h = bus((-15.5,2.45,0), 0, .6, .9); f0, f1 = F(a), F(b)
+    sky(**ROAD); highway(-90, 80); bm = toll(); e, h = bus((-15.5,2.45,0), 0, .6, .9); f0, f1 = F(a), F(b)
     for f, x in ((f0,-15.5),(F(38.2),-7.6),(F(38.9),-6.6),(F(39.6),-4.6),(f1+2,6.2)): e.location[0] = x; e.keyframe_insert('location', frame=f); [(setattr(w, 'rotation_euler', (0,x/WR,0)), w.keyframe_insert('rotation_euler', frame=f)) for w in h]
     key(bm, 'rotation_euler', [(f0, (0,0,0)), (F(38.7), (0,0,0)), (F(39.5), (-1.35,0,0))]); light('AREA', (9,7,4), 420, '#ffe9cf', 2.5, (0,2,2)); camera([(f0, (12.5,5.0,1.5), (0,1.9,3.0)), (f1, (14.2,5.9,1.9), (4.0,2.0,2.6))], 30)
 def s16(a, b):   # crew
@@ -127,7 +129,7 @@ def s18(a, b):   # RTO tax + insurance
         linear(o)
     m = label('भरले', .070, (.06,-.15,.0012), (0,0,.2), '#1d7a3c', A, border='#1d7a3c', bg='#f6f2e6', rough=.85, pad=(.4,.10)); J.popin(m, F(48.4), 2); m = label('भरले', .070, (.06,-.15,.0012), (0,0,.2), '#1d7a3c', B, border='#1d7a3c', bg='#f6f2e6', rough=.85, pad=(.4,.10)); J.popin(m, F(49.3), 2); toy((0,.48,0), PI+.15, .062); camera([(F(a), (.08,-1.12,1.10), (0,.06,.02)), (F(b), (-.02,-1.04,1.02), (0,.06,.02))], 31, 5.6, 1.3)
 def s19(a, b):   # bank
-    J.bank((0,2.2,0)); sky(**SUNNY); plane('pv', -40, 40, -12, 4.0, 0, textured('paving-color.jpg', 'paving-normal.jpg', .42, .7, '#b9aa94', .7, 'FLAT', 1.0)); plane('gr', -160, 160, -120, 200, -.03, textured('ground-color.jpg', 'ground-normal.jpg', .25, .95, '#a08c62', .7)); n = int((b-a)*30)+4; walk(OWN, 'm_walk_neutral_01', (.35,-4.0,0), PI, F(a), n, 6)
+    J.bank((0,2.2,0)); sky(**SUNNY); plane('pv', -40, 40, -12, 4.0, 0, textured('paving-color.jpg', 'paving-normal.jpg', .42, .7, '#b9aa94', .7, 'FLAT', 1.0)); plane('gr', -160, 160, -120, 200, -.03, GRASS()); n = int((b-a)*30)+4; walk(OWN, 'm_walk_neutral_01', (.35,-4.0,0), PI, F(a), n, 6)
     env.tree('neem1', (-9.5,5,0), 8); env.tree('mango1', (9.5,5.5,0), 8); light('AREA', (-4,-6,4), 260, '#ffe9cf', 2.6, (0,-1,1.6)); camera([(F(a), (-1.5,-8.6,1.35), (.1,1.2,2.45)), (F(b), (-.7,-6.7,1.5), (.15,1.6,2.35))], 29, 8, 6)
 def s20(a, b):   # the instalment lands
     studio('#8b8794', 5); e = empty('emi', (0,.36,0), None, (0,0,0)); box('bk', (.62,.012,.60), (0,.012,.31), simple('#a8281f', .6, name='embk'), e, .006, rot=(-.16,0,0)); c = card(emi(), .56, .52, (0,.0025,.30), (PI/2-.16,0,0), e, rough=.8); S = stack((-.0,-.10,0), 14, (3,1)); [drop(o, 53.35+i*.10, .4, .16) for i, o in enumerate(S)]
@@ -152,7 +154,7 @@ def s22(a, b):   # what is left: 70k
     studio('#7f8794', 4, k=.85); S = stack((0,-.10,0), 1, (1,1), .12, None, 1.5); drop(S[0], 62.1, .30, .18); e, h = toy((.02,.46,0), PI+.25, .088); calc((-.25,-.04,0), .22, '70,000'); tag('हातात ₹७०,०००', (.02,-.28,0), '#1f6b4a', .048, t=62.5); cup((.29,-.02,0), None, 1.4)
     camera([(F(a), (.42,-1.35,.62), (0,.10,.12)), (F(b), (.05,-1.00,.46), (.0,.02,.10))], 32, 5, 1.15)
 def s23(a, b):   # twist: night fly-by from the front
-    sky(**{**DUSK, 'elev': 1.2, 'strength': .10}); highway(-60, 130); v = .75; e, h = bus((0,2.5,0), 0, 1, 1, True); roll(e, h, F(a), F(b)+2, v); lamps((14,48)); n = F(b)-F(a); camera([(F(a), (17.5,1.6,2.7), (4,2.5,2.1)), (F(b), (v*n+10.6,3.6,1.5), (v*n+4,2.5,2.0))], 32)
+    sky(**ROAD); highway(-60, 130); v = .75; e, h = bus((0,2.5,0), 0, .6, .45); roll(e, h, F(a), F(b)+2, v); lamps((14,48)); n = F(b)-F(a); camera([(F(a), (17.5,1.6,2.7), (4,2.5,2.1)), (F(b), (v*n+10.6,3.6,1.5), (v*n+4,2.5,2.0))], 32)
 # ------------------------------------------------------------------ twist
 def s24(a, b):   # five passengers fewer
     studio('#6f7686', 7, k=.95, warm='#ffdcb8'); B = berths(); 
@@ -164,8 +166,8 @@ def s25(a, b):   # 70k evaporates
     studio('#6f7686', 4, k=.8, warm='#ffdcb8'); e, h = toy((.02,.46,0), PI+.25, .088, .35, .1); calc((-.25,-.04,0), .22, '0'); tag('₹७०,०००', (.02,-.28,0), '#1f6b4a', .048); o = bundle((0,-.10,0), .12, None, 1.5); gone(o, 69.55, .25); flyout(0,-.10,.04, 14, 68.2, 69.6, (.22,.25,.80), 5, 1.2); cr = cross((.02,-.312,.048), None, 1.5); cr.rotation_euler = (PI/2-.35,0,0); J.popin(cr, F(69.8), 5, 1.0)
     camera([(F(a), (.05,-1.02,.48), (0,.02,.11)), (F(b), (-.22,-1.14,.60), (0,.04,.12))], 32, 5, 1.15)
 def s26(a, b):   # paying from the pocket, at night
-    sky(**{**DUSK, 'elev': 1.0, 'strength': .06}); yard(); bus((2.0,3.4,0), PI, .5, 0); [box('le', (1.2,.10,.06), (x,8.88,4.28), emis('#ffd9a0', 14), None, 0) for x in (-6,0,6)]; q, k, _ = P(OWN, 'm_gestic_listen_sad_01', (-1.35,.2,0), -.05, F(a), 30); look(k, -.05, .16, .05)
-    light('AREA', (-3.6,-3.6,3.2), 150, '#ffd9a6', 1.6, (-1.3,.3,1.3)); light('AREA', (2.5,-3,2.6), 60, '#8fb4ff', 1.6, (-1.3,.3,1.3)); r = np.random.default_rng(3)
+    sky(**SUNNY); yard(); bus((2.0,3.4,0), PI, .5, 0); q, k, _ = P(OWN, 'm_gestic_listen_sad_01', (-1.35,.2,0), -.05, F(a), 30); look(k, -.05, .16, .05)
+    light('AREA', (-3.6,-3.6,3.2), 90, '#fff1dc', 1.6, (-1.3,.3,1.3)); r = np.random.default_rng(3)
     for i in range(9): o = note_sheet(None, r.uniform(.2,.5)); o.scale = (1.5,)*3; t = 71.1+i*.27; J.fly(o, ((-1.12,-.02,1.02), (-.75+r.uniform(-.1,.2),-.45,1.45), (.7+r.uniform(-.4,.4),1.2,2.2+r.uniform(-.4,.4))), F(t), F(t+1.0), (1.5,r.uniform(.5,2),r.uniform(-1,1)))
     camera([(F(a), (-.2,-4.3,1.45), (-.75,.4,1.52)), (F(b), (-.75,-3.3,1.45), (-.95,.4,1.42))], 32, 4.5, 3.9)
 # ------------------------------------------------------------------ five years on
@@ -182,7 +184,7 @@ def s28(a, b):   # 1.5 - 2 lakh a month
     studio('#a08f78', 10, '#ffdca6', 1.15, sun=4.4); toy((.04,.46,0), PI+.2, .088, .9, .4); S = stack((-.02,-.08,0), 18, (3,1)); [drop(o, 79.5+i*.075, .4, .16) for i, o in enumerate(S)]; tag('महिन्याला ₹१.५ ते २ लाख', (0,-.27,0), '#1f6b4a', .044, t=80.6)
     camera([(F(a), (-.40,-1.30,.70), (0,.10,.12)), (F(b), (.10,-1.08,.52), (0,.06,.13))], 32, 5.6, 1.25)
 def s29(a, b):   # it is not the bus
-    sky(**{**DUSK, 'elev': 2.0}); yard(); bus((0,2.6,0), PI, 1, .8); [box('le', (1.2,.10,.06), (x,8.88,4.28), emis('#ffd9a0', 14), None, 0) for x in (-6,0,6)]; light('AREA', (-9,-5,5), 760, '#ffd9a6', 3, (-3,2,1.8)); light('AREA', (5,-6,4), 260, '#9fc0ff', 3, (1,2,1.8))
+    sky(**SUNNY); yard(); bus((0,2.6,0), PI, 1, .8); pass
     camera([(F(a), (-12.4,-4.2,1.2), (-3.0,2.4,2.0)), (F(83.8), (-10.6,-6.6,1.6), (-2.7,2.2,2.0)), (F(b), (-7.6,-8.8,2.0), (-1.9,2.0,1.95))], 27)
 def s30(a, b):   # it is the empty berths
     cabin({(i,s,l) for i in range(6) for s in 'LR' for l in (0,1)}-{(0,'R',1),(2,'R',0),(3,'L',1),(5,'L',0)}, cold=3.5); camera([(F(a), (-.05,2.6,1.25), (.0,8.5,1.02)), (F(b), (-.02,.2,1.38), (.0,6.5,1.05))], 20)
@@ -190,9 +192,9 @@ def s31(a, b):
     studio('#8b8794', 5); card(J.paper('अंदाजे हिशोब', [('कमाई','₹८.४० लाख'),('खर्च + हप्ता','₹७.७० लाख'),('उरले','₹७० हजार'),('५ प्रवासी कमी','– ₹५६ हजार')]), .42, .56, (-.10,-.02,.003), (0,0,.06), rough=.8); calc((.27,-.10,0), -.22, '70,000'); toy((.08,.50,0), PI+.2, .060); cyl('pen', (.10,-.32,.008), (.17,-.14,.008), .0055, simple('#143f9c', .25, coat=1, name='penb'), None, 14, .002)
     camera([(F(a), (.10,-1.06,1.00), (0,.03,.02)), (F(b), (.0,-.94,.88), (0,.03,.02))], 33, 5.6, 1.3)
 def s32(a, b):   # over to you
-    sky(**GOLD); yard(); bus((1.3,3.0,0), PI, .5, .6); q, k, _ = P(OWN, 'm_gestic_shrug_02', (-2.6,-.55,0), -.18, F(a), 6); look(k, -.18, .0, .05); light('AREA', (-5.4,-4.8,3), 190, '#ffe3bd', 2.2, (-2.6,-.4,1.3)); camera([(F(a), (-4.6,-5.6,1.42), (-2.15,.6,1.68)), (F(b), (-3.5,-4.2,1.48), (-2.3,.6,1.52))], 31, 5.6, 4.6)
-def s33(a, b):   # end card plate: it drives off into the dusk
-    sky(**DUSK); highway(-50, 200); v = .42; e, h = bus((-2,2.5,0), 0, 1, 1, True); roll(e, h, F(a), F(b)+2, v); lamps((14,48)); n = F(b)-F(a); camera([(F(a), (-13.0,4.6,2.1), (6,2.7,2.6)), (F(b), (v*n*.55-13,5.4,3.0), (v*n*.55+8,2.7,3.6))], 32)
+    sky(**SUNNY); yard(); bus((1.3,3.0,0), PI, .5, .6); q, k, _ = P(OWN, 'm_gestic_shrug_02', (-2.6,-.55,0), -.18, F(a), 6); look(k, -.18, .0, .05); light('AREA', (-5.4,-4.8,3), 190, '#ffe3bd', 2.2, (-2.6,-.4,1.3)); camera([(F(a), (-4.6,-5.6,1.42), (-2.15,.6,1.68)), (F(b), (-3.5,-4.2,1.48), (-2.3,.6,1.52))], 31, 5.6, 4.6)
+def s33(a, b):   # end card plate: it drives off down the sunny highway
+    sky(**{**ROAD, 'az': 130}); highway(-50, 200); v = .42; e, h = bus((-2,2.5,0), 0, .6, .45); roll(e, h, F(a), F(b)+2, v); lamps((14,48)); n = F(b)-F(a); camera([(F(a), (-13.0,4.6,2.1), (6,2.7,2.6)), (F(b), (v*n*.55-13,5.4,3.0), (v*n*.55+8,2.7,3.6))], 32)
 # ------------------------------------------------------------------ driver
 def make(name):
     global T0
