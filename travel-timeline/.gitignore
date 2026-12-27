@@ -1,0 +1,19 @@
+tiles/
+patch/
+rail/
+rt/
+fr/
+node_modules/
+www/*.jpg
+www/*.png
+www/*.bin
+www/?.json
+www/three*.js
+www/*.woff2
+Timeline*.json
+
+# personal trip data: this repo is public, so these stay out unless the owner agrees
+www/timeline.js
+routes.py
+board.py
+out/
