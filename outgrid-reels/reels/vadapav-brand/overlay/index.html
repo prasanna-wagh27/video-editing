@@ -42,7 +42,7 @@ function build(i){const L=$('#lines');L.innerHTML='';els=[];const c=CAP[i];let l
  for(const[t,s,key]of c.w){const big=one?0:key;if(big!==k){ln=document.createElement('div');ln.className='ln '+(big?'bg':'sm');L.append(ln);k=big}
   if(one||!c.w.some(q=>q[2]))ln.classList.add('solo');
   const x=strip(t),w=document.createElement('span');w.className='w'+(big&&x==='नाही'?' no':'');w.innerHTML=(big?['gl','bk','md','fr']:['bk','fr']).map(q=>`<i class="${q}">${x}</i>`).join('');ln.append(w);els.push({w,s,big})}
- for(const l of L.children){const m=l.scrollWidth>l.clientWidth?l.scrollWidth:[...l.children].reduce((a,b)=>a+b.offsetWidth,0)+(l.children.length-1)*(l.classList.contains('bg')?42:20);const mx=930;if(m>mx){const f=mx/m,p=parseFloat(getComputedStyle(l).fontSize);l.classList.remove('solo');l.style.fontSize=p*f+'px';l.style.gap=(l.classList.contains('bg')?42:20)*f+'px'}}
+ for(const l of L.children){const m=[...l.children].reduce((a,b)=>a+b.offsetWidth,0)+(l.children.length-1)*(l.classList.contains('bg')?42:20);const mx=930;if(m>mx){const f=mx/m,p=parseFloat(getComputedStyle(l).fontSize);l.classList.remove('solo');l.style.fontSize=p*f+'px';l.style.gap=(l.classList.contains('bg')?42:20)*f+'px'}}
  const sh=c.s;$('#scrim').style.opacity=['s09','s10','s11','s12','s30','s35','s36','s38'].includes(sh)?.6:['s08','s24','s26'].includes(sh)?.5:.36}
 window.draw=t=>{let i=CAP.findIndex(c=>t>=c.a-FR*1.01&&t<c.z);const S=$('#sub');
  if(i<0){S.style.display='none';cur=-1}else{S.style.display='';if(i!==cur){build(i);cur=i}
