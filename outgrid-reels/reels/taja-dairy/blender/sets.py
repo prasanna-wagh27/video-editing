@@ -161,9 +161,9 @@ def logo3d(loc, size, parent=None, mats=None):
     ov = .045*k; W = sum(b[1]-b[0] for b in bb)-2*ov; x = -W/2; X = []
     for b in bb: X.append(x-b[0]); x += b[1]-b[0]-ov
     top = bb[2][2]; g1 = (X[0]+bb[0][0]+X[1]+bb[1][1])/2; g2 = X[2]+(bb[2][0]+bb[2][1])/2; q1, q2 = empty('lta', (g1,0,0), e), empty('lja', (g2,0,0), e); out = [q1, q2]
-    for o, q, xx, b in ((O_[0],q1,X[0],bb[0]),(O_[1],q1,X[1],bb[1]),(O_[2],q2,X[2],bb[2])): o.parent = q; o.location = (xx-q.location.x, top-b[2], 0)
+    for o, q, xx, b in ((O_[0],q1,X[0],bb[0]),(O_[1],q1,X[1],bb[1]),(O_[2],q2,X[2],bb[2])): o.parent = q; i = O_.index(o); o.data.extrude += .0018*k*i; o.location = (xx-q.location.x, top-b[2]+.0007*k*i, 0)   # neighbours overlap: no two faces may share a plane, or the joints turn black
     xd = g2+.05*k; yd = top+.165*k; sk = empty('sk', (0,0,0), e); SM = simple('#fbe3b0', .9, name='sketch')
-    for o, xx, b in zip(O_, X, bb): c_ = o.data.copy(); c_.extrude = .002; c_.bevel_depth = 0; c_.materials.clear(); c_.materials.append(SM); w_ = link(D().objects.new('skt', c_), sk); w_.location = (xx, top-b[2], .003)
+    for o, xx, b in zip(O_, X, bb): c_ = o.data.copy(); c_.extrude = .002; c_.bevel_depth = 0; c_.materials.clear(); c_.materials.append(SM); w_ = link(D().objects.new('skt', c_), sk); i = O_.index(o); w_.location = (xx, top-b[2]+.0005*i, .003+.0006*i)
     dr = revolve('drop', [(max(.0005, .105*k*1.02*math.sin(t)*math.sin(t/2)**1.5), (-.155*math.cos(t)*1.05)*k*-1) for t in np.linspace(.0, PI, 40)], MILK(), e, 48, axis='Y', angle=180)
     return e, out, dr, (xd, yd)
 # ------------------------------------------------------------------ kitchen + main road
