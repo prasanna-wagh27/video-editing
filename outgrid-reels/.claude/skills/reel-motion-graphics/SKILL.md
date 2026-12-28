@@ -319,6 +319,7 @@ Use when the user wants *realistic* rather than vector/iso. Everything is code; 
 - **Buffalo:** own sculpt in `prep_buffalo.py`. Check the licence before using a downloaded animal: the Webots cow is for use in Webots only.
 - **Interiors:** `sunroom()` hides the ceiling and side walls from shadow and diffuse rays, so sunlight reaches the room. Then use the weaker `ROOM` sun and coloured tiles, or the whites burn out.
 - **Black squares or slits** = two parts with faces in the same plane (chiller frame, picture frame, overlapping letters in one text object). Make one part 2-4 mm larger, or split the letters into separate objects.
+- **Clear glass objects** (bottles, tumblers): set `view_layer.pass_alpha_threshold = 0` when rendering, otherwise the noisy glass edge writes background vectors and the rebuilt in-between frames show dotted ghosts around the neck. Keep .5 for big window panes. Compare two neighbouring frames at full size, a contact sheet hides it.
 - **Fonts:** Hind draws Marathi digits as 1 2 3. In `overlay/build.py` its `unicode-range` leaves out U+0966-096F and ₹, so digits fall through to Anek.
 - **Sound without ElevenLabs** (its subscription had an unpaid invoice): `sound.py` makes milk splash, drip, glass clink, camera shutter, laser and birds with numpy, and extends a 60 s track with one beat-matched splice.
 - Give ffmpeg one explicit output path. A glob before the output (`out/*.mp4`) can overwrite another video.
