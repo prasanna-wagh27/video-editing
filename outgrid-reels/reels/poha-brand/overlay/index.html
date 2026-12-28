@@ -36,8 +36,10 @@ window.init=(cap,cuts,dur)=>{CAP=cap;END=dur;VE=cap.at(-1).e;
  for(let i=0;i<CAP.length;i++)CAP[i].z=i+1<CAP.length?CAP[i+1].a-FR:VE+.22;
  CH=[['s05','१','नाव'],['s08','२','जागा'],['s16','३','प्रॉडक्ट'],['s21','४','ट्विस्ट'],['s27','५','लॉयल्टी'],['s32','६','हिशोब']].map(([s,n,t])=>({t0:cuts[s][0]+.05,n,t}));return document.fonts.ready.then(()=>Promise.all(['800 100px B','400 60px M'].map(f=>document.fonts.load(f,'पहाट'))))};
 function build(i){const L=$('#lines');L.innerHTML='';els=[];const c=CAP[i];let ln=null,k=null;
- for(const[t,s,big]of c.w){if(big!==k){ln=document.createElement('div');ln.className='ln '+(big?'bg':'sm');L.append(ln);k=big}
-  if(!c.w.some(q=>q[2]))ln.classList.add('solo');
+ const one=c.s==='s24';   // the line is already written in the bowl: one compact row under it
+ $('#sub').style.top=(one?1525:['s22','s23'].includes(c.s)?1530:1435)+'px';
+ for(const[t,s,key]of c.w){const big=one?0:key;if(big!==k){ln=document.createElement('div');ln.className='ln '+(big?'bg':'sm');L.append(ln);k=big}
+  if(one||!c.w.some(q=>q[2]))ln.classList.add('solo');
   const x=strip(t),w=document.createElement('span');w.className='w'+(big&&x==='नाही'?' no':'');w.innerHTML=(big?['gl','bk','md','fr']:['bk','fr']).map(q=>`<i class="${q}">${x}</i>`).join('');ln.append(w);els.push({w,s,big})}
  for(const l of L.children){const m=l.scrollWidth>l.clientWidth?l.scrollWidth:[...l.children].reduce((a,b)=>a+b.offsetWidth,0)+(l.children.length-1)*(l.classList.contains('bg')?42:20);const mx=930;if(m>mx){const f=mx/m,p=parseFloat(getComputedStyle(l).fontSize);l.classList.remove('solo');l.style.fontSize=p*f+'px';l.style.gap=(l.classList.contains('bg')?42:20)*f+'px'}}
  const sh=c.s;$('#scrim').style.opacity=['s22','s23','s24','s32','s33'].includes(sh)?.62:['s12','s07','s03','s35'].includes(sh)?.5:.36}
