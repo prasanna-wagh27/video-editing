@@ -47,6 +47,7 @@ T = [
  dict(a=80.4, b=82.93, l='रोज परत येणारी', v='१०० कुटुंबं', at=81.54, c=G),
  dict(a=89.75, b=92.6, l='पूर्ण ब्रँड प्लॅन', v='लिंक बायोमध्ये', at=90.95, c=Y),
 ]
+for t in T: t['a'] = round(max(t['a'], t['at']-.45), 3)   # never show an empty card for long
 o = []; js = []
 for li, (a, b, ws) in enumerate(lines):
     sp = ' '.join(f'<span id="w{li}_{j}" class="w{" k" if hl(li, j, w) else ""}">{html.escape(w)}</span>' for j, (w, t) in enumerate(ws))
