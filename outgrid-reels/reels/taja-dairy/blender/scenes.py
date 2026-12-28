@@ -3,7 +3,7 @@ Times are absolute voiceover seconds. Shots in FAST are rendered at every frame,
 import sys, os, json, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sets import *
 from env import note_sheet, stack, bundle
-CUTS = {k: tuple(v) for k, v in json.load(open(HERE+'/shots.json'))['cuts'].items()}; FAST = {'s01', 's03', 's04', 's07', 's08', 's12', 's13', 's14', 's18', 's25', 's31'}; T0 = 0
+CUTS = {k: tuple(v) for k, v in json.load(open(HERE+'/shots.json'))['cuts'].items()}; FAST = {'s01', 's03', 's04', 's07', 's08', 's12', 's13', 's14', 's18', 's25', 's31', 's32'}; T0 = 0
 OWN, DEL, FRM = 'v08', 'w02', 'kaka2'
 def F(t): return (t-T0)*30+1
 def linear(o): J.linear(o)
@@ -170,7 +170,7 @@ def s30(a, b):   # 2.5 lakh a month: five bundles of 500s
     sky(**ROOM); dairy((11,0)); steeltable((0,.45,0)); [drop(bundle((-.17+(i % 3)*.17+(.085 if i > 2 else 0),.27,.861+(.0225 if i > 2 else 0)), PI/2*0+.03*(i-2)), 70.15+i*.16, .18, .14) for i in range(5)]; crate((-.42,.62,.86), .05, None, (4,3), True); ghee((.36,.50,.86)); ghee((.47,.55,.86)); matka((.38,.33,.86) if False else (.27,.58,.86), .2, .9); e, k, _ = P(OWN, 'm_idle_neutral_01', (.05,1.35,0), 0, F(a), 8); look(k, 0, .30); cam(a, b, (-.42,-.78,1.36), (.0,.45,1.06), (.10,-.62,1.30), (0,.42,1.03), 28, 8, 1.0)
 # ------------------------------------------------------------------ what it has to pay for
 def s31(a, b):   # buying milk from the farmer
-    sky(**SUNNY); farm(F(a), F(b)); [can((x,y,0), r) for x, y, r in ((-.55,1.1,0),(-.95,1.4,.5),(-.20,.85,.9))]; f = P(FRM, 'm_gestic_listen_accept_01', (.95,1.35,0), .95, F(a), 20); o = P(OWN, 'm_gestic_talk_relaxed_01', (-.05,1.75,0), -1.1, F(a), 30); J.fly((lambda n: (setattr(n, 'scale', (1.2,)*3), n)[1])(bundle((0,0,0))), ((.25,1.55,1.15),(.5,1.45,1.38),(.72,1.38,1.12)), F(a)+4, F(a)+26, (0,.4,.6), hide=False); light('AREA', (-1.5,-3,2.6), 80, '#fff0da', 2, (.4,1.5,1.2)); cam(a, b, (-.4,-2.4,1.42), (.35,1.6,1.12), (.05,-1.9,1.40), (.38,1.6,1.12), 30)
+    sky(**SUNNY); farm(F(a), F(b)); [can((x,y,0), r) for x, y, r in ((-.55,1.1,0),(-.95,1.4,.5),(-.20,.85,.9))]; f = P(FRM, 'm_gestic_listen_accept_01', (.95,1.35,0), -1.05, F(a), 20); o = P(OWN, 'm_gestic_talk_relaxed_01', (-.05,1.75,0), .95, F(a), 30); J.fly((lambda n: (setattr(n, 'scale', (1.2,)*3), n)[1])(bundle((0,0,0))), ((.25,1.50,1.00),(.5,1.42,1.28),(.74,1.33,.86)), F(a)+4, F(a)+26, (0,.4,.6), hide=False); light('AREA', (-1.5,-3,2.6), 80, '#fff0da', 2, (.4,1.5,1.2)); cam(a, b, (-.4,-2.4,1.42), (.35,1.6,1.12), (.05,-1.9,1.40), (.38,1.6,1.12), 30)
 def bill_png(t, v, col, ic):
     im = Image.new('RGB', (760, 1000), '#fdfbf4'); d = ImageDraw.Draw(im); d.rectangle([0,0,760,200], fill=col); d.text((380,104), t, font=Ft(112,700), fill='#ffffff', anchor='mm'); [d.rounded_rectangle([70,270+i*95,70+w,300+i*95], 14, fill='#d9d3c2') for i, w in enumerate((560,480,600,420))]; d.rounded_rectangle([60,690,700,900], 24, fill='#f3ead0'); d.text((380,800), v, font=Ft(110,700), fill='#2b2d31', anchor='mm'); return im
 def s32(a, b):   # rent + light bill on the dairy wall
