@@ -197,7 +197,7 @@ def frame_pic(png, w, h, loc, rot=(PI/2,0,0), parent=None, m='#5b3520'):
 def sofa(loc, rot=0, w=1.9, col='#c4614c'):
     e = empty('sofa', loc, None, (0,0,rot)); f = textured('fabric-color.jpg', 'fabric-normal.jpg', 3.0, .9, col, .92, nstr=.6); W = WOOD('#6b4226', 2); box('b', (w,.80,.20), (0,0,.22), f, e, .04); box('bk', (w,.20,.50), (0,.33,.62), f, e, .07, rot=(-.10,0,0)); n = 3
     for i in range(n): x = (i-(n-1)/2)*(w-.30)/n; box('c', ((w-.32)/n,.62,.15), (x,-.06,.385), f, e, .05, seg=4); box('cb', ((w-.34)/n,.15,.42), (x,.21,.66), f, e, .06, rot=(-.14,0,0), seg=4)
-    for s in (-1, 1): box('a', (.17,.80,.44), (s*(w/2-.06),0,.40), f, e, .06, seg=4); [box('l', (.06,.06,.12), (s*(w/2-.10),y,.06), W, e, .005) for y in (-.33,.33)]
+    for s in (-1, 1): box('a', (.17,.83,.44), (s*(w/2-.06),0,.40), f, e, .06, seg=4); [box('l', (.06,.06,.12), (s*(w/2-.10),y,.06), W, e, .005) for y in (-.33,.33)]
     for s, c in ((-1,'#d9a441'),(1,'#e8dcc0')): box('pl', (.36,.12,.34), (s*(w/2-.36),.10,.62), textured('fabric-color.jpg', 'fabric-normal.jpg', 4.0, .9, c, .92, nstr=.6), e, .055, rot=(-.35,0,s*.12), seg=4)
     return e
 def fan(loc, spin=None):
