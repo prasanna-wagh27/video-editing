@@ -97,11 +97,11 @@ def society(n=3, wall_y=6.0, trees=True, gate=True, x0=0):
     if trees: [env.tree(k, (x,y,0), h) for k, x, y, h in (('mango1',-8.2,10.5,5.2),('neem1',8.6,10.8,5.6),('neem2',-20,12,6.5),('mango2',20,12,6.5))]; [env.tree(('bush1','bush2')[i % 2], (s*(3.8+i*1.5),7.2,0), 1.1+.2*(i % 3)) for i in range(9) for s in (-1,1)]
     flowers(-14, -3.2, 6.7, 7.8, 70, 4); flowers(3.2, 14, 6.7, 7.8, 70, 6); return L
 # ------------------------------------------------------------------ flat landing (open gallery)
-def door(x, name, no, col='#8a4f2c', open_=0, y=0.0, rot=0):
+def door(x, name, no, col='#8a4f2c', open_=0, y=0.0, rot=0, hw=1.5):
     """flat entrance; returns the hinge empty"""
     e = empty('door', (x,y,0), None, (0,0,rot)); F_ = WOOD('#6b3d22', 1.6, .4); [box('fr', (.09,.16,2.18), (s*.505,-.02,1.09), F_, e, .008) for s in (-1,1)]; box('ft', (1.10,.16,.09), (0,-.02,2.20), F_, e, .008); 
     if open_:
-        I_ = simple('#f3dcb0', .9, name='inn'); box('ibw', (3.0,.05,2.9), (0,3.0,1.45), I_, e, 0); [box('isw', (.05,3.0,2.9), (s*1.5,1.6,1.45), I_, e, 0) for s in (-1,1)]; box('icl', (3.0,3.0,.05), (0,1.6,2.9), simple('#f6f0e2', .9, name='icl'), e, 0); plane('ifl', -1.5, 1.5, .12, 3.0, .001, TILE('#ddd0b8', '#a89c88', (1.67,1.67), .14, False)).parent = e; light('AREA', (0,1.7,2.8), 60, '#ffe6bd', 1.6, (0,1.7,0), e); box('cab', (1.1,.40,.80), (-.2,2.75,.40), WOOD('#a9713f', 1.5, .4), e, .008); box('pf', (.62,.03,.44), (-.2,2.96,1.62), WOOD('#6b3d22', 2, .4), e, .006); box('pf2', (.52,.03,.34), (-.2,2.95,1.62), simple('#7fae8a', .6, name='pic1'), e, 0); revolve('vs', [(.001,0),(.05,0),(.07,.09),(.035,.19),(.045,.22),(.001,.20)], simple('#2f7f9a', .3, coat=.5, name='vase'), e, 32, (.10,2.70,.80), axis='Z')
+        I_ = simple('#f3dcb0', .9, name='inn'); box('ibw', (hw*2,.05,2.9), (0,3.0,1.45), I_, e, 0); [box('isw', (.05,3.0,2.9), (s*hw,1.6,1.45), I_, e, 0) for s in (-1,1)]; box('icl', (hw*2,3.0,.05), (0,1.6,2.9), simple('#f6f0e2', .9, name='icl'), e, 0); plane('ifl', -hw, hw, .12, 3.0, .001, TILE('#ddd0b8', '#a89c88', (1.67,1.67), .14, False)).parent = e; light('AREA', (0,1.7,2.8), 60, '#ffe6bd', 1.6, (0,1.7,0), e); box('cab', (1.1,.40,.80), (-.2,2.75,.40), WOOD('#a9713f', 1.5, .4), e, .008); box('pf', (.62,.03,.44), (-.2,2.96,1.62), WOOD('#6b3d22', 2, .4), e, .006); box('pf2', (.52,.03,.34), (-.2,2.95,1.62), simple('#7fae8a', .6, name='pic1'), e, 0); revolve('vs', [(.001,0),(.05,0),(.07,.09),(.035,.19),(.045,.22),(.001,.20)], simple('#2f7f9a', .3, coat=.5, name='vase'), e, 32, (.10,2.70,.80), axis='Z')
     else: box('dk', (.92,.02,2.12), (0,.42,1.06), simple('#d9b88a', .9, name='innw'), e, 0)
     h = empty('hinge', (-.455,-.02,0), e); w = WOOD(col, 1.4, .32); box('d', (.91,.045,2.13), (.455,0,1.075), w, h, .004); w2 = WOOD('#a5683c', 1.8, .30)
     for px in (.235,.675):
@@ -121,7 +121,7 @@ def landing(n=1, open_=(0,), dx=2.9, x0=0, wall='#f3dfba'):
     xs = [x0+(i-(n-1)/2)*dx for i in range(n)]; edges = [-14]+[v for x in xs for v in (x-.55, x+.55)]+[14]
     for i in range(0, len(edges), 2): a, b = edges[i], edges[i+1]; box('w', (b-a,.12,3.1), ((a+b)/2,.06,1.55), W, None, 0); box('dd', (b-a-.0,.015,1.0), ((a+b)/2,-.007,.5), T, None, 0)
     for x in xs: box('wt', (1.10,.12,.86), (x,.06,2.67), W, None, 0)
-    plane('fl', -14, 14, -7.5, 0.12, 0, TILE('#ddd0b8', '#a89c88', (1.67,1.67), .14, False)); box('cl', (28,7.6,.12), (0,-3.7,3.10), simple('#f4efe4', .9, name='cl_l'), None, 0); H = [door(x, *NMS[i % 6], open_=open_[i % len(open_)]) for i, x in enumerate(xs)]
+    plane('fl', -14, 14, -7.5, 0.12, 0, TILE('#ddd0b8', '#a89c88', (1.67,1.67), .14, False)); box('cl', (28,7.6,.12), (0,-3.7,3.10), simple('#f4efe4', .9, name='cl_l'), None, 0); H = [door(x, *NMS[i % 6], open_=open_[i % len(open_)], hw=min(1.5, dx/2-.03) if n > 1 else 1.5) for i, x in enumerate(xs)]
     sunroom(); return xs, H
 # ------------------------------------------------------------------ dairy room
 def chiller(loc=(0,0,0), rot=0, w=.86, h=1.86, d=.64, stock=True, parent=None):
