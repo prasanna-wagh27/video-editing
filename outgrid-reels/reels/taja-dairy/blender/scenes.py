@@ -22,6 +22,14 @@ def carry(who, clip, loc, rot, start, nf, phase=0, speed=1.0, z=.93, full=True):
 def held(e, a, rot, f, off, size, up=.02, back=.0, spread=.012, tilt=0):
     """empty between both hands (bottom centre of the carried thing)"""
     cr, B = grip(e, a, rot, f, off, size, spread, back, up); return empty('hb', tuple(B), cr, (tilt,0,0))
+def smile(a, k=1.0):
+    """light smile: moves mouth corners, cheeks and brows (bone space, cm) on top of the clip"""
+    for n, (out, up, back) in {'MouthCorner': (.42,.50,.22), 'Cheek': (.10,.32,.0), 'MouthBottom': (.12,.10,.06), 'InnerEyebrow': (.10,.18,0), 'OuterEyebrow': (0,.10,0), 'EyeBlinkBottom': (0,.07,0)}.items():
+        for sd, sg in (('L', 1), ('R', -1)):
+            b = a.pose.bones.get(f'Bip01 {sd}{n}')
+            if b: b.location = b.location+b.bone.matrix_local.to_3x3().inverted()@Vector((-back*k, sg*out*k, up*k))
+_P = P
+def P(*q, **k): r = _P(*q, **k); smile(r[1]); return r
 # ------------------------------------------------------------------ hook: milk crown on the farm
 def s01(a, b):
     sky(**SUNNY); farm(F(a), F(b), trough=True); farmtable((0,-2.2,0)); bottle((0,-2.2,.92), .0); splash('crown', (0,-2.2,.921), F(a)-7); light('AREA', (-.8,-3.6,1.7), 9, '#fff3df', .8, (0,-2.2,1.0)); cam(a, b, (.16,-3.10,1.12), (0,-2.2,1.075), (-.10,-2.92,1.09), (0,-2.2,1.072), 40, 11, .8)
@@ -128,7 +136,7 @@ def homeset(): sky(**ROOM); home(); sunroom(); light('AREA', (-1.2,-3.2,2.6), 40
 def dtable(loc=(0,-.6,0), w=1.3, d=.8, z=.76):
     e = empty('dt', loc); m = WOOD('#eab676', 1.3, .32); box('t', (w,d,.04), (0,0,z-.02), m, e, .010); [box('l', (.06,.06,z-.04), (sx*(w/2-.08),sy*(d/2-.08),(z-.04)/2), m, e, .006) for sx in (-1,1) for sy in (-1,1)]; return e
 def s22(a, b):   # she photographs the bottle herself
-    homeset(); dtable((0,-1.1,0)); bottle((0,-1.18,.76), .0); matka((.30,-1.02,.76), 0, .9); e, k, _ = P('w22', 'f_idle_neutral_01', (-.02,-.32,0), 0, F(a), 10); p0 = held(e, k, 0, F(a), (0,-.40,1.20), (.080,.010,.16), .06); p = empty('ph', (0,0,.08), p0, (.42,0,0)); box('b', (.078,.010,.160), (0,0,0), simple('#1b1d21', .25, .8, name='phb'), p, .006); [cyl('ln', (.022,-.004,.058-i*.020), (.022,-.0075,.058-i*.020), .0075, simple('#0b0c0e', .05, coat=1, name='phl'), p, 20, .001) for i in range(3)]; look(k, 0, .38); fl = box('fl', (.006,.001,.006), (.002,-.0056,.055), emis('#ffffff', 60), p, 0); key(fl, 'scale', [(F(49.45)-1,(0,0,0)),(F(49.45),(5,1,5)),(F(49.45)+2,(5,1,5)),(F(49.45)+4,(0,0,0))]); cam(a, b, (.70,-2.75,1.32), (.02,-.8,1.08), (.30,-2.35,1.28), (0,-.8,1.06), 32, 8, 1.7)
+    homeset(); dtable((0,-1.1,0)); bottle((0,-1.18,.76), .0); matka((.30,-1.02,.76), 0, .9); e, k, _ = P('w22', 'f_idle_neutral_01', (-.02,-.32,0), 0, F(a), 10); smile(k, .5); p0 = held(e, k, 0, F(a), (0,-.40,1.20), (.080,.010,.16), .06); p = empty('ph', (0,0,.08), p0, (.42,0,0)); box('b', (.078,.010,.160), (0,0,0), simple('#1b1d21', .25, .8, name='phb'), p, .006); [cyl('ln', (.022,-.004,.058-i*.020), (.022,-.0075,.058-i*.020), .0075, simple('#0b0c0e', .05, coat=1, name='phl'), p, 20, .001) for i in range(3)]; look(k, 0, .38); fl = box('fl', (.006,.001,.006), (.002,-.0056,.055), emis('#ffffff', 60), p, 0); key(fl, 'scale', [(F(49.45)-1,(0,0,0)),(F(49.45),(5,1,5)),(F(49.45)+2,(5,1,5)),(F(49.45)+4,(0,0,0))]); cam(a, b, (.70,-2.75,1.32), (.02,-.8,1.08), (.30,-2.35,1.28), (0,-.8,1.06), 32, 8, 1.7)
 def chat_png():
     W, H = 1080, 2220; im = Image.new('RGB', (W, H), '#ece6da'); d = ImageDraw.Draw(im); d.rectangle([0,0,W,250], fill='#1c6b4a'); d.ellipse([50,100,170,220], fill='#ffe2a6'); d.text((110,162), 'सो', font=Ft(64,700), fill=DGR, anchor='mm'); d.text((205,140), 'आपली सोसायटी', font=Ft(66,700), fill='#ffffff', anchor='lm'); d.text((205,205), '१०० सदस्य', font=Ft(40,500), fill='#cfe8d8', anchor='lm')
     d.rounded_rectangle([50,310,880,1290], 36, fill='#ffffff'); d.text((90,362), 'स्नेहा, १०३', font=Ft(46,700), fill='#a8244e', anchor='lm'); p = os.path.join(UI, 'chat_photo.png'); q = Image.open(p).convert('RGB') if os.path.exists(p) else Image.new('RGB', (770, 770), '#caa'); q = q.resize((770, 770)); im.paste(q, (80, 405)); d.text((90,1228), 'दूध एकदम ताजं! वेळ पण छापलीय', font=Ft(50,600), fill='#26282c', anchor='lm')
