@@ -3,7 +3,7 @@ Times are absolute voiceover seconds. Shots in FAST are rendered at every frame,
 import sys, os, json, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sets import *
 from env import note_sheet, stack, bundle
-CUTS = {k: tuple(v) for k, v in json.load(open(HERE+'/shots.json'))['cuts'].items()}; FAST = {'s01', 's03', 's04', 's07', 's08', 's12', 's13', 's14', 's18', 's31'}; T0 = 0
+CUTS = {k: tuple(v) for k, v in json.load(open(HERE+'/shots.json'))['cuts'].items()}; FAST = {'s01', 's03', 's04', 's07', 's08', 's12', 's13', 's14', 's18', 's25', 's31'}; T0 = 0
 OWN, DEL, FRM = 'v08', 'w02', 'kaka2'
 def F(t): return (t-T0)*30+1
 def linear(o): J.linear(o)
