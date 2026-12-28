@@ -1,7 +1,7 @@
 """audio/vo_raw.mp3 + audio/raw_words.json -> public/vo.wav (tight pauses, faster, same pitch) + public/words.json (word times on the new audio)"""
 import json, os, re, subprocess
 import numpy as np
-H = os.path.dirname(os.path.abspath(__file__)); SR = 44100; TEMPO = 1.30
+H = os.path.dirname(os.path.abspath(__file__)); SR = 44100; TEMPO = 1.20
 x = np.frombuffer(subprocess.check_output(['ffmpeg', '-v', 'error', '-i', H+'/audio/vo_raw.mp3', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-']), np.float32)
 W = json.load(open(H+'/audio/raw_words.json'))
 out = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', H+'/audio/vo_raw.mp3', '-af', 'silencedetect=-38dB:d=0.12', '-f', 'null', '-'], capture_output=True, text=True).stderr
