@@ -1,6 +1,6 @@
 ---
 name: reel-motion-graphics
-description: Build code-driven motion-graphics videos (Instagram Reels, YouTube Shorts, 9:16 or 16:9 explainers) with Remotion + React + FFmpeg, timed to a voiceover, with karaoke captions, highlight pills, app/phone mockups, animated scene cards and Outgrid Labs branding. Use this whenever the user wants to turn a script and/or voiceover (MP3/WAV) into an animated reel or explainer video, recreate a motion-graphics style from reference images or a reference video, make a Hindi/Marathi/Hinglish/Devanagari captioned reel, or mentions Remotion, HyperFrames, "AI video editing workflow", karaoke captions, Outgrid reels, or rendering a video from code, even if they never say "Remotion".
+description: Build code-driven motion-graphics videos (Instagram Reels, YouTube Shorts, 9:16 or 16:9 explainers) with Remotion + React + FFmpeg, timed to a voiceover, with karaoke captions, highlight pills, app/phone mockups, animated scene cards and Outgrid Labs branding. Use this whenever the user wants to turn a script and/or voiceover (MP3/WAV) into an animated reel or explainer video, recreate a motion-graphics style from reference images or a reference video, make a Hindi/Marathi/Hinglish/Devanagari captioned reel, or mentions Remotion, HyperFrames, "AI video editing workflow", karaoke captions, Outgrid reels, or rendering a video from code, even if they never say "Remotion". Also covers the 3D Blender looks, realistic (jcb-hisab) and "Miniature Dukaan 3D" (मिनिएचर दुकान; the Tarun Udyojak poha पहाट and vadapav चटका reels), including their cover and caption.
 ---
 
 # Reel Motion Graphics (Remotion + FFmpeg) — Outgrid Labs
@@ -26,6 +26,7 @@ outgrid-reels/
   shared/logos/                          real logo SVGs (99acres, Excel); reels link it as public/logos
   shared/templates/food-app-reel.jsx     original single-file reel (7 scenes) — scene ideas
   scripts/                               new_reel.sh, vo_pauses.sh, qa_stills.sh, render_encode.sh, find_browser.sh
+  reels/vadapav-brand/                   newest "Miniature Dukaan 3D" reel: copy it for a new one (§12), not Remotion
   reels/<name>/                          reel.jsx, script.txt, public/vo.mp3, public/fonts -> ../../../shared/fonts, out/*.mp4
 ```
 
@@ -323,3 +324,48 @@ Use when the user wants *realistic* rather than vector/iso. Everything is code; 
 - **Fonts:** Hind draws Marathi digits as 1 2 3. In `overlay/build.py` its `unicode-range` leaves out U+0966-096F and ₹, so digits fall through to Anek.
 - **Sound without ElevenLabs** (its subscription had an unpaid invoice): `sound.py` makes milk splash, drip, glass clink, camera shutter, laser and birds with numpy, and extends a 60 s track with one beat-matched splice.
 - Give ffmpeg one explicit output path. A glob before the output (`out/*.mp4`) can overwrite another video.
+
+## 12. "Miniature Dukaan 3D" (मिनिएचर दुकान) style: copy from `reels/vadapav-brand/`
+
+For **Tarun Udyojak** "if I built a brand for X" reels: a tiny shop, giant food and props on a table top, one idea per shot, 35-38 fast cuts in about 87 s. First reel `poha-brand` (पहाट: indigo + turmeric), second `vadapav-brand` (चटका: chilli red + mirchi green + besan gold). Give each new food its own palette, logo idea and hero props; keep the camera, cutting and subtitle language.
+
+### 12.1 What the owner wants (keep unless told otherwise)
+- **Fonts:** Hind + Anek Devanagari only, in subtitles *and* on props. Hind draws १२३ in Latin shapes, so digits always come from Anek (`_digits` in `kit.py`, `unicode-range` in the overlay).
+- **Branding:** Tarun Udyojak watermark all through, on many props (counter, box, bag, mug, stamp, bill machine, boards), and an end card.
+- **Look:** bevelled geometry, PBR materials, depth of field, rich colour. **No volumetric light of any kind** ("it takes away good colors"); steam is flat cards (`steam()`).
+- **Pace:** voice at `TEMPO = 1.20` in `vo_edit.py` with the pauses cut. 1.3 was "a little fast", untouched is "slow".
+- **People:** none. **CTA:** ask or follow the script; in चटका the voice stops before it and the end card has no follow/comment text.
+- Owner supplies the voice mp3 and script. Never repeat a paid ElevenLabs generation to retry.
+
+### 12.2 Files
+| File | Role |
+|---|---|
+| `align.py` → `vo_edit.py` → `timing.py` | force-align the raw mp3 → cut pauses, speed up, move the word times → `blender/shots.json` + `captions.json`. The script with `s01 … / … *keyword*` marks lives in `timing.py`; run in this order |
+| `blender/kit.py` | materials, studio, sky, steam, camera, text and key helpers (imports `jcb-hisab/blender/lib.py`) |
+| `blender/props.py` | the food, logo, counter, box, bag, clock, scooter, office towers… |
+| `blender/scenes.py` | one function per shot; cues are words: `w('फ्रीमध्ये')`, so a new voice re-times everything |
+| `blender/stills.sh`, `sheet.sh` | small stills of every shot, 4 at a time → contact sheet |
+| `blender/render_all.sh <work>` | every frame at 720x1280, 5 spp + denoise → EXR → `grade_full.py` → 1080x1920 clips. Resumable |
+| `overlay/` | HTML subtitles → transparent PNGs: `node overlay/render.cjs <work>/ov [f0 f1]` |
+| `sound.py`, `assemble.sh <work>/clips <work>/ov out/x.mp4` | mix (-14 LUFS, -1.5 dB peak) and final encode |
+| `blender/cover.py`, `cover/`, `caption.txt` | reel cover and post text |
+| `../poha-brand/blender/retime.py` | small speed change without re-rendering |
+
+### 12.3 Time and order of work
+- About 6-10 s per frame on 4 cores, so ~2,600 frames take **about 5.5 h**. Street and office shots are the slowest. Tell the owner this early.
+- Get stills of *all* shots right, with subtitles composited, before the full render. Render subtitles and sound first; the render uses all cores.
+- A background task stops after 2 h. Restart the same command; first delete the newest EXR of the unfinished shot, it may be cut off.
+- To fix part of a shot: delete those EXRs plus `exr/sNN.done` and `clips/sNN.mp4`, then `render_all.sh <work> sNN`. Full EXRs need about 7 GB.
+- Check finished clips with their subtitles every couple of hours, not only at the end.
+
+### 12.4 Traps already hit
+- Blender text does not shape Devanagari: conjuncts (फ्री) need `stext()`; flat text goes through `paint_png` / `decal`.
+- A big 3D word lands behind the subtitle (centre y 1435): place it above y ~1270.
+- Subtitle width must be summed from the words; `scrollWidth` misses the left overflow of a centred line.
+- Oil turns into pale soup and reds go pink when the lights are strong: lower the light, make the oil metallic gold.
+- Crumbs and dust look huge at miniature scale: use tiny sizes. Logos, bags and receipts get cropped: pull the camera back.
+- A stamp print needs flat paper and a slightly raised decal. Toppled or landing props sink into the table: check z.
+
+### 12.5 Cover and caption
+- Cover: the tiny counter standing on the giant food, disc and rays behind, packaging on both sides. Headline `फक्त <food> विकून / ₹<monthly sale> / महिन्याचा सेल!`. Keep text and name inside y 240-1680 (profile grid) and the shop sign below the headline (y > 700). `python3 blender/cover.py <tmp>/bg.png` (2 min; `540 960 8` for a test) → `cover/bg.jpg` → `node cover/shot.cjs out/<name>_cover.jpg`.
+- Caption: hook line, the numbers, one light question from the twist, a note that it is estimated sale and not profit, 5 hashtags. Do not claim anything the reel does not say.
