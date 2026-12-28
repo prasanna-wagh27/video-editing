@@ -311,3 +311,14 @@ Use when the user wants *realistic* rather than vector/iso. Everything is code; 
 - `from x import *` can overwrite `HERE`, so a reel reads another reel's `shots.json`; stills at two times that look the same are the symptom.
 - Look at stills from different times in the shot, not one: poke-through (bed rails through curtains) showed only in some frames.
 - Berth lights must sit below the slab of the berth above, otherwise the lower deck stays black.
+
+### 11.4 Fifth reel in this look: `reels/taja-dairy/`
+
+- **"Not miniature":** every set is a real place at real size (farm, dairy room, society gate, doors, kitchen). No table-top models, no toys, wide enough depth of field to read the room.
+- **Milk:** Mantaflow does not run in the `bpy` wheel. `prep_splash.py crown|burst` simulates particles and turns them into one mesh per frame (`assets/crown`, `assets/burst`, not in git: run it again before rendering; it can be split with `part/parts`). These shots must be in `FAST`: motion-vector in-betweens cannot follow a mesh that changes every frame.
+- **Buffalo:** own sculpt in `prep_buffalo.py`. Check the licence before using a downloaded animal: the Webots cow is for use in Webots only.
+- **Interiors:** `sunroom()` hides the ceiling and side walls from shadow and diffuse rays, so sunlight reaches the room. Then use the weaker `ROOM` sun and coloured tiles, or the whites burn out.
+- **Black squares or slits** = two parts with faces in the same plane (chiller frame, picture frame, overlapping letters in one text object). Make one part 2-4 mm larger, or split the letters into separate objects.
+- **Fonts:** Hind draws Marathi digits as 1 2 3. In `overlay/build.py` its `unicode-range` leaves out U+0966-096F and ₹, so digits fall through to Anek.
+- **Sound without ElevenLabs** (its subscription had an unpaid invoice): `sound.py` makes milk splash, drip, glass clink, camera shutter, laser and birds with numpy, and extends a 60 s track with one beat-matched splice.
+- Give ffmpeg one explicit output path. A glob before the output (`out/*.mp4`) can overwrite another video.
