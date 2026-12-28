@@ -290,6 +290,41 @@ Use when the user wants *realistic* rather than vector/iso. Everything is code; 
 - Studio lights must be hidden from glass (`sets.light` turns off glossy/transmission rays) or shop windows show white squares. Interiors need a ceiling even when the roof is rarely in frame.
 - Phone screens: `ui/build.mjs` (HTML → Playwright PNG), scrolled by keying the Mapping node. Never draw a real app's logo.
 
+### 11.2 Third reel in this look: `reels/bhau-kamavar/`
+- `blender/sets.py` adds: home (day/night), wholesale shop inside + front, grain sacks, wall clock with animated hands, attendance board, ID cards, tearing photo frame, speech bubble + padlock, model house/shop. People: `prep_people2.py` (two staff members, walking and gesture clips).
+- `walk()` plays a root-motion clip and moves the parent empty, so bags and boxes follow. `grip()` puts both hands on the sides of a box that rides with the chest; the old `hold()` IK leaves the arms on top of the box. `texting()` puts the phone arm from one clip on a sitting clip.
+- `look()` turns the head: every bone under the head needs the same turn, or the lips and jaw stay behind. Zoom into a face at 720 px before starting the full render.
+- Walking people close to the camera need every frame rendered (`X` in `render_all.sh`): motion-vector in-betweens leave jagged legs.
+- Text labels on objects sit within ~1 mm of the surface, otherwise their shadow looks like doubled letters.
+- Casting for Marathi reels: dress people as in everyday Maharashtra. For an older relative use `kaka2` (shirt, trousers, moustache; `prep_kaka2.py`), not `kaka` (long kurta + round cap): the client rejected that look.
+- Before the full render, look at 3 crops per shot (start, middle, end) for: people walking through furniture, one person hiding another, props floating off hands.
+
+### 11.3 Fourth reel in this look: `reels/prasanna-bus/`
+
+- **Voice:** ElevenLabs `eleven_v4`, voice "Rutik", two takes; every number checked by Whisper transcription, best take sped up with `atempo=1.06`. `align_map.py` keeps the take's own pause times and divides by that factor. If `elevenlabsusercontent.com` is blocked, the result's `fallback_download_url` (Google Storage) works.
+- **Vehicle in `blender/coach.py`:** `bus()` is a full-size three-axle sleeper coach built after a photo the client sent (body lofted from plan outlines; side, front and rear artwork painted as images and projected; no maker's badge; name on all four sides). In `sets.py`, `toy()` is the same model at table size, so table-top shots match the road shots. `roll()` moves it with turning wheels.
+- **Sets:** `highway`, `toll`, `yard` (depot), `cabin(empties)` (36 berths: closed glowing curtain = passenger, open lit bed = empty), `berths()` (both decks opened up as a tray with pawns), `routemap`, `month`, `galla`, `wallet`, `calc`.
+- **Money piles must be to scale:** one bundle = one fixed amount inside a shot (₹50,000 in the cost split), so the pile left at the end is honest.
+- **Speed:** 8 s per 720x1280 frame on the road, 12-15 s at the garden table, 16 s in the cabin (8 samples, 4 cores). Plan about 7 hours. Dusk sets without trees took 5.5 s.
+- **Show the hero object before the full render:** the first bus was replaced after the client sent a photo. Send 2-3 stills of the main vehicle or character first.
+- **Daylight:** the client wanted "bright sunny": `SUNNY` sky, garden behind the table shots, `"vig": .04` in `shots.json` (the default vignette looks dirty on blue sky), and small translucent cards behind text instead of soft dark smudges.
+- Boolean cutters work in world space: build the bus at the origin and move it last, or the wheel arches are cut in the wrong place.
+- `from x import *` can overwrite `HERE`, so a reel reads another reel's `shots.json`; stills at two times that look the same are the symptom.
+- Look at stills from different times in the shot, not one: poke-through (bed rails through curtains) showed only in some frames.
+- Berth lights must sit below the slab of the berth above, otherwise the lower deck stays black.
+
+### 11.4 Fifth reel in this look: `reels/taja-dairy/`
+
+- **"Not miniature":** every set is a real place at real size (farm, dairy room, society gate, doors, kitchen). No table-top models, no toys, wide enough depth of field to read the room.
+- **Milk:** Mantaflow does not run in the `bpy` wheel. `prep_splash.py crown|burst` simulates particles and turns them into one mesh per frame (`assets/crown`, `assets/burst`, not in git: run it again before rendering; it can be split with `part/parts`). These shots must be in `FAST`: motion-vector in-betweens cannot follow a mesh that changes every frame.
+- **Buffalo:** own sculpt in `prep_buffalo.py`. Check the licence before using a downloaded animal: the Webots cow is for use in Webots only.
+- **Interiors:** `sunroom()` hides the ceiling and side walls from shadow and diffuse rays, so sunlight reaches the room. Then use the weaker `ROOM` sun and coloured tiles, or the whites burn out.
+- **Black squares or slits** = two parts with faces in the same plane (chiller frame, picture frame, overlapping letters in one text object). Make one part 2-4 mm larger, or split the letters into separate objects.
+- **Clear glass objects** (bottles, tumblers): set `view_layer.pass_alpha_threshold = 0` when rendering, otherwise the noisy glass edge writes background vectors and the rebuilt in-between frames show dotted ghosts around the neck. Keep .5 for big window panes. Compare two neighbouring frames at full size, a contact sheet hides it.
+- **Fonts:** Hind draws Marathi digits as 1 2 3. In `overlay/build.py` its `unicode-range` leaves out U+0966-096F and ₹, so digits fall through to Anek.
+- **Sound without ElevenLabs** (its subscription had an unpaid invoice): `sound.py` makes milk splash, drip, glass clink, camera shutter, laser and birds with numpy, and extends a 60 s track with one beat-matched splice.
+- Give ffmpeg one explicit output path. A glob before the output (`out/*.mp4`) can overwrite another video.
+
 ## 12. "Miniature Dukaan 3D" (मिनिएचर दुकान) style: copy from `reels/vadapav-brand/`
 
 For **Tarun Udyojak** "if I built a brand for X" reels: a tiny shop, giant food and props on a table top, one idea per shot, 35-38 fast cuts in about 87 s. First reel `poha-brand` (पहाट: indigo + turmeric), second `vadapav-brand` (चटका: chilli red + mirchi green + besan gold). Give each new food its own palette, logo idea and hero props; keep the camera, cutting and subtitle language.
