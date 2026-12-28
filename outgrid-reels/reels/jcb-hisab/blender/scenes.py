@@ -146,7 +146,7 @@ def s05(a, b):
     site(tip=False, pl=False); r = jcb.build(dust=.05); r['root'].location = (.95,7.0,0); r['root'].rotation_euler[2] = -PI/2-.42; dress(r); jcb.pose(r, arm=0, bucket=10)
     e, arm, o = people.person('sachin', 'm_idle_neutral_01', (0,.35,0), 0, F(a), 20); 
     ring = [( .125, .36, 1.50),(.135,.27,1.44),(.125,.205,1.32),(.085,.175,1.16),(.0,.165,1.06),(-.085,.175,1.16),(-.125,.205,1.32),(-.135,.27,1.44),(-.125,.36,1.50)]; g = empty('ng'); garland(ring, g, .026); to_bone(g, arm, 'Bip01 Spine2', F(a))
-    P = [('kaka','m_claphands_01',(-.70,.02,0),.62,62),('v14','m_claphands_01',(.72,.0,0),-.62,40),('v17','m_cheer_01',(-.40,1.15,0),.2,30),('v07','m_cheer_03',(.46,1.2,0),-.2,12)]
+    P = [('v20','m_claphands_01',(-.70,.02,0),.62,62),('v14','m_claphands_01',(.72,.0,0),-.62,40),('v17','m_cheer_01',(-.40,1.15,0),.2,30),('v07','m_cheer_03',(.46,1.2,0),-.2,12)]
     for w, c, p, ro, off in P:
         _, ar, ob = people.person(w, c, p, ro, F(a), off)
         if w == 'v14': topi(ar, ob, ro, F(a))
@@ -322,7 +322,7 @@ def s18(a, b):
 def s19(a, b):
     site(tip=False, pl=True, haze='#e0b79a'); env.tipper((-6.5,6.8,0), .10); r = jcb.build(dust=.6, lights=1.0); operator_seat(r); jcb.pose(r, **jcb.TRAVEL); r['root'].rotation_euler[2] = PI*.0
     jcb.drive(r, F(a), -3.4, F(b), .4, .10, -.2); sky(7, 262, .20, dust=2.6, clouds=.7, sun_strength=5.5, ccol='#ffc49a')
-    e, arm, o = people.person('sachin', 'm_wave_01', (-.35,-3.3,0), .30, F(a), 0); people.person('kaka', 'm_idle_neutral_01', (-1.15,-3.0,0), .45, F(a), 60)
+    e, arm, o = people.person('sachin', 'm_wave_01', (-.35,-3.3,0), .30, F(a), 0); people.person('v14', 'm_idle_neutral_01', (-1.15,-3.0,0), .45, F(a), 60)
     camera([(F(a), (1.3,-8.6,1.5), (-.9,0,1.45)), (F(b), (1.9,-12.0,4.9), (-.2,0,1.9))], 32)
 # ------------------------------------------------------------------ driver
 def make(name):
