@@ -1,13 +1,10 @@
-"""big lower-left words (only where no 3D sign says it already) -> data.js"""
+"""one caption at a time: subtitles with coloured key words; the concept name replaces the subtitle while it is on screen -> data.js"""
 import json, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H+'/..')
 from timing import tm, cuts, cap, VOE
-b = lambda s: cuts[s][1]-.03
-K = [(.15, b('s01'), [['इतकी वर्षं'], ['उगाच लागली?', 'am', tm(1,'उगाच')-.25]]), (tm(2,'आज')-.1, b('s03'), [['आज इथे'], ['धावपट्टी', 'am', .45]]), (tm(2,'काही')-.05, b('s04'), [['तेव्हा'], ['जमीनच नव्हती', 'sk m', tm(2,'जमीनच')-tm(2,'काही')]]),
-     (tm(4,'मधोमध')-.02, b('s08'), [['अडकलंय', 'rd']]), (tm(6,'भिंतीसारखा')-.1, b('s12'), [['भिंतीसारखा'], ['उलवे डोंगर', 'am', .9]]), (tm(8,'पाण्याखाली')-.05, b('s14'), [['दर पावसाळ्यात', 'm'], ['पाण्याखाली', 'sk']]),
-     (tm(9,'एअरपोर्टच्या')-.1, b('s16'), [['नदी वळवली', 'sk']]), (tm(10,'कंट्रोल्ड')-.05, b('s17'), [['कंट्रोल्ड', 'm'], ['ब्लास्टिंग', 'am', .35]]), (tm(16,'हजारो')-.1, b('s26'), [['हजारो'], ['ड्रेन पाईप्स', 'sk m', .4]]),
-     (tm(17,'ओला'), b('s28'), [['टॉवेल'], ['पिळल्यासारखं', 'sk m', .5]]), (tm(19,'त्यांची')-.1, b('s33'), [['डोंगराचीच', 'm'], ['धावपट्टी!', 'gr', .35]]), (tm(20,'याला')-.1, b('s34'), [['यालाच म्हणतात', 'e am'], ['कट-अँड-फिल', '', .3], ['टेराफॉर्मिंग', 'am', 1.0]]),
-     (tm(21,'पहिलं')-.1, b('s36'), [['पहिलं विमान', 'm'], ['उडालं!', 'gr', .45]])]
-K[0][2][1][2] -= .15
-json.dump
+K = [(tm(20,'याला')-.1, cuts['s34'][1]-.03, [['यालाच म्हणतात', 'e am'], ['कट-अँड-फिल', '', .3], ['टेराफॉर्मिंग', 'am', 1.0]])]
+HI = dict(am='उगाच धावपट्टी डोंगर ९० १० ब्लास्टिंग गेम २५० व्हर्टिकल ड्रेन्स दगडासारखी पाया २०२५ वजन', sk='नदी नदीसाठी दलदल चिखल पाण्याखाली पाणी स्पंजसारखा टॉवेल पाईप्स पाईप्समधून समुद्रापासून', rd='जमीनच नव्हती अडकलंय खचली अडथळे शक्य', gr='उडालं सुरक्षित पहिलं')
+col = {w: c for c, v in HI.items() for w in v.split()}
+def paint(t): return ' '.join(f'<i class={col[w.strip(",.?—")]}>{w}</i>' if w.strip(',.?—') in col else w for w in t.split())
+cap = [[a, e, paint(t)] for a, e, t in cap]
 open(H+'/data.js', 'w').write('const KW=%s,CAP=%s,BOX=%s,END_=%s;' % (json.dumps(K, ensure_ascii=False), json.dumps(cap, ensure_ascii=False), round(cuts['s40'][0]+.25, 2), round(VOE+.12, 2)))

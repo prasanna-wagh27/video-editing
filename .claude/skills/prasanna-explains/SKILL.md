@@ -1,6 +1,6 @@
 ---
 name: prasanna-explains
-description: Make 9:16 Marathi 3D engineering explainer reels for Prasanna Explains with Blender Cycles. Dusk 3D world, floating black signs, cutaway models, everyday analogies, big keywords, a named concept and a debate question at the end. Use for any Prasanna Explains video, for "explain how X was built or works" reels about mega-projects, engineering, tech, money or sports, and for checking a script against the Viral Algorithm playbook.
+description: Make 9:16 Marathi 3D engineering explainer reels for Prasanna Explains with Blender Cycles. Dusk 3D world, floating black signs, cutaway models, everyday analogies, a named concept and a debate question at the end. Use for any Prasanna Explains video, for "explain how X was built or works" reels about mega-projects, engineering, tech, money or sports, and for checking a script against the Viral Algorithm playbook.
 ---
 
 # Prasanna Explains: 3D explainer reels
@@ -28,7 +28,7 @@ Archetypes to rotate: reference monograph (saves), live debate stance (replies),
 ## 3. Look
 - Small dark chips at the top on every frame: series on the left, Prasanna Explains on the right.
 - Black rounded signs with a coloured rim stand *in* the 3D world and name things. Amber = the subject, red = problem, green = solved, blue = water.
-- Big keywords at lower left only where no sign says it already. Short phrase subtitles below (y 1432). Nothing important in the bottom 400 px.
+- **Never two captions at once** (owner's rule). One subtitle line at y 1400, 58 px, key words coloured (`HI` in `overlay/data.py`). No big keywords above it. Only the named concept gets big type, and the subtitle hides while it shows. Nothing important in the bottom 400 px.
 - A new shot every 2 to 5 s. Every shot answers one phrase of the voice.
 - Last shot: comment box, then a light blue end card over the running scene.
 
@@ -40,7 +40,7 @@ Archetypes to rotate: reference monograph (saves), live debate stance (replies),
 | `blender/sets.py`, `blender/scenes.py` | the places; one function per shot, `FAST` = every frame rendered |
 | `blender/stills.sh <work> <sheet.jpg> "%.1,%.9" s01 …` | contact sheet, 4 at a time |
 | `blender/render_all.sh <work> [shots]` | resumable render + grade to 1080x1920 clips |
-| `overlay/data.py` → `overlay/render.cjs <work>/ov [f0 f1]` | keywords, subtitles, chips, end card as transparent PNGs |
+| `overlay/data.py` → `overlay/render.cjs <work>/ov [f0 f1]` | subtitles, concept name, chips, end card as transparent PNGs |
 | `sound.py`, `assemble.sh <work> out.mp4` | mix at -14 LUFS, final encode |
 
 ## 5. Order of work

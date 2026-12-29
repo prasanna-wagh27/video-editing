@@ -4,7 +4,7 @@
 .chip{position:absolute;top:128px;height:58px;padding:7px 26px 0;border-radius:29px;background:rgba(10,12,18,.80);font-weight:700;font-size:31px;line-height:50px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14)}
 #c1{left:60px}#c2{right:60px}.am{color:#ffb21a}.gr{color:#5df09a}.rd{color:#ff6154}.sk{color:#7ad3ff}
 #kw{position:absolute;left:64px;bottom:560px;width:950px}.l{overflow:hidden;font-weight:800;font-size:112px;line-height:126px;padding:42px 40px 0 0;margin-top:-34px;white-space:nowrap;text-shadow:0 3px 0 rgba(0,0,0,.28),0 6px 34px rgba(0,0,0,.62)}.l.e{font-size:46px;line-height:60px;margin-bottom:6px}.l.m{font-size:94px;line-height:108px}.l>span{display:inline-block}
-#cp{position:absolute;left:0;right:0;top:1432px;text-align:center;font-weight:700;font-size:49px;line-height:66px;white-space:nowrap}#cp span{display:inline-block;padding:8px 26px 0;border-radius:18px;background:rgba(10,12,18,.62)}
+#cp{position:absolute;left:0;right:0;top:1400px;text-align:center;font-weight:700;font-size:58px;line-height:78px;white-space:nowrap}#cp span{display:inline-block;padding:9px 30px 0;border-radius:22px;background:rgba(10,12,18,.70)}#cp i{font-style:normal}
 #box{position:absolute;left:70px;right:70px;top:880px;padding:44px;border-radius:44px;background:rgba(13,16,24,.94);box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.12)}#box h2{font-weight:800;font-size:66px;line-height:84px}.vs{display:flex;gap:24px;margin:26px 0 30px}.vs div{flex:1;border-radius:26px;padding:20px 0 10px;text-align:center;font-weight:800;font-size:52px;line-height:66px}.in{height:104px;border-radius:52px;background:#232836;padding:27px 40px 0;font-weight:700;font-size:44px;line-height:60px;color:#c9d1de}
 #end{position:absolute;inset:0;background:linear-gradient(#cfe6fb 0%,rgba(190,220,248,.93) 34%,rgba(170,205,240,.0) 66%);color:#0e1b33;text-align:center;padding-top:430px}#end b{display:block;font-weight:800;font-size:122px;line-height:140px}#end i{display:block;font-style:normal;font-weight:700;font-size:54px;line-height:74px;margin-top:14px;color:#28456f}
 </style><div id=end><b>Prasanna<br>Explains</b><i>इंजिनिअरिंग, सोप्या मराठीत.</i></div>
@@ -15,9 +15,9 @@
 const $=i=>document.getElementById(i),C=x=>Math.max(0,Math.min(1,x)),O=x=>1-Math.pow(1-C(x),4),B=x=>{x=C(x);const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 window.draw=t=>{let k='';const w=KW.find(k=>t>=k[0]&&t<k[1]);let h='';
  if(w)w[2].forEach((L,i)=>{const p=O((t-w[0]-(L[2]||i*.09))/.32),q=1-O((t-w[1]+.16)/.16);h+=`<div class="l ${L[1]||''}" style="opacity:${(t<w[0]+(L[2]||i*.09)?0:q).toFixed(3)}"><span style="transform:translateY(${((1-p)*130).toFixed(1)}%)">${L[0]}</span></div>`});
- $('kw').innerHTML=h;const c=CAP.find(c=>t>=c[0]-.04&&t<c[1]-.04),hide=t>=END_;$('cp').innerHTML=c&&!hide?`<span>${c[2]}</span>`:'';
+ $('kw').innerHTML=h;const c=CAP.find(c=>t>=c[0]-.04&&t<c[1]-.04),hide=t>=END_;$('cp').style.fontSize='58px';$('cp').innerHTML=c&&!hide&&!w?`<span>${c[2]}</span>`:'';const sp=$('cp').firstChild;if(sp&&sp.offsetWidth>960)$('cp').style.fontSize=(58*960/sp.offsetWidth)+'px';
  const p=B((t-BOX)/.36),e=1-O((t-END_)/.25);$('box').style.display=t>=BOX&&e>.01?'block':'none';$('box').style.transform=`scale(${(.8+.2*p).toFixed(3)})`;$('box').style.opacity=(C((t-BOX)/.12)*e).toFixed(3);
  const T='माझ्या मते…',n=Math.floor(C((t-BOX-.7)/1.1)*[...T].length);$('ty').innerHTML=n?[...T].slice(0,n).join('')+'<span class=am>|</span>':'तुमचं मत लिहा…';
  const z=O((t-END_-.05)/.6);$('end').style.display=z>0?'block':'none';$('end').style.opacity=z.toFixed(3);$('end').style.backgroundPositionY=`${((1-z)*-200).toFixed(0)}px`;$('c1').style.display=$('c2').style.display=t>=END_+.2?'none':'block';
- return document.body.innerText+$('kw').innerHTML+$('box').getAttribute('style')+$('end').getAttribute('style')+$('ty').innerHTML}
+ return document.body.innerText+$('cp').innerHTML+$('kw').innerHTML+$('box').getAttribute('style')+$('end').getAttribute('style')+$('ty').innerHTML}
 </script>
