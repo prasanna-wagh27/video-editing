@@ -1,0 +1,3 @@
+tex/*.hdr
+tex/sky*
+__pycache__/
