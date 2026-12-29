@@ -5,7 +5,7 @@ description: Make 9:16 Marathi 3D engineering explainer reels for Prasanna Expla
 
 # Prasanna Explains: 3D explainer reels
 
-First reel: `prasanna-explains/reels/nmia-airport/` (Navi Mumbai airport, 120 s, 40 shots). Copy it for a new one. General voice, render and sound rules are in `reel-motion-graphics` (§11 and §12).
+First reel: `prasanna-explains/reels/nmia-airport/` (Navi Mumbai airport, 100 s, 40 shots). Copy it for a new one. General voice, render and sound rules are in `reel-motion-graphics` (§11 and §12).
 
 ## 1. Fixed rules from the owner
 - **Font: Anek Devanagari only**: signs, subtitles, chips, end card, Latin text too.
@@ -13,6 +13,7 @@ First reel: `prasanna-explains/reels/nmia-airport/` (Navi Mumbai airport, 120 s,
 - The owner supplies the script and voiceover. Keep the words. Do not generate a paid voice.
 - Photos the owner sends of a real place are modelling references. Do not put third-party photos, airline liveries or logos in the video.
 - No real people. No attacks on people or parties. Name on screen: "Prasanna Explains" (ask for the handle, do not invent one).
+- **Voice pace = the vadapav reel: about 13.7 characters per second overall.** `vo_edit.py` prints the pace; change `TEMPO` until it matches (1.145 for the first voice). Do this before any rendering, because every shot follows the voice.
 
 ## 2. Script check (from the playbook)
 Laws: earn the stop, earn the save, respect decay. Before starting, check:
@@ -35,7 +36,7 @@ Archetypes to rotate: reference monograph (saves), live debate stance (replies),
 | File | Role |
 |---|---|
 | `prasanna-explains/kit/pe.py` | sky (`skyw`), signs, aircraft, water, rock, concrete, buildings, boulders, spray, dust, camera, keys. Uses `lib.py` and `env.py` from `tarun-udyojak/reels/jcb-hisab` |
-| `align.py` → `timing.py` | word times → `blender/shots.json`, `captions.json`. `tm(line, 'word')` gives the second a word starts |
+| `align.py` → `vo_edit.py` → `timing.py` | raw word times → pauses trimmed and voice sped up → word times → `blender/shots.json`, `captions.json`. `tm(line, 'word')` gives the second a word starts |
 | `blender/sets.py`, `blender/scenes.py` | the places; one function per shot, `FAST` = every frame rendered |
 | `blender/stills.sh <work> <sheet.jpg> "%.1,%.9" s01 …` | contact sheet, 4 at a time |
 | `blender/render_all.sh <work> [shots]` | resumable render + grade to 1080x1920 clips |

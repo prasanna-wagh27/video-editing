@@ -1,6 +1,6 @@
 """words.json -> blender/shots.json (cuts, exposure) and captions.json (short phrases). Cuts are given as line:word anchors, so a new voice re-times everything."""
 import json, os
-H = os.path.dirname(os.path.abspath(__file__)); WD = json.load(open(H+'/public/words.json')); END = 120.6
+H = os.path.dirname(os.path.abspath(__file__)); WD = json.load(open(H+'/public/words.json')); VOE = WD[-1][2]; END = round((VOE+3.35)*30)/30   # end card runs after the voice
 L = {}
 for w, a, e, l in WD: L.setdefault(l+1, []).append((w, a, e))
 def tm(l, p, k=0): return [a for w, a, e in L[l] if w.strip("'").startswith(p)][k]
@@ -27,7 +27,7 @@ for c in cap:   # no orphan words
     else: m.append(c)
 cap = m
 for i in range(len(cap)-1): cap[i][1] = round(min(cap[i+1][0], cap[i][1]+.45), 2)
-json.dump(dict(cuts=cuts, expo=EXPO, rain=[], vig=.10), open(H+'/blender/shots.json', 'w')); json.dump(cap, open(H+'/captions.json', 'w'), ensure_ascii=False, indent=0)
+json.dump(dict(cuts=cuts, expo=EXPO, rain=[], vig=.10, dur=END), open(H+'/blender/shots.json', 'w')); json.dump(cap, open(H+'/captions.json', 'w'), ensure_ascii=False, indent=0)
 if __name__ == '__main__':
     for n, (a, b) in cuts.items(): print(n, a, b, round(b-a, 2))
     print(len(cap)); [print(*c) for c in cap]
