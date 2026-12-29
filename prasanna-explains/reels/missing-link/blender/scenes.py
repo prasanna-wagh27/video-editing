@@ -4,7 +4,7 @@ from sets2 import *
 import json, inspect
 ME = os.path.dirname(os.path.abspath(__file__)); S_ = json.load(open(ME+'/shots.json')); CUTS = S_['cuts']; WD = json.load(open(ME+'/../public/words.json'))
 def tm(l, p, k=0): return [a for w, a, e, i in WD if i+1 == l and w.strip("'").startswith(p)][k]
-FAST = {'s06','s24','s25','s27','s31'}      # every frame rendered
+FAST = {'s02','s06','s15','s16','s17','s32','s33','s34','s37','s39','s40','s24','s25','s27','s31'}      # every frame rendered
 DAY = dict(rot=200, k=1.0, sun=(44, 150), e=4.6); HZ = lambda L=5600: fog(L, '#b9cbdb', .9)
 def day(**k): d = dict(DAY); d.update(k); hdri('day', **d)
 def gold(): hdri('gold', 150, 1.7, (27, 128), 5.2, '#ffdcb0')
@@ -29,11 +29,11 @@ def s41(a, b):   # ends exactly on frame 1 of the reel
     mapbase(); mapset(); fog(420, '#b9cbdb', .85); pin(MUM, .15, 'मुंबई', None, AMBER, 1.0, YM); cam([(a, tuple(np.array(C0[0])+[20,-11,-9]), tuple(np.array(C0[1])+[14,-7.6,1])), (b, *C0)], 27, 11)
 def s02(a, b):   # cars at 100
     day(); highway(); q = np.random.default_rng(4)
-    for i, (x, l, v, k, c) in enumerate(((8,0,31,'suv',0),(-14,1,34,'sedan',3),(26,-1,29,'hatch',1),(48,1,30,'suv',6),(70,0,28,'sedan',4),(100,-1,28,'hatch',2),(-34,0,36,'suv',5))): roll(car(COL[c % 8], k), [(a-.1, (x, 10.5+l*3.9, 0)), (b+.1, (x+v*(b-a+.2), 10.5+l*3.9, 0))])
+    for i, (x, l, v, k, c) in enumerate(((8,0,31,'suv',0),(-5,1,33,'sedan',3),(26,-1,29,'hatch',1),(48,1,30,'suv',6),(70,0,28,'sedan',4),(100,-1,28,'hatch',2),(-34,0,36,'suv',5))): roll(car(COL[c % 8], k), [(a-.1, (x, 10.5+l*3.9, 0)), (b+.1, (x+v*(b-a+.2), 10.5+l*3.9, 0))])
     for i in range(5): roll(car(COL[i+2], ('suv','sedan')[i % 2]), [(a-.1, (150+i*34, -10.5+(i % 3-1)*3.9, 0), PI), (b+.1, (150+i*34-30*(b-a+.2), -10.5+(i % 3-1)*3.9, 0), PI)])
     t = tm(1,'शंभरच्या')-.1; v = 30; g = sign([('१००',1.0,WHITE),('किमी/तास',.42,AMBER)], 7.0, (92,20.4,8.6), -PI/2+.12, AMBER, t=t); cyl('po', (92.2,20.4,0), (92.2,20.4,6), .12, simple('#8b9299', .4, .8, name='pole')); HZ(4200); cam([(a, (-16,14.2,3.4), (40,10.5,2.4)), (b, (44,13.4,2.6), (100,11.5,3.4))], 24, 5.6, [(a, 26), (b, 24)])
 def s03(a, b):   # the Sahyadri stands up in the way
-    mapbase(); t = tm(2,'मध्येच')-.1; mapset(flat=[(t, 0), (t+.9, 1)], step=.11); fog(420, '#b9cbdb', .85); e = (KHO-MUM)/np.linalg.norm(KHO-MUM); nn = np.array([-e[1], e[0]]); X = KHO-e*1.0; mapline([MUM, X], 1.5, ('#26282b', 0), lift=.42, k=.5, name='road'); [mapline([MUM+q, X+q], .11, ('#f4f2ea', .5), lift=.47, k=.5, name='edge') for q in (nn*.62, -nn*.62, nn*0)]; yw = math.atan2(-e[0], e[1]); q = KHO+e*3; sign([('सह्याद्री',1.0,WHITE)], 8.0, (q[0],q[1],8.0), yw, RED, t=tm(2,'सह्याद्रीचा')-.05); P = lambda d, z, s_=0: tuple(np.r_[KHO+e*d+nn*s_, z]); cam([(a, P(-27, 6.8, 2.2), P(0, 2.0)), (b, P(-18, 4.4, 1.6), P(2, 3.9))], 27, 11)
+    mapbase(); t = tm(2,'मध्येच')-.1; mapset(flat=[(t, 0), (t+.9, 1)], step=.11); fog(420, '#b9cbdb', .85); e = (KHO-MUM)/np.linalg.norm(KHO-MUM); nn = np.array([-e[1], e[0]]); X = KHO-e*1.0; mapline([MUM, X], 1.5, ('#26282b', 0), lift=.62, k=.5, name='road'); [mapline([MUM+q, X+q], .11, ('#f4f2ea', .5), lift=.67, k=.5, name='edge') for q in (nn*.62, -nn*.62, nn*0)]; yw = math.atan2(-e[0], e[1]); q = KHO+e*3; sign([('सह्याद्री',1.0,WHITE)], 8.0, (q[0],q[1],8.0), yw, RED, t=tm(2,'सह्याद्रीचा')-.05); P = lambda d, z, s_=0: tuple(np.r_[KHO+e*d+nn*s_, z]); cam([(a, P(-27, 6.8, 2.2), P(0, 2.0)), (b, P(-18, 4.4, 1.6), P(2, 3.9))], 27, 11)
 # ------------------------------------------------------------------ 2: the old ghat
 def gcars(a, b, L, side=2.6, rev=False, v=6): 
     for i, (s0, k, c) in enumerate(L):
@@ -290,7 +290,7 @@ if __name__ == '__main__':
         w, h, n = [int(x) for x in sys.argv[4:7]] if len(sys.argv) > 6 else (720, 1280, 8); s.render.resolution_x, s.render.resolution_y, s.cycles.samples = w, h, n; vl = s.view_layers[0]; vl.use_pass_vector = True; vl.use_pass_z = True; im = s.render.image_settings
         try: im.media_type = 'MULTI_LAYER_IMAGE'
         except Exception: pass
-        im.file_format = 'OPEN_EXR_MULTILAYER'; im.color_depth = '16'; im.exr_codec = 'ZIP'; W = sys.argv[7:]; s.frame_step = int(W[2]) if len(W) > 2 else (1 if name in FAST else 2); s.frame_start = int(W[0]) if W else 1; s.frame_end = int(W[1]) if W else int(math.ceil((b-a)*30))+2
+        im.file_format = 'OPEN_EXR_MULTILAYER'; im.color_depth = '16'; im.exr_codec = 'DWAA' if name in FAST else 'ZIP'; W = sys.argv[7:]; s.frame_step = int(W[2]) if len(W) > 2 else (1 if name in FAST else 2); s.frame_start = int(W[0]) if W else 1; s.frame_end = int(W[1]) if W else int(math.ceil((b-a)*30))+2
         s.render.use_overwrite = False; s.render.use_placeholder = False; os.makedirs(out, exist_ok=True); s.render.filepath = f'{out}/{name}_'; last = [time.time()]
         def post(*_): print(f'  f{s.frame_current} {time.time()-last[0]:.1f}s', flush=True); last[0] = time.time()
         bpy.app.handlers.render_write.append(post); bpy.ops.render.render(animation=True); print(name, 'DONE %.0fs' % (time.time()-t0), flush=True)

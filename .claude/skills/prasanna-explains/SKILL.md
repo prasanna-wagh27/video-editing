@@ -5,7 +5,7 @@ description: Make 9:16 Marathi 3D engineering explainer reels for Prasanna Expla
 
 # Prasanna Explains: 3D explainer reels
 
-First reel: `prasanna-explains/reels/nmia-airport/` (Navi Mumbai airport, 100 s, 40 shots). Copy it for a new one. General voice, render and sound rules are in `reel-motion-graphics` (§11 and §12).
+First reel: `prasanna-explains/reels/nmia-airport/` (Navi Mumbai airport, 100 s, 40 shots). Newer and closer to real life: `prasanna-explains/reels/missing-link/` (Mumbai–Pune Missing Link, 129 s, 41 shots, real photo materials). **Copy this one for a new reel.** General voice, render and sound rules are in `reel-motion-graphics` (§11 and §12).
 
 ## 1. Fixed rules from the owner
 - **Font: Anek Devanagari only**: signs, subtitles, chips, end card, Latin text too.
@@ -37,6 +37,7 @@ Archetypes to rotate: reference monograph (saves), live debate stance (replies),
 | File | Role |
 |---|---|
 | `prasanna-explains/kit/pe.py` | sky (`skyw`), signs, aircraft, water, rock, concrete, buildings, boulders, spray, dust, camera, keys. Uses `lib.py` and `env.py` from `tarun-udyojak/reels/jcb-hisab` |
+| `prasanna-explains/kit/real.py`, `cars.py`, `fetch_ph.py` | realistic kit: photo-scanned materials and real skies (Poly Haven, CC0), forest, haze, cars and trucks. Run `python3 fetch_ph.py` once; downloads go to `kit/ph/` (not in git) |
 | `align.py` → `vo_edit.py` → `timing.py` | raw word times → pauses trimmed and voice sped up → word times → `blender/shots.json`, `captions.json`. `tm(line, 'word')` gives the second a word starts |
 | `blender/sets.py`, `blender/scenes.py` | the places; one function per shot, `FAST` = every frame rendered |
 | `blender/stills.sh <work> <sheet.jpg> "%.1,%.9" s01 …` | contact sheet, 4 at a time |
@@ -59,3 +60,7 @@ Voice times → shot list → stills of all shots (start, middle, end) → still
 - `from x import *` skips names that start with `_`.
 - After changing the drawing code of a cached texture in `kit/tex`, delete that file.
 - Say what is simplified: the airport model is not to scale and the hill is exaggerated.
+- Realistic look (missing-link): search photos of the real place first, note the shapes (pylon legs, portal, rock colour), then model. Daylight HDRI plus sun plus thin haze does more than extra samples; 4 samples with the denoiser was enough outdoors.
+- Thin repeating things (bridge cables, fan blades, light streaks) also go in `FAST`: in-betweens smear them into white blotches.
+- `blender/dem.npz` in missing-link is the real terrain of the Mumbai–Pune area; heights are exaggerated on the map.
+- Watermark: chip top right plus a faint "Prasanna Explains" above the subtitle that changes side per section.
