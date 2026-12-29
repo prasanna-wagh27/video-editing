@@ -259,6 +259,7 @@ scripts/render_encode.sh reels/<name> <name>_v1 '{"font":"anek"}' 3 16 26 45
 
 ## 10. Deliver
 
+- **Finish with a cover and a short caption**, without being asked: `out/<name>_cover.jpg` (1080x1920) and `caption.txt` (at most 4 short lines plus 3 to 5 hashtags, never a full breakdown). Full rule: `CLAUDE.md` at the repo root.
 - Send the MP4 (file-sending tool if available; otherwise the path). Commit + push `reels/<name>/` (reel.jsx, script.txt, public/vo.mp3, out/*.mp4).
 - Report duration, resolution, audio present (volumedetect), what you checked (frames from the encoded file) and what you didn't (playback with sound, sync by ear).
 - Scene timeline (scene → time range → what happens) so changes can be requested by scene name.
@@ -373,4 +374,4 @@ For **Tarun Udyojak** "if I built a brand for X" reels: a tiny shop, giant food 
 
 ### 12.5 Cover and caption
 - Cover: the tiny counter standing on the giant food, disc and rays behind, packaging on both sides. Headline `फक्त <food> विकून / ₹<monthly sale> / महिन्याचा सेल!`. Keep text and name inside y 240-1680 (profile grid) and the shop sign below the headline (y > 700). `python3 blender/cover.py <tmp>/bg.png` (2 min; `540 960 8` for a test) → `cover/bg.jpg` → `node cover/shot.cjs out/<name>_cover.jpg`.
-- Caption: hook line, the numbers, one light question from the twist, a note that it is estimated sale and not profit, 5 hashtags. Do not claim anything the reel does not say.
+- Caption: **short**, at most 4 lines: hook line, one line of context, one light question from the twist, `अंदाजे आकडे` if figures are estimates, 3 to 5 hashtags. Do not claim anything the reel does not say.

@@ -13,6 +13,7 @@ Code is in `code/`; read `code/README.md`. Copy the folder into the brand folder
 4. `node shot.js out 1 <secs>` for stills, `range:a:b:30:0:4` for frames.
 
 ## Rules
+- **Finish with a cover and a short caption**, without being asked: `out/<name>_cover.jpg` (1080x1920) and `caption.txt` (at most 4 short lines plus 3 to 5 hashtags, never a full breakdown). Full rule: `CLAUDE.md` at the repo root.
 - Hosts needed: `gibs.earthdata.nasa.gov`, `tiles.maps.eox.at`, `s3.amazonaws.com`. If the network blocks them, say so.
 - Credit in the caption: Sentinel-2 cloudless by EOX (CC BY 4.0), OpenStreetMap contributors, and the music.
 - The repo is public. Never commit a Google Timeline export, dates or home addresses.

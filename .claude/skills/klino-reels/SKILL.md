@@ -20,6 +20,7 @@ Work in `klino/`. Read the README of the style you use before writing scenes: it
 4. `python3 main.py stills 3 15 30 45`, look at every shot's busiest frame, then `main.py video`.
 
 ## Rules
+- **Finish with a cover and a short caption**, without being asked: `out/<name>_cover.jpg` (1080x1920) and `caption.txt` (at most 4 short lines plus 3 to 5 hashtags, never a full breakdown). Full rule: `CLAUDE.md` at the repo root.
 - Brand green is `#1FB551`, sampled from the logo. The brand sheet lists other colours; the logo wins.
 - Marathi in Mukta, Latin and numbers in Inter Display. Pillow must have RAQM or conjuncts break.
 - Subtitle: one line, at most 4 words, active word in a green box. Centre y 1400-1416, nothing important below y 1550.

@@ -48,6 +48,8 @@ Archetypes to rotate: reference monograph (saves), live debate stance (replies),
 ## 5. Order of work
 Voice times → shot list → stills of all shots (start, middle, end) → stills with overlay at full size → render in the background → overlay and sound meanwhile → assemble → look at frames of the encoded file. About 5 to 6 s per 720x1280 frame at 6 samples on 4 CPU cores. A background job stops after 2 h: run the same command again.
 
+**Finish with a cover and a short caption**, without being asked: `out/<name>_cover.jpg` (1080x1920) and `caption.txt` (at most 4 short lines plus 3 to 5 hashtags, never a full breakdown). Full rule: `CLAUDE.md` at the repo root.
+
 ## 6. Lessons
 - Blender text does not shape Devanagari; signs are PIL + raqm textures on bevelled plates.
 - Lines clip tall matras (र्षं, टॉ): give the reveal mask 40 px of extra top padding.
