@@ -375,3 +375,9 @@ For **Tarun Udyojak** "if I built a brand for X" reels: a tiny shop, giant food 
 ### 12.5 Cover and caption
 - Cover: the tiny counter standing on the giant food, disc and rays behind, packaging on both sides. Headline `फक्त <food> विकून / ₹<monthly sale> / महिन्याचा सेल!`. Keep text and name inside y 240-1680 (profile grid) and the shop sign below the headline (y > 700). `python3 blender/cover.py <tmp>/bg.png` (2 min; `540 960 8` for a test) → `cover/bg.jpg` → `node cover/shot.cjs out/<name>_cover.jpg`.
 - Caption: **short**, at most 4 lines: hook line, one line of context, one light question from the twist, `अंदाजे आकडे` if figures are estimates, 3 to 5 hashtags. Do not claim anything the reel does not say.
+
+### 12.6 Third reel in this look, a brand collab: `reels/godva-amruttulya/`
+- गोडवा अमृततुल्य for मनःशांती चायबार (teal, caramel, brand red; 45 shots, 108 s). Newest version of the kit: copy this one. Props are in `blender/gprops.py`, shared shot helpers in `blender/driver.py`.
+- Client material: the logo is a decal on the cup (`on_cup`), real pack artwork on `pouch()`, phone numbers in a WhatsApp panel and on the end card. Keep the client's red for their own shots.
+- Liquid splash: run `blender/prep_splash.py` first (its output is not in git).
+- Render: 720x1280, 6 spp, about 4.6 s per frame, so 3,242 frames took 4 h in two runs. `blender/allstills.sh` makes stills of all shots in about 90 s; `clipsheet.py` shows finished clips with their subtitles.
