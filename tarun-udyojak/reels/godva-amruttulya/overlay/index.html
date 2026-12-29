@@ -44,7 +44,7 @@ window.init=(cap,cuts,dur)=>{CAP=cap;END=dur;CU=cuts;VE=cap.at(-1).e;
  CH=[['s09','१','नाव'],['s10','२','जागा'],['s12','३','अडचण'],['s17','४','चहाचा हिशोब'],['s25','५','एक प्रश्न'],['s28','६','विक्री'],['s34','७','टॅगलाइन']].map(([s,n,t])=>({t0:cuts[s][0]+.05,n,t}));return document.fonts.ready.then(()=>Promise.all(['800 100px B','400 60px M'].map(f=>document.fonts.load(f,'गोडवा१7'))))};
 function build(i){const L=$('#lines');L.innerHTML='';els=[];const c=CAP[i];let ln=null,k=null;
  const one=false;   // the line is already written in the bowl: one compact row under it
- $('#sub').style.top=(['s17','s18'].includes(c.s)?1500:1435)+'px';
+ $('#sub').style.top=(['s17','s18'].includes(c.s)?1500:c.s==='s19'?1540:1435)+'px';
  for(const[t,s,key]of c.w){const big=one?0:key;if(big!==k){ln=document.createElement('div');ln.className='ln '+(big?'bg':'sm');L.append(ln);k=big}
   if(one||!c.w.some(q=>q[2]))ln.classList.add('solo');
   const x=strip(t),w=document.createElement('span');w.className='w'+(big&&x==='नाही'?' no':'');w.innerHTML=(big?['gl','bk','md','fr']:['bk','fr']).map(q=>`<i class="${q}">${x}</i>`).join('');ln.append(w);els.push({w,s,big})}
