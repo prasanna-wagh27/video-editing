@@ -170,7 +170,14 @@ def skyline(z=0, y=150, seed=6, city=True):
 BW, BD, MUD = 6.0, 3.2, 4.0
 def mudmat(name='mudc'):
     """wet grey-brown mud that can dry (value node 'dry')"""
-    n = N(name); o = n.coord('Object'); st = n.add('Mapping'); n.set(st.inputs['Vector'], o); st.inputs['Scale'].default_value = (.35,.35,2.6); b = n.noise(1.4, 5, .6, st.outputs[0]); g = n.noise(7, 6, .68, o); dry = n.add('Value'); dry.outputs[0].default_value = 0; w = n.mix(n.ramp(b, .35, .66), srgb('#2f2a27'), srgb('#5b4c40')); d = n.mix(n.ramp(b, .35, .66), srgb('#8f6b47'), srgb('#c39a69')); cr = n.math('MULTIPLY', n.ramp(n.noise(3.2, 8, .75, o), .60, .66), .35); d = n.mix(cr, d, srgb('#5f452e')); c = n.mix(dry.outputs[0], w, d); c = n.mix(n.math('MULTIPLY', n.ramp(g, .5, .75), .22), c, srgb('#1c1816')); n.p(Base_Color=c, Roughness=n.math('ADD', .22, n.math('ADD', n.math('MULTIPLY', dry.outputs[0], .62), n.math('MULTIPLY', g, .15))), Coat_Weight=n.math('MULTIPLY', n.math('SUBTRACT', 1.0, dry.outputs[0]), .5), Coat_Roughness=.15); n.bump(n.math('ADD', g, n.math('MULTIPLY', b, .5)), .7, .07); return n.m, dry
+    n = N(name); o = n.coord('Object'); wa = n.add('VectorMath', operation='ADD'); n.set(wa.inputs[0], o); wv = n.add('VectorMath', operation='SCALE'); n.set(wv.inputs[0], n.noise(1.6, 5, .6, o, 'Color')); wv.inputs['Scale'].default_value = .9; n.set(wa.inputs[1], wv.outputs[0])
+    st = n.add('Mapping'); n.set(st.inputs['Vector'], wa.outputs[0]); st.inputs['Scale'].default_value = (.8,.8,1.25); b = n.noise(.9, 7, .66, st.outputs[0]); g = n.noise(9, 7, .7, o); dry = n.add('Value'); dry.outputs[0].default_value = 0
+    vo = n.add('TexVoronoi', feature='DISTANCE_TO_EDGE'); n.set(vo.inputs['Vector'], wa.outputs[0]); vo.inputs['Scale'].default_value = 1.25; vc = n.add('TexVoronoi'); n.set(vc.inputs['Vector'], wa.outputs[0]); vc.inputs['Scale'].default_value = 1.25; tone = n.add('SeparateColor'); n.set(tone.inputs[0], vc.outputs['Color'])
+    crk = n.math('SUBTRACT', 1.0, n.ramp(vo.outputs[0], .008, .045)); dc = n.math('MULTIPLY', crk, dry.outputs[0])   # joints open as it hardens
+    w = n.mix(n.ramp(b, .36, .66), srgb('#2b2725'), srgb('#5a4c42')); d = n.mix(n.ramp(b, .34, .68), srgb('#75614f'), srgb('#a8927a')); d = n.mix(n.math('MULTIPLY', tone.outputs[0], .45), d, srgb('#5f5146')); d = n.mix(n.math('MULTIPLY', crk, .85), d, srgb('#2c231d'))
+    c = n.mix(dry.outputs[0], w, d); c = n.mix(n.math('MULTIPLY', n.ramp(g, .52, .74), .25), c, srgb('#1c1816')); wet = n.math('SUBTRACT', 1.0, dry.outputs[0])
+    n.p(Base_Color=c, Roughness=n.math('ADD', .20, n.math('ADD', n.math('MULTIPLY', dry.outputs[0], .62), n.math('MULTIPLY', g, .18))), Coat_Weight=n.math('MULTIPLY', wet, .5), Coat_Roughness=.15)
+    n.bump(n.math('SUBTRACT', n.math('ADD', n.math('MULTIPLY', g, .55), b), n.math('MULTIPLY', dc, .9)), .6, .07); return n.m, dry
 def block(t, base=True):
     """mud body with its top at z=0 (empty 'top' carries whatever sits on it), hard layer, wet floor. returns dict"""
     m, dry = mudmat(); r = dict(dry=dry); nx, nz_ = 48, 28; X = np.linspace(-BW/2, BW/2, nx); o = box('mud', (BW, BD, MUD), (0, BD/2, -MUD/2), m, None, .10, seg=4); r['mud'] = o
