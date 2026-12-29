@@ -4,7 +4,7 @@
 When a reel is finished, deliver these three together, without being asked:
 
 1. **The video** (MP4).
-2. **A reel cover**: 1080x1920 JPG, saved as `out/<name>_cover.jpg`. Same 3D look or style as the reel, one clear idea, a headline of 2 or 3 short lines in Anek Devanagari. Keep all text inside y 240 to 1680 so the profile grid does not cut it.
+2. **A reel cover**: 1080x1920 JPG, saved as `out/<name>_cover.jpg`. Same 3D look or style as the reel, one clear idea, a headline of 2 or 3 short lines in the brand's own font (Anek Devanagari for Prasanna Explains and Tarun Udyojak). Keep all text inside y 240 to 1680 so the profile grid does not cut it.
 3. **A short caption**: saved as `caption.txt` and written out in the chat, ready to copy.
 
 ### Caption: keep it short
