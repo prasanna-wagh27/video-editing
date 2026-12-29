@@ -1,0 +1,54 @@
+frames=6801 fps=30
+frames 0-149 cached
+frames 150-299 cached
+frames 300-449 cached
+frames 450-599 cached
+frames 600-749 cached
+frames 750-899 cached
+frames 900-1049 cached
+frames 1050-1199 cached
+frames 1200-1349 cached
+frames 1350-1499 cached
+frames 1500-1649 cached
+frames 1650-1799 cached
+frames 1800-1949 cached
+frames 1950-2099 cached
+frames 2100-2249 ok
+frames 2250-2399 ok
+frames 2400-2549 ok
+frames 2550-2699 ok
+frames 2700-2849 ok
+frames 2850-2999 ok
+frames 3000-3149 ok
+frames 3150-3299 ok
+frames 3300-3449 ok
+frames 3450-3599 ok
+frames 3600-3749 ok
+frames 3750-3899 ok
+frames 3900-4049 ok
+frames 4050-4199 ok
+frames 4200-4349 ok
+frames 4350-4499 ok
+frames 4500-4649 ok
+frames 4650-4799 ok
+frames 4800-4949 ok
+frames 4950-5099 ok
+frames 5100-5249 ok
+frames 5250-5399 ok
+frames 5400-5549 ok
+frames 5550-5699 ok
+frames 5700-5849 ok
+frames 5850-5999 ok
+frames 6000-6149 ok
+frames 6150-6299 ok
+frames 6300-6449 ok
+frames 6450-6599 ok
+frames 6600-6749 ok
+frames 6750-6800 ok
+stream|codec_name=h264|width=3840|height=2160|r_frame_rate=30/1|nb_frames=6801|
+stream|codec_name=aac|r_frame_rate=0/0|nb_frames=10628
+format|duration=226.700000
+[Parsed_volumedetect_0 @ 0x557bcc60f300] mean_volume: -17.3 dB
+[Parsed_volumedetect_0 @ 0x557bcc60f300] max_volume: -1.0 dB
+reels/crusherdesk-mac-demo/stills/check_crusherdesk_mac_demo_v1.jpg
+EXIT 0

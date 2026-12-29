@@ -1,0 +1,27 @@
+median gap 9.5 ms, p90 23.8 ms
+dash: 764 frames, 26.47 s, avg 28.9 fps, max gap 5571 ms
+median gap 9.5 ms, p90 33.3 ms
+trip: 1179 frames, 31.73 s, avg 37.2 fps, max gap 2576 ms
+median gap 9.5 ms, p90 57.1 ms
+weigh: 418 frames, 12.47 s, avg 33.5 fps, max gap 471 ms
+median gap 9.5 ms, p90 95.2 ms
+trips: 452 frames, 18.89 s, avg 23.9 fps, max gap 1433 ms
+median gap 9.5 ms, p90 142.9 ms
+cust: 339 frames, 23.91 s, avg 14.2 fps, max gap 3990 ms
+median gap 9.5 ms, p90 480.9 ms
+roy: 43 frames, 18.53 s, avg 2.3 fps, max gap 8823 ms
+median gap 9.5 ms, p90 142.9 ms
+cash: 173 frames, 18.64 s, avg 9.3 fps, max gap 5376 ms
+median gap 9.5 ms, p90 142.9 ms
+stock: 148 frames, 15.68 s, avg 9.4 fps, max gap 8366 ms
+median gap 9.5 ms, p90 352.4 ms
+rep: 84 frames, 16.00 s, avg 5.2 fps, max gap 9190 ms
+median gap 9.5 ms, p90 338.1 ms
+set: 131 frames, 16.27 s, avg 8.1 fps, max gap 3857 ms
+median gap 9.5 ms, p90 14.3 ms
+off: 490 frames, 8.37 s, avg 58.6 fps, max gap 452 ms
+median gap 4.8 ms, p90 23.8 ms
+phone: 298 frames, 4.60 s, avg 64.7 fps, max gap 81 ms
+median gap 9.5 ms, p90 23.8 ms
+tablet: 229 frames, 4.60 s, avg 49.8 fps, max gap 62 ms
+EXIT 0

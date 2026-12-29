@@ -53,3 +53,15 @@ With Claude Code, open `outgrid/` and ask for a reel. The skill in `../.claude/s
 | `crusher-dispatch`: Marathi reel, crusher & dispatch software in 6 steps (weighbridge, one-click slips, QR gate, live stock, GPS + OTP, credit/WhatsApp reminders); ISO style with bright orange industrial vectors, SFX mix | 110 s | `out/crusher_dispatch_v1.mp4` |
 | `porter-app`: Porter-like tempo booking app for your city (how it works, 3 apps, 3 revenue streams, ₹3 lakh example, ₹2 lakh cost), lean light style, real Google Maps / GPay / PhonePe / Paytm / Play / App Store logos (Marathi) | 67 s | `out/porter_app_v2.mp4` (real Porter logo + photo in hook; earlier `_v1`) |
 | `kulhad-app-demo`: **KulhadKart** concept app (kulhad ordering + unit setup + buyer connect), scripted HTML app screen-recorded with Playwright (`record.mjs`), plus Marathi concept-note PDF (`pdf.mjs`) | 60 s | `out/kulhadkart_screen_recording.mp4` (raw phone), `out/kulhadkart_demo_reel.mp4` (1080×1920 framed), `out/KulhadKart_Concept_Note.pdf` |
+| `bhangar-app-demo`: **Digital Bhangarwala** app demo for the bhangar reel's 'भंगार' CTA (book pickup → track → digital weighing → UPI payment → owner app), scripted HTML app screen-recorded with Playwright (`record.mjs`), plus 7-page Marathi business plan PDF (`pdf.mjs`), Outgrid Labs branding | 57 s | `out/bhangarwala_screen_recording.mp4` (raw phone), `out/bhangarwala_demo_reel.mp4` (1080×1920 framed), `out/Digital_Bhangarwala_Business_Plan.pdf` |
+| `crusherdesk-mac-demo`: **CrusherDesk product demo** (Marathi VO, 16:9, 4K): isometric intro, then a real macOS screen recording of the actual CrusherDesk web app (Playwright-driven, 2x DPR, time-dilated capture: `rec/scenes.mjs`), camera zooms, printer/WhatsApp/download overlays, devices shot | 3 min 47 s | `out/crusherdesk_mac_demo_v1_1080p.mp4` (the 4K file is too big for GitHub; render it again with `SCALE=2`) |
+| `crusherdesk-night`: CrusherDesk reel (Marathi), 9:16, app screens captured from the real web app (`rec/shots.mjs`), Outgrid ISO style | 88 s | `out/crusherdesk_night_v1.mp4` |
+| `crusherdesk-app-demo`: CrusherDesk app walkthrough for prospects (Marathi). The real screen recording re-cut to the voiceover, gentle zooms, one-line word captions, price + WhatsApp end card; Python/OpenCV compositor in `build/` | 3 min 59 s | `out/crusherdesk_app_demo_v1.mp4` (`_whatsapp` = under 16 MB) |
+| `crusherdesk-app-reel`: 54 s CrusherDesk reel (Marathi) on the same real recording: night-hisab hook, dumper hauls the slips away, app pieces lift out as they are spoken, music + SFX, contact number on every frame | 54 s | `out/crusherdesk_app_reel_v1.mp4` |
+
+## Other work
+
+| Folder | What |
+|---|---|
+| `collateral/pricing/` | CrusherDesk price and features PDF (`price_features.html` → `render.mjs`) |
+| `trustmrr/` | TrustMRR startup list by category (`trustmrr_pull.py`, needs `TRUSTMRR_KEY`; result in `trustmrr_results.csv`) |

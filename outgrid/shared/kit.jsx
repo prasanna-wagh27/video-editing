@@ -10,7 +10,7 @@ import {
 } from 'remotion';
 
 /* ---------- fonts ---------- */
-const fontHandle = delayRender('fonts', {timeoutInMilliseconds: 120000});
+const fontHandle = delayRender('fonts', {timeoutInMilliseconds: 600000});
 const FONTS = {baloo: ['Baloo', 'fonts/Baloo2.ttf', '400 800'], anek: ['Anek', 'fonts/AnekDevanagari.ttf', '100 800']};
 Promise.all(Object.values(FONTS).map(([name, file, weight]) =>
   new FontFace(name, `url(${staticFile(file)})`, {weight}).load().then((ff) => document.fonts.add(ff))))

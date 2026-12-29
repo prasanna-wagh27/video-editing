@@ -37,3 +37,6 @@ reels/taja-dairy/blender/assets/crown/
 reels/taja-dairy/blender/assets/burst/
 reels/taja-dairy/overlay/.hyperframes/
 reels/taja-dairy/overlay/pv/
+reels/*/out/.parts_*/
+reels/crusherdesk-mac-demo/out/crusherdesk_mac_demo_v1.mp4
+reels/crusherdesk-app-reel/public/scr/

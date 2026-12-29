@@ -7,7 +7,7 @@ description: Make a product demo that looks like a real macOS screen recording o
 
 - `outgrid/shared/mac.jsx`: wallpaper, menu bar, Chrome window, cursor, zoom camera, subtitle pill. `outgrid/shared/devices.jsx`: iPhone and iPad frames. Fonts in `outgrid/shared/fonts/mac/`.
 - `outgrid/shared/mac-rec/`: the recorder. `lib.mjs` is reusable; `scenes.mjs`, `cues.mjs`, `sfx.mjs`, `times.mjs` are the CrusherDesk versions to copy and rewrite. Read its `README.md`.
-- The finished example (84 MB) is only on its branch: `git fetch origin claude/modest-einstein-v89vvy && git checkout FETCH_HEAD -- outgrid-reels/reels/crusherdesk-mac-demo`. It arrives under the old folder name; move it to `outgrid/reels/`.
+- Finished example: `outgrid/reels/crusherdesk-mac-demo/`.
 
 ## Steps
 1. Copy `mac-rec/` to `reels/<name>/rec/`. Build and serve the app locally.
