@@ -14,6 +14,7 @@ First reel: `prasanna-explains/reels/nmia-airport/` (Navi Mumbai airport, 100 s,
 - Photos the owner sends of a real place are modelling references. Do not put third-party photos, airline liveries or logos in the video.
 - No real people. No attacks on people or parties. Name on screen: "Prasanna Explains" (ask for the handle, do not invent one).
 - **Voice pace = the vadapav reel: about 13.7 characters per second overall.** `vo_edit.py` prints the pace; change `TEMPO` until it matches (1.145 for the first voice). Do this before any rendering, because every shot follows the voice.
+- **Sound effects stay soft** (the owner found the first mix "too loud and disturbing"): at least 17 dB under the voice, high end cut, no buzzers or risers, whooshes only at the 5 or 6 big story turns, not on every cut. `sound.py` limits this and prints the loudest effect.
 
 ## 2. Script check (from the playbook)
 Laws: earn the stop, earn the save, respect decay. Before starting, check:
@@ -42,6 +43,7 @@ Archetypes to rotate: reference monograph (saves), live debate stance (replies),
 | `blender/render_all.sh <work> [shots]` | resumable render + grade to 1080x1920 clips |
 | `overlay/data.py` → `overlay/render.cjs <work>/ov [f0 f1]` | subtitles, concept name, chips, end card as transparent PNGs |
 | `sound.py`, `assemble.sh <work> out.mp4` | mix at -14 LUFS, final encode |
+| `blender/cover.py` → `cover/bg.jpg` → `cover/shot.cjs out/x_cover.jpg`, `caption.txt` | cover (text inside y 240-1680) and post text |
 
 ## 5. Order of work
 Voice times → shot list → stills of all shots (start, middle, end) → stills with overlay at full size → render in the background → overlay and sound meanwhile → assemble → look at frames of the encoded file. About 5 to 6 s per 720x1280 frame at 6 samples on 4 CPU cores. A background job stops after 2 h: run the same command again.
