@@ -28,7 +28,7 @@ Archetypes to rotate: reference monograph (saves), live debate stance (replies),
 ## 3. Look
 - Small dark chips at the top on every frame: series on the left, Prasanna Explains on the right.
 - Black rounded signs with a coloured rim stand *in* the 3D world and name things. Amber = the subject, red = problem, green = solved, blue = water.
-- **Never two captions at once** (owner's rule). One subtitle line at y 1400, 58 px, key words coloured (`HI` in `overlay/data.py`). No big keywords above it. Only the named concept gets big type, and the subtitle hides while it shows. Nothing important in the bottom 400 px.
+- **Never two captions at once** (owner's rule). One subtitle line at y 1400, 58 px, key words coloured (`HI` in `overlay/data.py`). No big keywords above it. Only the named concept gets big type, and the subtitle hides while it shows. Where a 3D sign already says the whole phrase, drop that subtitle (`SIGN`). Nothing important in the bottom 400 px.
 - A new shot every 2 to 5 s. Every shot answers one phrase of the voice.
 - Last shot: comment box, then a light blue end card over the running scene.
 
