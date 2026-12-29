@@ -1,0 +1,2 @@
+// node shot.cjs <out.jpg> : cover.html -> 1080x1920 jpg
+const {chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});await p.goto('file://'+path.join(__dirname,'cover.html'));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:process.argv[2],type:'jpeg',quality:93});await b.close()})()
