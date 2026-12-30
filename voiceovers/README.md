@@ -18,3 +18,4 @@ voiceovers/<reel-name>/
 |---|---|---|---|---|---|
 | `samudra-internet-cable` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 100.7 s | no |
 | `helicopter-kasa-udto` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 114.1 s | no |
+| `panipuri-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 89.6 s | no |
