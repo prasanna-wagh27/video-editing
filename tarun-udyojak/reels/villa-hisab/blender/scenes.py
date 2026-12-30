@@ -241,7 +241,7 @@ def row(i):
     def f(): n, v, c = ROWS[i]; im = Image.new('RGBA', (1100, 150), (255,253,244,255)); d = ImageDraw.Draw(im); d.text((40,82), n, font=FT(92,700), fill='#22303a', anchor='lm'); d.text((1060,82), v, font=FT(98,800), fill=c, anchor='rm'); d.line([30,146,1070,146], fill='#d3dbe0', width=4); return im
     return png(f'row{i}', f)
 def s27(a, b):   # the whole sum on one sheet
-    deskset(); g = empty('cb', (0,TY-.02,TZ+.002)); box('b', (.74,.93,.016), (0,0,.008), TEAK('#8a4f28'), g, .008); box('p', (.68,.85,.003), (0,-.015,.018), simple('#fffdf4', .8, name='bp'), g, .001); box('cl', (.24,.05,.022), (0,.435,.027), CHROME(), g, .008); label('अमितचा महिना', .062, (0,.345,.0205), (0,0,0), '#ffffff', g, bg=PINK, pad=(1.2,.10)); t0, t1 = a+.12, w('s27','व्हिला')+.05
+    deskset(); g = empty('cb', (0,TY-.02,TZ+.002)); box('b', (.74,.93,.016), (0,0,.008), TEAK('#8a4f28'), g, .008); box('p', (.68,.85,.003), (0,-.015,.018), simple('#fffdf4', .8, name='bp'), g, .001); box('cl', (.24,.05,.022), (0,.435,.027), CHROME(), g, .008); label('अमितचा महिना', .050, (0,.352,.0205), (0,0,0), '#ffffff', g, bg=PINK, pad=(1.4,.42)); t0, t1 = a+.12, w('s27','व्हिला')+.05
     for i in range(7): o = pic(row(i), .64, (0,.235-i*.090,.0205+.0002*i), (0,0,0), g, .04); vis(o, t0+(t1-t0)*i/6)
     key_((-.9,TY-.9,TZ+1.1), 8, tgt=(0,TY,TZ)); c = calc((.50,TY-.30,TZ), -.25); cam(a, b, (-.25,TY-1.35,TZ+1.36), (0,TY+.06,TZ+.02), (.06,TY-1.02,TZ+1.18), (0,TY-.02,TZ+.02), 27, 9, 1.55)
 def s28(a, b):   # ₹1 crore behind, ₹18,000 in front
