@@ -20,3 +20,4 @@ voiceovers/<reel-name>/
 | `helicopter-kasa-udto` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 114.1 s | no |
 | `panipuri-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 89.6 s | no |
 | `panshet-dharan` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 87.9 s | no |
+| `jcb-kasa-bantat` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 110.9 s | no |
