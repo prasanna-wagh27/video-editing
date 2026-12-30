@@ -9,10 +9,10 @@ DAY = dict(rot=200, k=1.0, sun=(44, 150), e=4.6); HZ = lambda L=5600: fog(L, '#b
 def day(**k): d = dict(DAY); d.update(k); hdri('day', **d)
 def gold(): hdri('gold', 150, 1.7, (27, 128), 5.2, '#ffdcb0')
 def dark(): hdri('day', 0, .12, e=0)
-def tv(a, b, pyl=True, st=True, bridge_=True, cars_=16, seed=3, v=26, port=True, detail=True):
+def tv(a, b, pyl=True, st=True, bridge_=True, cars_=16, seed=3, v=26, port=True, detail=True, clear=None):
     valley(); [portal(s, y) for y in (-YC, YC) for s in (-1, 1) if port]
     if bridge_: [bridge(y, st, pyl, None, detail) for y in (-YC, YC)]
-    if cars_: traffic(cars_, seed, a, b, v=v)
+    if cars_: traffic(cars_, seed, a, b, v=v, clear=clear)
 def tvcars(n, a, b, seed=2, W0=0, x=(0, 160), v=24, lamp=.4, kinds=('suv','hatch','sedan')):
     q = np.random.default_rng(seed); LN = (-7.9,-4.1,-.3,3.6); used = []
     for i in range(n):
@@ -43,7 +43,7 @@ def s04(a, b):   # hairpins from the air
     day(); ghat(); s0 = GA(-100,-34); gcars(a, b, [(s0+i*17, ('t','suv','t','hatch','t','sedan','t')[i % 7], i) for i in range(9)], v=5); gcars(a, b, [(GA(100,-90)+i*30, ('suv','t','sedan','hatch')[i % 4], i+1) for i in range(5)], v=9, rev=True); gcars(a, b, [(GA(20,34)+i*24, ('t','hatch','suv')[i % 3], i+2) for i in range(6)], v=5)
     sign([('जुना खंडाळा घाट',1.0,WHITE)], 64, (-70,70,108), -.32, RED, t=tm(2,'जुन्या')-.1); HZ(4200); cam([(a, (-176,-205,98), (-104,0,44)), (b, (-150,-178,112), (-88,18,50))], 27, 11)
 def s05(a, b):   # tight bend, overloaded truck
-    day(sun=(44, 190)); ghat(); k = GA(-146,-8); T = truck('#b5551f', '#d8a11f'); along(GP, 7.0, T, a-.2, b+.3, k-13, 2.2, .52); gcars(a, b, [(k-27,'suv',0),(k-36,'hatch',1),(k-45,'sedan',3)], v=6.6); gcars(a, b, [(k+34,'suv',2)], v=8, rev=True); p = np.array([-146,-8,45.0]); HZ(3600); cam([(a, (-163,-20,48.5), (-137,-14,46.2)), (b, (-161,-22,49.2), (-138,-6,46.6))], 24, 5.6)
+    day(sun=(44, 190)); ghat('#b4c47c', gr=5); turf((-150,-15), 24, 150000); k = GA(-146,-8); T = truck('#b5551f', '#d8a11f'); along(GP, 7.0, T, a-.2, b+.3, k-13, 2.2, .52); gcars(a, b, [(k-27,'suv',0),(k-36,'hatch',1),(k-45,'sedan',3)], v=6.6); gcars(a, b, [(k+34,'suv',2)], v=8, rev=True); p = np.array([-146,-8,45.0]); HZ(3600); cam([(a, (-163,-20,48.5), (-137,-14,46.2)), (b, (-161,-22,49.2), (-138,-6,46.6))], 24, 5.6)
 def s06(a, b):   # monsoon rockfall
     hdri('storm', 40, .85, (60, 170), .7, '#dfe7ee', 8); ghat(season='#6f8f3c', wet=.75); i = int(np.argmin(np.hypot(GP[:,0]-60, GP[:,1]-36))); p = GP[i]; q = np.random.default_rng(5); t0 = a+.15
     for j in range(46):
@@ -63,7 +63,7 @@ def dial(t0, t1, w=4.0, loc=(0,0,0), yaw=0, v0=100, v1=40):
         d.text((c, W*.80), 'किमी/तास', font=Fn(64), fill=AMBER, anchor='mm')
     e = empty('dial', loc, None, (0,0,yaw)); revolve('db', [(.001,.12),(w*.5,.12),(w*.53,.06),(w*.53,-.08),(w*.505,-.13),(w*.49,-.10),(.001,-.10)], simple(BLACK, .25, coat=.7, name='dialb'), e, 72); revolve('dr', [(w*.505,-.14),(w*.53,-.10),(w*.545,-.02),(w*.53,.02)], glow(RED, .9), e, 72); pic(paint('dial', (1024,1024), dr), w*.98, w*.98, (0,-.115,0), (PI/2,0,0), e, 1.0, .4); n = empty('nd', (0,-.17,0), e); prism('nl', [(-w*.05,-w*.012),(w*.40,-w*.003),(w*.40,w*.003),(-w*.05,w*.012)], -.02, .02, glow(RED, 2.4), n, .006); revolve('nc', [(.001,-.05),(w*.045,-.03),(w*.045,.03),(.001,.03)], simple('#c9ccd0', .2, 1, name='chr2'), n, 32); an = lambda v: -math.radians(220-260*v/120); keys(n, 'rotation_euler', [(t0-1, (0,an(v0),0)), (t0, (0,an(v0),0)), (t1, (0,an(v1),0)), (t1+.12, (0,an(v1+4),0)), (t1+.24, (0,an(v1),0))]); return e
 def s07(a, b):   # 100 becomes 40: queue behind the truck
-    day(sun=(46, 215)); ghat(); k = GA(20,-41); gcars(a, b, [(k+22,'t',0),(k+36,'t',1),(k+51,'t',2),(k+11,'suv',0),(k+3,'sedan',3),(k-6,'hatch',1)], v=3.4); gcars(a, b, [(k+70,'suv',6)], v=9, rev=True); i = int(np.argmin(np.hypot(GP[:,0]-20, GP[:,1]+41))); p = GP[i]; t = tm(2,'थेट'); dial(t-.1, tm(2,'चाळीसवर')+.25, 5.0, (p[0]-3,p[1]-4.0,p[2]+8.4), PI/2-.15); HZ(3600); cam([(a, (p[0]+21,p[1]-5.2,p[2]+5.6), (p[0]-14,p[1]-1.0,p[2]+4.2)), (b, (p[0]+18,p[1]-5.2,p[2]+5.0), (p[0]-14,p[1]-1.0,p[2]+4.4))], 25, 8)
+    day(sun=(46, 215)); ghat('#b4c47c', gr=5); k = GA(20,-41); gcars(a, b, [(k+22,'t',0),(k+36,'t',1),(k+51,'t',2),(k+11,'suv',0),(k+3,'sedan',3),(k-6,'hatch',1)], v=3.4); gcars(a, b, [(k+70,'suv',6)], v=9, rev=True); i = int(np.argmin(np.hypot(GP[:,0]-20, GP[:,1]+41))); p = GP[i]; turf((p[0]+8,p[1]-4), 26, 150000); t = tm(2,'थेट'); dial(t-.1, tm(2,'चाळीसवर')+.25, 5.0, (p[0]-3,p[1]-4.0,p[2]+8.4), PI/2-.15); HZ(3600); cam([(a, (p[0]+21,p[1]-5.2,p[2]+5.6), (p[0]-14,p[1]-1.0,p[2]+4.2)), (b, (p[0]+18,p[1]-5.2,p[2]+5.0), (p[0]-14,p[1]-1.0,p[2]+4.4))], 25, 8)
 # ------------------------------------------------------------------ 3: straight through
 def longsec(t0, t1, X=130, top=88, L1=None, hz=lambda x: 0, seed=3, sc=1.0, cars_=False):
     """hill cut lengthwise at y = 0; the bore eats its way from left to right between t0 and t1"""
@@ -177,10 +177,19 @@ def s22(a, b):   # among the widest anywhere
 def s23(a, b):   # skim the lake, sink below it
     day(sun=(40, 160)); cutblock(); [bore(s*TX_, t=(a,b), seed=6+s) for s in (-1,1)]; backdrop(); t = tm(8,'डोक्यावर'); sign([('लोणावळा तलाव',1.0,SKY)], 40, (0,-3,63), 0, SKY, t=tm(8,'लोणावळ्याचा')-.1); HZ(); cam([(a, (-4,-52,57.5), (0,60,48)), (a+(t-a)*.55, (-3,-72,55), (0,30,46)), (t+.35, (0,-128,34), (0,0,29)), (b, (2,-136,33), (0,0,29))], 27, 11)
 def CLR(): return pmat(('clr',), lambda: quiet((lambda n: (n.p(Base_Color=srgb('#c4d8de'), Roughness=.03, Coat_Weight=.9, Specular_IOR_Level=.8, Emission_Color=srgb('#b9d6de'), Emission_Strength=.10, Alpha=.8), n.m)[1])(N('clr'))))
-def leak(a, b, pts, n=30, sp=.5, sz=.045, v=(0,0,-1.5)):
-    for i, p in enumerate(pts): spray(p, a-1.0, b+.1, n, 16, v, sp, 9.8, 1.05, sz, .03, 11+i, CLR(), spread=.12)
+def leak(a, b, pts, n=16, r=.011, floor=0.0):
+    """water dripping from the crown: thin streaks that fall with gravity (longer as they speed up) and a small splash below"""
+    q = np.random.default_rng(5); th = np.linspace(0, 2*PI, 7)[:-1]; zz = (-1, -.8, -.35, .3, .8, 1); rr = (.05, .75, 1, .7, .3, .03); V = [(rr[k]*math.cos(t), rr[k]*math.sin(t), zz[k]) for k in range(6) for t in th]; Q = [(k*6+m, k*6+(m+1) % 6, (k+1)*6+(m+1) % 6, (k+1)*6+m) for k in range(5) for m in range(6)]
+    base = mesh('drip', V, Q, CLR(), None, True); base.location = (0,0,-90)
+    for x, y, z in pts:
+        T = math.sqrt(2*(z-floor)/9.8)
+        for k in range(n):
+            o = base.copy(); C.collection.objects.link(o); per = T*q.uniform(1.0, 1.25); ph = (k+q.uniform(-.3, .3))/n*per; dx, dy = q.normal(0, .10, 2)*(1 if k % 3 else 2.2); rk = r*q.uniform(.7, 1.5)
+            for f in range(int(F(a))-1, int(F(b))+3):
+                t = ((f/30+ph) % per); v = 9.8*t; L = .05+v*.022; zc = z-4.9*t*t; hid = t > T; o.location = (x+dx*(.5+.5*t/T), y+dy*(.5+.5*t/T), -90 if hid else max(floor+L, zc)); o.scale = (rk, rk, L*1.25); o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
+        spray((x, y, floor+.02), a-.5, b+.1, 40, 14, (0,0,1.5), .55, 9.8, .3, .012, None, int(x*7), CLR(), spread=.12)
 def s24(a, b):   # water finds a way in
-    dark(); tunnel(-10, 220, .8, wet=.72, t=(a,b)); t = tm(8,'गळती')-1.1; A = arch(); pts = [(8,2.4,9.2),(13,-4.2,8.6),(17,6.2,7.9),(22,-.5,9.4),(28,-7.6,7.0),(34,3.0,9.1)]; leak(max(a, t)+.0, b, pts, 46, .5, .026); D_ = lambda: 0
+    dark(); tunnel(-10, 220, .8, wet=.72, t=(a,b)); t = tm(8,'गळती')-1.1; A = arch(); pts = [(8,2.4,9.2),(13,-4.2,8.6),(17,6.2,7.9),(22,-.5,9.4),(28,-7.6,7.0),(34,3.0,9.1)]; leak(max(a, t)+.0, b, pts, 34, .019); D_ = lambda: 0
     wetp = pmat(('stain',), lambda: (lambda n: (n.p(Base_Color=srgb('#2f3a3c'), Roughness=.10, Coat_Weight=.6, Alpha=n.math('MULTIPLY', n.ramp(n.noise(.9, 5, .7, n.coord('Object')), .46, .60), .55)), n.m)[1])(N('stain'))); strip([(y*.996, z*.996) for y, z in A[4:-4]], 4, 40, wetp, None, 8, 'stn'); tvcars(3, a, b, 7, x=(46, 90), v=9); cam([(a, (-4,-1.5,2.0), (18,0,7.0)), (b, (1.5,-.8,1.8), (22,0,5.0))], 22, 4, [(a, 17), (b, 15)])
 def s25(a, b):   # swimming pool
     dark(); tunnel(-30, 220, .9, t=(a,b), fans=True); n = N('pool'); q = n.add('Mapping'); n.l.new(n.add('TexCoord').outputs['Object'], q.inputs[0])
@@ -192,7 +201,7 @@ def s25(a, b):   # swimming pool
         for t in np.arange(a-.1, b+.2, .2): e.location = (x+.25*math.sin(t*.9+i),y,lv(t)-.98+.10*math.sin(t*2.1+i*1.7)); e.rotation_euler = (.06*math.sin(t*1.7+i),.10*math.sin(t*1.5+i*2)+.05,yaw+.05*math.sin(t+i)); e.keyframe_insert('location', frame=F(t)); e.keyframe_insert('rotation_euler', frame=F(t))
     g = empty('ring', (0,0,0)); rw, rr = simple('#f2f0ea', .3, coat=.4, name='rw'), simple('#d8321e', .3, coat=.4, name='rr'); nseg = 48; [mesh('tr', [((.62+.19*math.cos(v))*math.cos(u),(.62+.19*math.cos(v))*math.sin(u),.19*math.sin(v)) for u in np.linspace(k*PI/4, (k+1)*PI/4, 9) for v in np.linspace(0, 2*PI, 20)], [(i*20+j,i*20+j+1,(i+1)*20+j+1,(i+1)*20+j) for i in range(8) for j in range(19)], (rr, rw)[k % 2], g, True, angle=80) for k in range(8)]
     for t in np.arange(a-.1, b+.2, .2): g.location = (6.6,1.2,lv(t)+.06+.05*math.sin(t*2.4)); g.rotation_euler = (.08*math.sin(t*2),.1*math.sin(t*1.8),t*.3); g.keyframe_insert('location', frame=F(t)); g.keyframe_insert('rotation_euler', frame=F(t))
-    leak(a-1, b, [(13,-1,9.3),(22,5,8.4),(28,-6,7.8)], 34, .4, .026); cam([(a, (0,-1.5,4.0), (18,0,2.4)), (b, (1.4,-.8,4.2), (18,0,2.7))], 22, 5.6, [(a, 14), (b, 13)])
+    leak(a-1, b, [(13,-1,9.3),(22,5,8.4),(28,-6,7.8)], 22, .018, floor=2.1); cam([(a, (0,-1.5,4.0), (18,0,2.4)), (b, (1.4,-.8,4.2), (18,0,2.7))], 22, 5.6, [(a, 14), (b, 13)])
 # ------------------------------------------------------------------ 9: layers
 def lit_layers(): hdri('day', 200, .55, (50, 205), 2.2); area((-5,-12,9), 5200, '#fff2de', 5, (7,8,6)); area((0,14,5), 2600, '#fff0d8', 4, (8,14,6)); box('fl', (40,90,1), (0,25,-.55), asphaltm(5, .7), None, 0)
 LAY = [('rock','बेसाल्ट दगड','#e6c98c'),('shot','शॉटक्रीट','#cfd3d6'),('fleece','ड्रेनेज फ्लीस',WHITE),('memb','मेंब्रेन',SKY),('lin','काँक्रीट अस्तर',AMBER)]
@@ -250,11 +259,11 @@ def strip_y(*a): return None
 # ------------------------------------------------------------------ 12: the payoff
 def hero_car(a, b, x0, y, v, col='#8f1a16', kind='suv'): c = car(col, kind); roll(c, [(a-.2, (x0-v*.2,y,0)), (b+.2, (x0+v*(b-a+.2),y,0))]); return c
 def s37(a, b):   # no hill, no bends, no ghat
-    gold(); tv(a, b, cars_=10, seed=9, v=27); v = 28; hero_car(a, b, -210, YC-1.9, v); fog(7000, '#dccbbb', .7); T = b-a; cam([(a, (-226,YC-7.0,2.6), (-196,YC-1.0,3.8)), (b, (-226+v*T,YC-8.2,4.2), (-196+v*T,YC-.5,6.0))], 23, 5.6)
+    gold(); tv(a, b, cars_=22, seed=9, v=27, clear=(-262, -186)); v = 28; hero_car(a, b, -210, YC-1.9, v); fog(7000, '#dccbbb', .7); T = b-a; cam([(a, (-226,YC-7.0,2.6), (-196,YC-1.0,3.8)), (b, (-226+v*T,YC-8.2,4.2), (-196+v*T,YC-.5,6.0))], 23, 5.6)
 def s38(a, b):   # old way and new way on the real ground
     mapbase(); mapset(2.6, .09); fog(150, '#b9cbdb', .85); K = [ll(*p) for p in ((18.800,73.325),(18.785,73.345),(18.772,73.352),(18.768,73.368),(18.757,73.362),(18.752,73.378),(18.760,73.390),(18.748,73.398),(18.742,73.412),(18.735,73.422),(18.722,73.436),(18.712,73.452),(18.700,73.462))]; P, _ = smooth_path(K, 500); t = tm(12,'सहा')-.15; mapline(P, .30, (RED, 1.8), a-.3, a+.5, 2.6, .30, sm=9); mapline([K[0], K[-1]], .42, (GREEN, 2.2), a+.45, t+.15, 2.6, .55, sm=60); m = (K[0]+K[-1])/2; sign([('जुना घाट',1.0,WHITE)], 3.9, (m[0]-.9,m[1]+3.4,4.2), -PI/4, RED, t=a+.1); sign([('६ किमी कमी',1.0,GREEN)], 4.6, (m[0]+2.6,m[1]-1.0,4.4), -PI/4, GREEN, t=t); cam([(a, (m[0]-11.4,m[1]-12.4,18.5), (m[0]+.3,m[1]+.4,.6)), (b, (m[0]-10,m[1]-11,16.5), (m[0]+.2,m[1]+.3,.8))], 26, 11)
 def s39(a, b):   # 100 again, 25 minutes saved
-    gold(); tv(a, b, cars_=12, seed=5, v=26); v = 27.8; hero_car(a, b, -120, YC-1.9, v, '#e9ebec'); hero_car(a, b, -98, YC+3.8, v*.94, '#1d3c66', 'sedan'); T = b-a; t = tm(12,'पंचवीस')-.12; g = sign([('२५',1.55,AMBER),('मिनिटं वाचली',.52,WHITE)], 8.6, (-120+v*(t-a)+24,YC-1.9,9.6), -PI/2, AMBER, t=t); z = tuple(g.location); keys(g, 'location', [(t-.1, (z[0]-v*.1,z[1],z[2])), (b+.2, (z[0]+v*(b+.2-t),z[1],z[2]))], True); fog(7000, '#dccbbb', .7); cam([(a, (-134,YC-5.0,3.2), (-104,YC-1.2,4.4)), (b, (-131+v*T,YC-3.6,2.8), (-104+v*T,YC-1.6,5.6))], 23, 5.6)
+    gold(); tv(a, b, cars_=24, seed=5, v=26, clear=(-190, -72)); v = 27.8; hero_car(a, b, -120, YC-1.9, v, '#e9ebec'); hero_car(a, b, -98, YC+3.8, v*.94, '#1d3c66', 'sedan'); T = b-a; t = tm(12,'पंचवीस')-.12; g = sign([('२५',1.55,AMBER),('मिनिटं वाचली',.52,WHITE)], 8.6, (-120+v*(t-a)+24,YC-1.9,9.6), -PI/2, AMBER, t=t); z = tuple(g.location); keys(g, 'location', [(t-.1, (z[0]-v*.1,z[1],z[2])), (b+.2, (z[0]+v*(b+.2-t),z[1],z[2]))], True); fog(7000, '#dccbbb', .7); cam([(a, (-134,YC-5.0,3.2), (-104,YC-1.2,4.4)), (b, (-131+v*T,YC-3.6,2.8), (-104+v*T,YC-1.6,5.6))], 23, 5.6)
     linear(C.scene.camera)
 def s40(a, b):   # the whole thing once more
     gold(); tv(a, b, cars_=24, seed=11); fog(8500, '#dccbbb', .7); t = tm(13,'Missing')-.1; cam([(a, (-330,-230,60), (-40,0,4)), (b, (-420,-420,190), (0,0,-10))], 28, 11)
@@ -280,7 +289,7 @@ def make(name):
     clear_lens(a, b)
     if s.get('fc'): face_cam()
     if s.get('fz'): facez()
-    s.cycles.transparent_max_bounces = 40 if s.get('fc') else 16; return a, b
+    s.cycles.transparent_max_bounces = 200 if s.get('fc') else 16; return a, b
 if __name__ == '__main__':
     name, mode, out = sys.argv[1:4]; t0 = time.time(); a, b = make(name); s = C.scene; print(name, 'built %.1fs' % (time.time()-t0), len(bpy.data.objects), 'objs', flush=True); s.view_layers[0].use_pass_vector = mode != 'still'
     if mode == 'still':

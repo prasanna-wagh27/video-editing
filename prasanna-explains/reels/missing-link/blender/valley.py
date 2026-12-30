@@ -102,8 +102,11 @@ def bridge(yc, st=True, pyl=True, parent=None, detail=True):
         for x in (284, 322, 303, 334): pier(s*x, yc, e) if x in (284, 322) else None
     if detail: lamps(-330, 330, yc, e)
     return e
-def traffic(n=26, seed=3, a=0, b=5, lanes=True, v=28, x=(-330, 330), lamp=0.0):
-    r = np.random.default_rng(seed); O = []
+def traffic(n=26, seed=3, a=0, b=5, lanes=True, v=28, x=(-330, 330), lamp=0.0, clear=None):
+    """India keeps left: +x traffic on the +y deck. clear = (x0, x1) on the +y deck at time a kept free for the hero cars and the camera"""
+    r = np.random.default_rng(seed); O = []; used = []
     for i in range(n):
-        s = 1 if i % 2 else -1; L = (-7.4,-3.7,0,3.7)[r.integers(0, 4)]; x0 = r.uniform(*x); c = car(COL[r.integers(0, len(COL))], ('suv','hatch','sedan')[r.integers(0, 3)], rot=0 if s > 0 else PI, lamp=lamp); y = s*YC*-1+L; roll(c, [(a-1, (x0-s*v*(b-a+2)/2, y, 0)), (b+1, (x0+s*v*(b-a+2)/2, y, 0))]); O.append(c)
+        s = 1 if i % 2 else -1; L = (-7.4,-3.7,0,3.7)[r.integers(0, 4)]; x0 = r.uniform(*x); y = s*YC+L; xa = x0-s*v*(b-a)/2; cl, kd = r.integers(0, len(COL)), r.integers(0, 3)
+        if any(q == s and yy == L and abs(xx-xa) < 14 for q, yy, xx in used) or (clear and s > 0 and clear[0] < xa < clear[1]): continue
+        used.append((s, L, xa)); c = car(COL[cl], ('suv','hatch','sedan')[kd], rot=0 if s > 0 else PI, lamp=lamp); roll(c, [(a-1, (x0-s*v*(b-a+2)/2, y, 0)), (b+1, (x0+s*v*(b-a+2)/2, y, 0))]); O.append(c)
     return O

@@ -24,8 +24,15 @@ def ghat_h(x, y):
     from scipy.spatial import cKDTree
     x, y = np.asarray(x, float), np.asarray(y, float); sh = x.shape; x, y = x.ravel(), y.ravel(); base = np.interp(y, [-520,-260,-150,-90,-20,40,110,180,260,420,700], [-46,-30,2,21,41,60,83,106,150,205,235])+nz(x, y, 130, 5, 3)*13+nz(x, y, 34, 4, 5)*4
     d, i = cKDTree(GP[:, :2]).query(np.stack([x, y], 1)); r = GP[i, 2]-.35; cut = np.clip(d-7.4, 0, None); lo, hi = r-cut*.95, r+cut*2.6; h = np.clip(base, lo, hi); h = np.where(d < 7.4, r, h)+np.where(d > 8.5, nz(x, y, 6, 3, 8)*.9*np.clip((d-8.5)/4, 0, 1), 0); return h.reshape(sh)
-def ghat(season='#7f9a48', wet=.0, trees=True, sm=1.0):
-    a, b = np.arange(-330, 331, 2.0), np.arange(-330, 420, 2.0); X, Y = np.meshgrid(a, b); Z, = cached(('ghat', 5), lambda: [ghat_h(X, Y).astype(np.float32)]); m = terrain_mat(season=season, cl=30, gr=26, wet=wet); gridm('gh', X, Y, Z, m); a = np.arange(-2400, 2401, 16.0); X2, Y2 = np.meshgrid(a, a); Z2, = cached(('ghatb', 5), lambda: [(ghat_h(X2, np.clip(Y2, -3000, 700))+np.clip(np.abs(X2)-330, 0, 900)*.12+nz(X2, Y2, 500, 5, 4)*50*np.clip((np.hypot(X2, Y2)-420)/300, 0, 1)).astype(np.float32)]); gridm('gh2', X2, Y2, Z2-2, m, ~((np.abs(X2[:-1,:-1]+8) < 314)&(Y2[:-1,:-1] > -314)&(Y2[:-1,:-1] < 402)))
+def turf(c, r, n=60000, h=(.10, .34), seed=4):
+    """real grass blades on the ghat around point c (xy), off the road"""
+    from scipy.spatial import cKDTree
+    q = np.random.default_rng(seed); t, d = q.uniform(0, 2*PI, n), r*np.sqrt(q.uniform(0, 1, n)); x, y = c[0]+d*np.cos(t), c[1]+d*np.sin(t); e, _ = cKDTree(GP[:, :2]).query(np.stack([x, y], 1)); k = (e > 6.6)&(nz(x, y, 5, 3, 7) > -.22+q.uniform(-.2, .2, n)); x, y = x[k], y[k]; z = ghat_h(x, y)-.03; m = len(x); a = q.uniform(0, 2*PI, m); H = q.uniform(*h, m); w = .012+.010*q.uniform(0, 1, m); b = q.normal(0, .35, (2, m))*H; ca, sa = np.cos(a)*w, np.sin(a)*w
+    V = np.stack([np.stack([x-ca, y-sa, z], 1), np.stack([x+ca, y+sa, z], 1), np.stack([x+ca*.7+b[0]*.4, y+sa*.7+b[1]*.4, z+H*.6], 1), np.stack([x-ca*.7+b[0]*.4, y-sa*.7+b[1]*.4, z+H*.6], 1), np.stack([x+b[0], y+b[1], z+H], 1)], 1).reshape(-1, 3); i = np.arange(m)*5; Fq = [(j, j+1, j+2, j+3) for j in i.tolist()]+[(j+3, j+2, j+4) for j in i.tolist()]
+    def gm(): N_ = N('blade'); o = N_.coord('Object'); N_.p(Base_Color=N_.mix(N_.ramp(N_.noise(1.7, 4, .7, o), .35, .65), srgb('#66862f'), srgb('#b3b158')), Roughness=.6, Specular_IOR_Level=.25); return N_.m
+    return mesh('turf', V.tolist(), Fq, pmat(('blade',), gm), None, True)
+def ghat(season='#7f9a48', wet=.0, trees=True, sm=1.0, gr=26):
+    a, b = np.arange(-330, 331, 2.0), np.arange(-330, 420, 2.0); X, Y = np.meshgrid(a, b); Z, = cached(('ghat', 5), lambda: [ghat_h(X, Y).astype(np.float32)]); m = terrain_mat(season=season, cl=30, gr=gr, wet=wet); gridm('gh', X, Y, Z, m); a = np.arange(-2400, 2401, 16.0); X2, Y2 = np.meshgrid(a, a); Z2, = cached(('ghatb', 5), lambda: [(ghat_h(X2, np.clip(Y2, -3000, 700))+np.clip(np.abs(X2)-330, 0, 900)*.12+nz(X2, Y2, 500, 5, 4)*50*np.clip((np.hypot(X2, Y2)-420)/300, 0, 1)).astype(np.float32)]); gridm('gh2', X2, Y2, Z2-2, m, ~((np.abs(X2[:-1,:-1]+8) < 314)&(Y2[:-1,:-1] > -314)&(Y2[:-1,:-1] < 402)))
     A = asphaltm(5, .62, wet); ribbon('gr', GP, -5.4, 5.4, 0, A); ribbon('gc', GP, -.22, -.08, .02, line('#e9c04a')); ribbon('gc', GP, .08, .22, .02, line('#e9c04a')); [ribbon('ge', GP, s*4.9-.08, s*4.9+.08, .02, line()) for s in (-1,1)]; walls(GP, -5.9)
     if trees:
         def pts():
@@ -123,4 +130,4 @@ def plan(L=230, pas=(-60, 20, 100), t=(0,5), cars_=(6, 6), v=20, h=5.2, lit=1.0)
         box('pf', (2*PW,2*Yi+1.6,.3), (p,0,-.13), pbrm('asphalt_04', 5, '#9fcfae', 1, .25, .015, .5, 1.0), None, 0); [box('pw', (.5,2*Yi+1.6,h+.1), (p+s*(PW+.25),0,h/2), concrete('#8fcfa6', 6, 1.2), None, .05) for s in (-1,1)]; area((p,0,h+2.5), 900*lit, '#7dffb0', 4, (p,0,0))
     q_ = np.random.default_rng(3)
     for s, n in zip((-1, 1), cars_):
-        for i in range(n): x = A0+10+(L-20)*(i+q_.uniform(.1, .8))/n; y = s*TX_+(-3.9,0,3.9)[q_.integers(0, 3)]-s*1.5; c = car(COL[q_.integers(0, 8)], ('suv','hatch','sedan')[q_.integers(0, 3)]); d = -s; roll(c, [(t[0], (x-d*v*(t[1]-t[0])/2, y, 0), 0 if d > 0 else PI), (t[1], (x+d*v*(t[1]-t[0])/2, y, 0), 0 if d > 0 else PI)])
+        for i in range(n): x = A0+10+(L-20)*(i+q_.uniform(.1, .8))/n; y = s*TX_+(-3.9,0,3.9)[q_.integers(0, 3)]-s*1.5; c = car(COL[q_.integers(0, 8)], ('suv','hatch','sedan')[q_.integers(0, 3)]); d = s; roll(c, [(t[0], (x-d*v*(t[1]-t[0])/2, y, 0), 0 if d > 0 else PI), (t[1], (x+d*v*(t[1]-t[0])/2, y, 0), 0 if d > 0 else PI)])
