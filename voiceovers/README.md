@@ -17,3 +17,4 @@ voiceovers/<reel-name>/
 | Reel | Brand | Voice | Model | Length | Reel made |
 |---|---|---|---|---|---|
 | `samudra-internet-cable` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 100.7 s | no |
+| `helicopter-kasa-udto` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 114.1 s | no |
