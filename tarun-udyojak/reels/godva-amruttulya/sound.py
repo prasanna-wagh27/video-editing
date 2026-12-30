@@ -2,13 +2,17 @@
 import sys, os, json, subprocess, numpy as np
 from scipy import signal
 D = os.path.dirname(os.path.abspath(__file__)); RL = D+'/..'; sys.path.insert(0, D+'/../../scripts'); import sfx_mix as X
-SJ = json.load(open(D+'/blender/shots.json')); CUT = SJ['cuts']; WD = SJ['words']; DUR = SJ['dur']; SR = 48000; N = round(DUR*SR); db = lambda g: 10**(g/20); rg = np.random.default_rng(5)
+SJ = json.load(open(D+'/blender/shots.json')); CUT = SJ['cuts']; WD = SJ['words']; DUR = SJ['dur']; NV = os.environ.get('NOVO'); MIX = D+('/public/mix_novo.wav' if NV else '/public/mix.wav'); SR = 48000
+if NV: DUR = 105.4; WD = SJ['words'] = [x for x in WD if x[3] != 's45']   # client version without the last voice line
+N = round(DUR*SR); db = lambda g: 10**(g/20); rg = np.random.default_rng(5)
 c = lambda s: CUT[s][0]
 def w(s, t, end=False): r = [x for x in WD if x[3] == s and x[0].strip("',.-‘’").startswith(t)][0]; return r[2 if end else 1]
 def load(p, ch=2): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', str(ch), '-ar', str(SR), '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, ch).astype(np.float64)
 rms = lambda x: np.sqrt(np.mean(x**2))+1e-9
 flt = lambda x, f, k: signal.sosfiltfilt(signal.butter(2, f, k, fs=SR, output='sos'), x, axis=0)
-v = load(D+'/public/vo.wav', 1); vo = np.zeros((N, 2)); vo[:min(N, len(v))] = v[:N]; ref = rms(v[np.abs(v) > .02])
+v = load(D+'/public/vo.wav', 1); vo = np.zeros((N, 2)); vo[:min(N, len(v))] = v[:N]
+if NV: k = int(101.90*SR); vo[k-960:k] *= np.linspace(1, 0, 960)[:, None]; vo[k:] = 0
+ref = rms(v[np.abs(v) > .02])
 bed = np.zeros((N, 2)); hit = np.zeros((N, 2))
 def put(x, a, b, g, off=0, fi=.08, fo=.12):
     n = int((b-a)*SR); y = x[int(off*SR):int(off*SR)+n].copy(); n = len(y); y *= ref/rms(y)*db(g); e = np.minimum(1, np.arange(n)/(fi*SR))*np.minimum(1, (n-np.arange(n))/(fo*SR)); i = int(a*SR); y = y[:N-i]; bed[i:i+len(y)] += y*e[:len(y), None]
@@ -75,4 +79,4 @@ for k, x in (('vo', vo), ('bed', bed), ('hit', hit), ('music', m)): print(k, rou
 sq = lambda x, a, b: 20*np.log10(rms(x[int(a*SR):int(b*SR)])/ref); q = hit+bed+m
 print('non-voice vs speech, loudest 0.25 s:', sorted(((round(float(sq(q, t, t+.25)), 1), round(float(t), 2)) for t in np.arange(0, DUR-.3, .25)), reverse=True)[:10])
 X.write(D+'/public/mix_raw.wav', mix*.5)
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', D+'/public/mix_raw.wav', '-af', 'volume=6dB,loudnorm=I=-14:TP=-1.5:LRA=7:linear=false,alimiter=limit=0.84:level=0', '-ar', '48000', D+'/public/mix.wav'], check=True); os.remove(D+'/public/mix_raw.wav')
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', D+'/public/mix_raw.wav', '-af', 'volume=6dB,loudnorm=I=-14:TP=-1.5:LRA=7:linear=false,alimiter=limit=0.84:level=0', '-ar', '48000', MIX], check=True); os.remove(D+'/public/mix_raw.wav')
