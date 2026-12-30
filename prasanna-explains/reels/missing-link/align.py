@@ -1,9 +1,9 @@
 """force-align script.txt on audio/vo_raw.mp3 (local Whisper) -> public/words.json [[word, start, end, line]...]"""
 import json, os, re, sys, subprocess
 import numpy as np
-H = os.path.dirname(os.path.abspath(__file__)); R = H+'/../..'; sys.path.insert(0, '/home/user/video-editing/outgrid-reels/scripts')
+H = os.path.dirname(os.path.abspath(__file__)); R = H+'/../..'; sys.path.insert(0, R+'/scripts')
 import align_whisper as A
-A.MODEL = '/home/user/video-editing/outgrid-reels/.cache/whisper-small-ct2'; f = H+'/audio/vo_raw.mp3'
+A.MODEL = R+'/.cache/whisper-small-ct2'; f = H+'/audio/vo_raw.mp3'
 SAY = {'१८२': 'एकशे ब्याऐंशी', '६५०': 'सहाशे पन्नास', '२३': 'तेवीस', 'cable-stayed': 'केबल स्टेड', 'bridge': 'ब्रिज', 'waterproofing': 'वॉटरप्रूफिंग', 'membrane': 'मेंब्रेन', 'jet-fan': 'जेट फॅन', 'longitudinal': 'लॉन्जिट्यूडिनल', 'ventilation': 'व्हेंटिलेशन', 'cross-passages': 'क्रॉस पॅसेजेस', 'Missing': 'मिसिंग', 'Link': 'लिंक', 'मुंबई–पुणे': 'मुंबई पुणे', 'दीड-दोन': 'दीड दोन'}
 A.syl = lambda w: max(1, len(re.findall(r'[अ-औक-हॲऑ]', w))-w.count('्'))
 L = [l.replace('—', '— ').split() for l in open(H+'/script.txt').read().strip().split('\n')]
