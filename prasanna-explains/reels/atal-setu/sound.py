@@ -1,4 +1,4 @@
-"""voice + quiet ducked music + a few soft natural sounds -> public/mix.wav (-14 LUFS). The owner wants few effects: six in all, none closer than 18 dB to the voice, no pops, buzzers or risers."""
+"""voice + quiet ducked music + a few soft natural sounds -> public/mix.wav (-14 LUFS). The owner wants few effects: none closer than 18 dB to the voice, no pops, buzzers or risers."""
 import os, sys, subprocess, numpy as np
 from scipy import signal
 D = os.path.dirname(os.path.abspath(__file__)); TU = D+'/../../../tarun-udyojak/reels'; sys.path.insert(0, D+'/../../scripts'); sys.path.insert(0, D)
@@ -16,15 +16,22 @@ def grains(d, k, f, tau):
     for _ in range(k): m = int(rg.uniform(*tau)*SR*6); i = int(rg.uniform(0, d*SR)); y[i:i+m] += rg.normal(size=m)*np.exp(-np.arange(m)/(m/6))*rg.uniform(.15, 1)**2
     return st(flt(y[:int(d*SR)], f, 'band'))
 air = lambda d: st(flt(noise(d), [90, 700], 'band')); rocks = lambda d: grains(d, int(60*d), [90, 1400], (.008, .035)); drops = lambda d: grains(d, int(160*d), [500, 3000], (.004, .014)); rain = load(TU+'/jcb-hisab/audio/rain.mp3')
-put(rocks(e_(6)-c(6)+.3), c(6), e_(6)+.3, -21); put(rain, c(5)+1.2, e_(6)+.3, -23)            # monsoon rockfall
-put(rocks(e_(9)-c(9)), c(9), e_(9), -22)                                                        # the bore
-put(drops(e_(25)-c(24)), c(24), e_(25), -21)                                                    # the leak
-put(air(e_(34)-c(32)), c(32), e_(34), -21, .6, .8)                                              # fans
-put(air(e_(37)-c(37)), c(37), e_(37), -23)                                                      # open road
-for t in (c(13), c(20), c(37)): w = X.LIB['whoosh'](); w = st(np.asarray(w, float)); put(w, max(0, t-.12), max(0, t-.12)+len(w)/SR, -21, .05, .1)
+sea = lambda d: st(flt(noise(d), [70, 900], 'band')*(.62+.38*np.sin(2*np.pi*.16*np.arange(int(d*SR))/SR+1.0)))
+bub = lambda d: grains(d, int(30*d), [120, 900], (.02, .06))
+def hum(d): t = np.arange(int(d*SR))/SR; return st(sum(np.sin(2*np.pi*f*t+f)*g for f, g in ((55, 1), (82.5, .6), (110, .5), (165, .2)))*(1+.15*np.sin(2*np.pi*1.1*t)))+flt(rg.normal(size=(int(d*SR), 2)), [90, 500], 'band')*1.2
+def thud(d=.6): t = np.arange(int(d*SR))/SR; return st(np.sin(2*np.pi*(70*t-22*t**2))*np.exp(-t*9))
+put(sea(c(4)), 0, c(4), -24, .2, .5)                                                            # open sea
+put(bub(e_(5)-c(4)), c(4), e_(5), -23)                                                          # below the surface
+for j in range(4): put(thud(), c(8)+.02+j*.5, c(8)+.62+j*.5, -20, .005, .2)                     # pile hammer
+put(hum(e_(10)-c(9)), c(9), e_(10), -23, .5, .5)                                                # drill rig
+put(sea(e_(16)-c(11)), c(11), e_(16), -25, .6, .6)                                              # ship lane
+put(sea(e_(26)-c(26)), c(26), e_(26), -22, .4, .4)                                              # waves on steel
+put(thud(1.1)+flt(rg.normal(size=(int(1.1*SR), 2)), [35, 160], 'band')*.6, c(27), c(27)+1.1, -20, .05, .4)   # quake
+put(sea(e_(30)-c(30)), c(30), e_(30), -24, .5, .5); put(sea(e_(37)-c(36)), c(36), e_(37), -24, .6, .6)
+for t in (c(4), c(11), c(18), c(26), c(31), c(36)): w = X.LIB['whoosh'](); w = st(np.asarray(w, float)); put(w, max(0, t-.12), max(0, t-.12)+len(w)/SR, -21, .05, .1)
 fx = flt(fx, 4200, 'low')
-# music restarts softly at "but wait a minute", so the 98 s bed never has to be cut in mid-phrase
-g1 = c(23); m = load(TU+'/prasanna-bus/audio/music.mp3'); q = np.zeros((N, 2)); i = int(g1*SR); q[:i] = m[:i]; r = m[:N-i]; q[i:i+len(r)] = r; m = q
+# music restarts softly where the night and salt-water part begins, so the 98 s bed never has to be cut in mid-phrase
+g1 = c(18); m = load(TU+'/prasanna-bus/audio/music.mp3'); q = np.zeros((N, 2)); i = int(g1*SR); q[:i] = m[:i]; r = m[:N-i]; q[i:i+len(r)] = r; m = q
 en = np.sqrt(np.maximum(signal.sosfiltfilt(signal.butter(1, .25, 'low', fs=SR, output='sos'), (m**2).mean(1)), 1e-8)); m *= np.clip(.05/en, .3, 3)[:, None]; m *= ref/rms(m)*db(-19); sp = signal.sosfiltfilt(signal.butter(1, 2.5, 'low', fs=SR, output='sos'), np.abs(vo[:, 0])); duck = np.clip(sp/(ref*.45), 0, 1); m *= (1-.35*duck)[:, None]
 m *= np.interp(T, [0, .12, g1-.7, g1-.05, g1, g1+.8, END-.25, END], [0, 1, 1, 0, 0, 1, 1, 0])[:, None]
 lv = np.sqrt(np.maximum(signal.sosfiltfilt(signal.butter(1, 5, 'low', fs=SR, output='sos'), (fx**2).mean(1)), 1e-12)); fx *= np.minimum(1, ref*db(-18)/lv)[:, None]*(1-.35*duck)[:, None]

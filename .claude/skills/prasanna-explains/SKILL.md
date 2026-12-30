@@ -89,3 +89,10 @@ New reel, in `prasanna-explains/`: `kit/new_reel.sh <name> voice.mp3 script.txt`
 - Dripping water: thin falling streaks with small splashes (`leak()` in `blender/scenes.py`), not spheres.
 - A background job that is killed can leave the newest EXR cut short; `render_all.sh` deletes it before going on.
 - Encode at `-maxrate 5.4M`: 129 s came to 92 MB. GitHub refuses files of 100 MB or more, so lower it for longer reels.
+- Sea, coast and bridge kit (atal-setu): import `reels/atal-setu/blender/sea.py` and `under.py`. `sea()` is a flat plane with drifting wave bump: aerials cost 4 to 7 s a frame. Rendered at 4 samples; the denoiser cleans the glitter.
+- Aerials look like drone footage with sun at 30 to 36 degrees from the side, `HZ()` haze about 11 km (signs are exempt), whitecaps kept rare. Too much haze or whitecaps looked fake first.
+- Low sun: `sunset(th)` turns the sky so the sun stands at angle th from +x. Use it with the camera facing the sun; facing away the same sky is flat.
+- Big floating signs must not cast shadows (they darkened the bridge); `HZ()` switches that off above 60 m.
+- Mesh faces with their own UVs must be wound upwards, or the cleanup flips them and the UVs scramble (foam looked like sticks).
+- Big concept words need the dark band behind them (`#kb` in the overlay) on pale sea or sky.
+- To loop a reel, the last shot ends on the first shot's camera and set, with wave time and boats anchored to the last frame.
