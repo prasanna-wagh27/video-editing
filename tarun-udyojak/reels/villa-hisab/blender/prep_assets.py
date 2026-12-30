@@ -32,7 +32,7 @@ def maps(D):
     for p in P: dx = (x+wx-p[0]+.5) % 1-.5; dy = (y+wy-p[1]+.5) % 1-.5; dd.append(np.sqrt(dx*dx+dy*dy))
     dd = np.sort(np.stack(dd), 0)[:2]; e = (dd[1]-dd[0]); ca = np.exp(-e/.012)*.75+np.exp(-e/.045)*.35; cv2.imwrite(f'{A}/caustic.png', np.clip(ca*230, 0, 255).astype(np.uint8))
     # skies: the sun disc is clipped (a lamp does its work, no fireflies) and turned to where our lamp stands
-    for out, src, az, sat, gain in (('day', 'qwantani_late_afternoon_puresky', 222, 1.75, 1.75), ('dusk', 'belfast_sunset_puresky', 318, 1.7, .52), ('hot', 'kloofendal_43d_clear_puresky', 208, .95, 2.4)):
+    for out, src, az, sat, gain in (('day', 'qwantani_late_afternoon_puresky', 222, 1.75, 1.75), ('dusk', 'belfast_sunset_puresky', 318, 1.9, .33), ('hot', 'kloofendal_43d_clear_puresky', 208, .95, 2.4)):
         im = cv2.imread(f'{D}/{src}/{src}_2k.hdr', -1); h, wd = im.shape[:2]; k = np.unravel_index(im.sum(-1).argmax(), (h, wd))[1]/wd; ang = np.arctan2(np.cos(np.radians(az)), np.sin(np.radians(az))); u = (-ang/(2*np.pi)+.5) % 1; im = np.roll(im, int(round((u-k)*wd)), 1); l = im.mean(-1, keepdims=True); im = np.clip(l+(im-l)*sat, 0, None)*gain; im = np.minimum(im, 7.0); im[h//2+6:] = im[h//2-8:h//2-6].mean(0)*.55; wexr(f'{A}/sky_{out}.exr', im[..., ::-1])
     frond()
 def frond():
