@@ -42,7 +42,7 @@ def built(ts, t0, t1, p=.42):
         if i < 16: [dust((x+ox,oy,1.5), t-.36, 11, 4, '#e6ecec', .9, i*3+int(ox)+9, .65, .55) for ox, oy in ((0,-BY-4),(0,BY+4))]
 def s01(a, b):   # hook: from the air, the road shoots out over open sea
     day(); world((a, b)); n0 = 6; T0_, T1 = a+.10, tm(1,'सरळ')+.25; built(lambda i: None if i < n0 else T0_+(T1-T0_)*((i-n0)/(NSEG-n0))**.62, a, b); boats01(a, b)
-    sign([('शिवडी',1.0,WHITE)], 92, (110,75,62), -1.25, AMBER, t=tm(1,'शिवडीपासून')-.1, out=tm(1,'समुद्रावर')); sign([('न्हावा-शेवा',1.0,WHITE)], 760, (5200,-300,430), -PI/2, AMBER, t=tm(1,'न्हावा')-.1)
+    sign([('शिवडी',1.0,WHITE)], 92, (210,70,70), -1.2, AMBER, t=tm(1,'शिवडीपासून')-.1, out=tm(1,'न्हावा')-.25); sign([('न्हावा-शेवा',1.0,WHITE)], 760, (5200,-300,430), -PI/2, AMBER, t=tm(1,'न्हावा')-.1)
     face_cam_later(); HZ(); cam([(a, *C0), (a+(b-a)*.45, (-120,-105,80), (620,8,-10)), (b, (640,-96,70), (1750,8,0))], 26, 16); far()
 def br(x0, x1, near=(-300, 1500), on=0.0, z=DZ, piers=True):
     for x in np.arange(x0, x1-.1, 50):
@@ -51,12 +51,18 @@ def br(x0, x1, near=(-300, 1500), on=0.0, z=DZ, piers=True):
 def fly(ks, lens=26, f=16): face_cam_later(); cam(ks, lens, f); far()
 def ride(p, v, a, b): return tuple(p[i]+v[i]*(b-a) for i in range(3))
 CB = YF
+def chase(a, b, v, K, lens=25):
+    """camera that keeps pace with a car: K = [(u, pos, target)] relative to a point moving at v along +x; dense keys, so easing never runs it into the car"""
+    g = lambda i, u: tuple(np.array(K[i][1])*(1-u)+np.array(K[i+1][1])*u)+tuple(np.array(K[i][2])*(1-u)+np.array(K[i+1][2])*u); Q = []
+    for t in np.arange(a, b+.15, .1):
+        u = min(1, (t-a)/(b-a)); i = max(j for j in range(len(K)-1) if K[j][0] <= u); w = float(ss(u, K[i][0], K[i+1][0])); q = g(i, w); d = v*(t-a); Q.append((t, (q[0]+d,q[1],q[2]), (q[3]+d,q[4],q[5])))
+    fly(Q, lens)
 def s02(a, b):   # 22 km
     day(sun=(34,215)); world((a, b), land=False); br(-700, 7600, (-200, 1500)); flow_cars(26, a, b, (0, 900), 28, seed=2); boat((420,150,0), .3, a, b, 4, 1, 1); boat((900,420,0), 2.6, a, b, 4, 1, 2)
     sign([('२२ किमी',1.0,AMBER)], 330, (1150,-60,175), -PI/2-.42, AMBER, t=tm(1,'बावीस')-.05); HZ(); fly([(a, (120,120,46), (760,-30,38)), (b, (330,190,84), (1000,-40,38))], 28)
 def s03(a, b):   # cars at 100
     day(); sea((a, b)); far_hills(3800); br(-300, 3400, (-100, 700)); v = 30; c = drive('#c8281c', 'suv', a, b, 0, 1, v); flow_cars(26, a, b, (60, 520), 28, seed=5, clear=(-40, 45, 1)); drive('#e9ebec', 'sedan', a, b, 24, 2, 27); drive('#2f4d74', 'hatch', a, b, 40, 0, 33)
-    sign([('१००',1.0,WHITE),('किमी/तास',.40,AMBER)], 2.5, (0,0,3.3), -PI/2, AMBER, c[0], t=tm(1,'शंभरच्या')-.1); HZ(); y = LN[1][1]; d = v*(b-a); fly([(a, (-13,y+3.0,DZ+1.3), (14,y,DZ+2.1)), (b, (-11+d,y-1.6,DZ+1.9), (20+d,y+.6,DZ+2.3))], 24)
+    sign([('१००',1.0,WHITE),('किमी/तास',.40,AMBER)], 2.5, (0,0,3.3), -PI/2, AMBER, c[0], t=tm(1,'शंभरच्या')-.1); HZ(); y = LN[1][1]; chase(a, b, v, [(0, (-13,y+3.0,DZ+1.3), (14,y,DZ+2.1)), (1, (-11,y-1.6,DZ+1.9), (20,y+.6,DZ+2.3))], 24)
 def s04(a, b):   # below the sea there is only mud
     day(); strata((a, b)); boat((-16,14,0), .15, a, b, 2.5, 1.2, 1); t0 = tm(2,'खोलवर'); o = boulders([(0,0,0)], [3.4], rockm('#8d857a', '#4d463e'), 5)[0]; keys(o, 'location', [(t0-.55, (9,YF-1.2,13)), (t0-.3, (9,YF-1.2,8)), (t0, (9,YF-1.2,-1)), (t0+.45, (9,YF-1.2,-9)), (t0+1.0, (9,YF-1.2,-17)), (b+.1, (9,YF-1.2,-24))]); keys(o, 'rotation_euler', [(t0-.6, (0,0,0)), (b, (.5,1.6,.3))])
     dust((9,YF,.3), t0, 4, 6, '#e9efee', .8, 3, .8, 1.3); dust((9,YF-1.5,-9), t0+.45, 4.0, 5, '#7d7365', 1.1, 4, .5, .5); sign([('मऊ चिखल',1.0,WHITE)], 12.5, (-5,YF-3,-22.5), 0, AMBER, t=tm(2,'मऊ')-.05); sign([('समुद्र',1.0,WHITE)], 8.5, (-9,YF-2,-4.6), 0, '#4fb4e6', t=a+.5); HZ()
@@ -189,7 +195,7 @@ def s29(a, b):   # the deck floats on bearings
 def s30(a, b):   # a hundred years
     sunset(34); sea((a, b), chop=.8); far_hills(4200); nav(n=14); flow_cars(16, a, b, (-60, 200), 26, NZ, 6); sign([('१०० वर्षं',1.0,AMBER)], 86, (30,0,92), -.55, AMBER, t=tm(5,'शंभर')-.05); HZ(6500, '#e6b184', .95, .86); fly([(a, (-250,-215,18), (20,0,34)), (b, (-215,-240,30), (20,0,42))], 26)
 def s31(a, b):   # drive across at 100
-    day(); sea((a, b)); far_hills(3600); v = 34; nav(n=20); c = drive('#c8281c', 'suv', a, b, -90, 1, v, NZ); flow_cars(22, a, b, (-60, 240), 30, NZ, 12, clear=(-120, -62, 1)); HZ(); d = v*(b-a); y = LN[1][1]; ship(a, b, (10,-150,0), PI/2, 9); fly([(a, (-128,-30,NZ+26), (-70,y-2,NZ-2)), (a+(b-a)*.55, (-116+d*.55,y-12,NZ+11), (-86+d*.55,y,NZ+1)), (b, (-105+d,y-2.0,NZ+3.0), (-84+d,y-.3,NZ+1.8))], 25)
+    day(); sea((a, b)); far_hills(3600); v = 34; nav(n=20); c = drive('#c8281c', 'suv', a, b, -90, 1, v, NZ); flow_cars(22, a, b, (-60, 240), 30, NZ, 12, clear=(-120, -62, 1)); HZ(); d = v*(b-a); y = LN[1][1]; ship(a, b, (10,-150,0), PI/2, 9); chase(a, b, v, [(0, (-128,-30,NZ+26), (-70,y-2,NZ-2)), (.55, (-116,y-12,NZ+11), (-86,y,NZ+1)), (1, (-105,y-2.0,NZ+3.0), (-84,y-.3,NZ+1.8))])
 def queue(a, b, n=7, seed=4):
     r = np.random.default_rng(seed); K = ('suv','hatch','sedan')
     for l, y in enumerate(TL):
