@@ -96,3 +96,5 @@ New reel, in `prasanna-explains/`: `kit/new_reel.sh <name> voice.mp3 script.txt`
 - Mesh faces with their own UVs must be wound upwards, or the cleanup flips them and the UVs scramble (foam looked like sticks).
 - Big concept words need the dark band behind them (`#kb` in the overlay) on pale sea or sky.
 - To loop a reel, the last shot ends on the first shot's camera and set, with wave time and boats anchored to the last frame.
+
+**Sky flicker (found on atal-setu):** `grade.py` can guess the sky's movement wrongly, so clouds jump in every second frame. Still sheets do not show it: always look at 9 consecutive frames of shots with a lot of sky. Repair with `SHOTS=<reel>/blender/shots.json python3 kit/steady.py <work> <shots>` (writes `fixed/`, which atal-setu's `assemble.sh` prefers over `clips/`). For big things that drop in fast or move past the camera, first render the real in-between frames: `scenes.py <shot> render <work>/exr/<shot> 720 1280 4 <first> <last> 2` with an even first frame.
