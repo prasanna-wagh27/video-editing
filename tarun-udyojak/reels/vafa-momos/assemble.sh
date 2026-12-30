@@ -1,0 +1,10 @@
+#!/bin/bash
+# graded clips + subtitles + mix.wav -> final mp4. The subtitle PNGs are made in chunks and packed as lossless rgb + alpha videos, so little disk is used.
+# usage: assemble.sh <clips_dir> <out.mp4>
+set -euo pipefail; D=$(dirname "$(readlink -f "$0")"); C=$(readlink -f $1); W=$C/../ovt; mkdir -p $W "$(dirname "$2")"; L=$W/clips.txt; for i in $(seq -w 1 44); do echo "file '$C/s$i.mp4'"; done > $L
+DUR=$(python3 -c "import json;print(json.load(open('$D/blender/shots.json'))['dur'])"); N=$(python3 -c "print(round($DUR*30))"); S=230; rm -f $W/rgb.txt $W/a.txt
+chunk(){ a=$1; b=$((a+S)); [ $b -gt $N ] && b=$N; k=$(printf %05d $a); [ -f $W/a_$k.mkv ] && return; mkdir -p $W/p$k; node $D/overlay/render.cjs $W/p$k $a $b
+  ffmpeg -v error -y -framerate 30 -start_number $a -i $W/p$k/f_%05d.png -filter_complex "[0:v]format=rgba,split[x][y];[y]alphaextract[al];[x]format=gbrp[c]" -map "[c]" -c:v libx264rgb -preset veryfast -qp 0 $W/rgb_$k.mkv -map "[al]" -c:v ffv1 -pix_fmt gray $W/t_$k.mkv; mv $W/t_$k.mkv $W/a_$k.mkv; rm -r $W/p$k; }
+for a in $(seq 0 $((S*4)) $((N-1))); do for j in 0 1 2 3; do x=$((a+j*S)); [ $x -lt $N ] && chunk $x & done; wait; done
+for a in $(seq 0 $S $((N-1))); do k=$(printf %05d $a); echo "file '$W/rgb_$k.mkv'" >> $W/rgb.txt; echo "file '$W/a_$k.mkv'" >> $W/a.txt; done
+ffmpeg -v error -y -f concat -safe 0 -i $L -f concat -safe 0 -i $W/rgb.txt -f concat -safe 0 -i $W/a.txt -i $D/public/mix.wav -filter_complex "[0:v]format=gbrp[b];[1:v]format=gbrp[c];[2:v]format=gray[a];[c][a]alphamerge[o];[b][o]overlay=format=gbrp:shortest=0:eof_action=pass,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]" -map "[v]" -map 3:a -c:v libx264 -preset medium -crf 20 -maxrate 5M -bufsize 10M -profile:v high -level 4.2 -g 60 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 256k -ar 48000 -movflags +faststart -t $DUR "$2"; ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration -of compact "$2"

@@ -31,6 +31,10 @@ reels/vadapav-brand/public/vo.wav
 reels/vadapav-brand/public/mix.wav
 reels/vadapav-brand/blender/tex/*
 !reels/vadapav-brand/blender/tex/still0_0.png
+reels/vafa-momos/public/vo.wav
+reels/vafa-momos/public/mix.wav
+reels/vafa-momos/blender/tex/*
+!reels/vafa-momos/blender/tex/still0_0.png
 reels/prasanna-bus/overlay/.hyperframes/
 reels/prasanna-bus/overlay/pv/
 reels/taja-dairy/blender/assets/crown/
