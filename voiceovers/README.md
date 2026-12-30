@@ -5,7 +5,8 @@ All ElevenLabs voiceovers for the reels, one folder per reel:
 ```
 voiceovers/<reel-name>/
   script.txt   the exact text that was spoken
-  vo.mp3       the chosen take
+  vo.mp3       the final voiceover, pauses trimmed and pace set: use this one
+  vo_raw.mp3   the same take as it came from ElevenLabs, to change the pace without paying again
   vo_b.mp3     another take, only if one was made
 ```
 
@@ -15,3 +16,4 @@ voiceovers/<reel-name>/
 
 | Reel | Brand | Voice | Model | Length | Reel made |
 |---|---|---|---|---|---|
+| `samudra-internet-cable` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 100.7 s | no |
