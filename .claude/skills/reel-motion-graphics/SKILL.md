@@ -381,3 +381,4 @@ For **Tarun Udyojak** "if I built a brand for X" reels: a tiny shop, giant food 
 - Client material: the logo is a decal on the cup (`on_cup`), real pack artwork on `pouch()`, phone numbers in a WhatsApp panel and on the end card. Keep the client's red for their own shots.
 - Liquid splash: run `blender/prep_splash.py` first (its output is not in git).
 - Render: 720x1280, 6 spp, about 4.6 s per frame, so 3,242 frames took 4 h in two runs. `blender/allstills.sh` makes stills of all shots in about 90 s; `clipsheet.py` shows finished clips with their subtitles.
+- Client versions: `END_V=novo NO_WM=1 node overlay/render.cjs …` (no end tagline, no corner name), `NOVO=1 python3 sound.py` (last voice line cut), `blender/untag_all.sh <work>` (removes the name from props by re-rendering only small patches into the saved EXRs: about 10 min, not hours). Keep the EXRs until the client has approved.
