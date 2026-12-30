@@ -156,10 +156,10 @@ def lampset(X, wide, e=1.0, ys=(-1,1), cone=True):
     for x in X:
         for s in ys:
             y = s*(BY+BW/2-.3); p = (x, y-s*2.4, DZ+10.2)
-            if wide: lamp_spot(p, (x, y+s*7, 0), 52000*e, 110, '#ffe2b0', .6); cone and s < 0 and beam(p, (x, y-6, .2), 15, a=.016)
+            if wide: lamp_spot(p, (x, y+s*7, 0), 52000*e, 110, '#ffe2b0', .6); cone and s < 0 and beam(p, (x, y-6, .2), 15, a=.034)
             else: lamp_spot(p, (x, y-s*6.0, DZ), 15000*e, 78, '#ffe2b0', .5); cone and beam(p, (x, y-s*5.4, DZ+.1), 6.4, a=.03)
 def s21(a, b):   # bright lamps spill into the water
-    night(.12); strata((a, b), night=True, chop=.5); bay(-100, 4, on=1.0); lampset((-37.5,-12.5,12.5,37.5), True); fishes(a, b, 60, (-22,22), (-8.4,-1.6)); [light('AREA', (x,-16,2), 900, '#ffe2b0', 9, (x,YF,-8)) for x in (-14,14)]; HZ(9000, '#101a2c', .6, .8); fly([(a, (-14,-50,14), (0,0,7)), (a+1.4, (-6,-36,1), (0,0,0)), (b, (0,-29,-3), (0,0,-3.5))], 26)
+    night(.12); strata((a, b), night=True, chop=.5); bay(-100, 4, on=1.0); lampset((-37.5,-12.5,12.5,37.5), True); fishes(a, b, 60, (-22,22), (-6.2,-1.6)); [setattr(light('AREA', (x,-16,2), 1500, '#ffe2b0', 9, (x,YF,-8)), 'visible_glossy', False) for x in (-14,14)]; HZ(9000, '#101a2c', .6, .8); fly([(a, (-14,-50,14), (0,0,7)), (a+1.4, (-6,-36,1), (0,0,0)), (b, (0,-29,-3), (0,0,-3.5))], 26)
 def s22(a, b):   # six kilometres of barriers
     day(sun=(36,200)); sea((a, b)); br(-600, 6400, (-200, 700)); barc(620, 700); t0, t1 = tm(4,'दोन्ही')-.3, tm(4,'लावल्या')+.1; barriers(-400, 5600, lambda i: t0+(t1-t0)*(i/120)**.6); flow_cars(24, a, b, (0, 420), 27, seed=8); sign([('६ किमी',1.0,AMBER)], 150, (640,20,105), -PI/2+.42, AMBER, t=tm(4,'सहा')-.05); HZ(); fly([(a, (-60,-62,54), (260,10,15)), (b, (80,-46,38), (330,10,16))], 26)
 def s23(a, b):   # they stop sound and hide the view
