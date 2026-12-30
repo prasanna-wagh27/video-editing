@@ -169,8 +169,13 @@ def s27(a, b):   # five gates drop into the middle
     for i, g in enumerate((G[2], G[1], G[3], G[0], G[4])): p = tuple(g.location); t = t0+(t1-t0)*i/4.5; keys(g, 'location', [(t-.05, (p[0],p[1],p[2]+58)), (t+.42, p)]); vis(g, [(a-9, False), (t-.05, True)])
     sign([('दरवाजे',1.0,WHITE)], 30, (0,-22,45), 0, AMBER, t=tm(7,'दरवाजे')-.1); HZ(); fly([(a, (46,-132,50), (0,-6,21)), (b, (26,-104,42), (0,-6,22))], 26)
 def lift(G, t0, t1, r=.50): [keys(g, 'rotation_euler', [(t0+i*.06, (0,0,0)), (t1+i*.06, (r,0,0))]) for i, g in enumerate(G)]
+def front_drops(vf, t, n=170, s=.09, seed=4):
+    """spray that rides on the running water front of every bay"""
+    P = np.array([(-2.6,22.3)]+OG[2:]); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; r = np.random.default_rng(seed); N_ = n*len(BAYS); x = np.repeat(BAYS, n)+r.uniform(-5, 5, N_); ph = r.uniform(0, .5, N_); off = r.normal(-1.2, 1.1, N_); vz = r.uniform(.8, 3.4, N_); sz = s*r.lognormal(-.3, .45, N_)*.42; Vb, Fb = ico(1); o = merged('drops', Vb, Fb, TRS(np.zeros((N_, 3)), sz), simple('#f2f7f7', .25, name='drp', emit='#f2f7f7', es=.10)); o.visible_shadow = False
+    def up(q): u = (q-t[0]+ph) % .5; w = np.interp(q, *zip(*vf))-.6+off; k = sz*np.clip(w*2, 0, 1)*np.clip(u*12, 0, 1)*np.clip((.5-u)*8, 0, 1); c = np.stack([x, np.interp(w, d, P[:, 0])-.25-u*1.2, np.interp(w, d, P[:, 1])+.25+vz*u-4.9*u*u], 1); setco(o, (c[:, None]+Vb[None]*k[:, None, None]).reshape(-1, 3))
+    on_frame(up); up(t[0]); return o
 def s28(a, b):   # they lift, water starts
-    e, G = damday((a, b)); lift(G, a+.1, b+.4); bays_water((a, b), 14, vf=[(a, -6), (a+.35, -4), (b, 24), (b+1, 60)]); chop_drops((0,-10,19.5), (0,-9,1), (a+.4, b), 500, .18, 5, life=.9, sp=(1,2,1), spread=(4.2,.8,.3)); HZ(); fly([(a, (10,-46,33), (0,-8,24)), (b, (7,-40,30), (0,-9,23))], 26)
+    vf = [(a-1, -3), (a+.12, -1), (b, 25), (b+1, 60)]; e, G = damday((a, b)); lift(G, a-.25, b+.3); bays_water((a, b), 14, vf=vf); front_drops(vf, (a, b)); HZ(); fly([(a, (10,-46,33), (0,-8,24)), (b, (7,-40,30), (0,-9,23))], 26)
 def pour(t, basin=False, sky=None, gates=.5, v=17, trees=1.0, mistn=20, op=.40, tr=True):
     e, G = damday(t, gates, basin, sky=sky, trees=trees); bays_water(t, v)
     if basin: churn(-HW+.6, HW-.6, -96, -30, TAIL, t, 1.5, (.55, 1.2), v=6, prof=lambda S: 2.4*np.exp(-((S-16)/9)**2)-1.2*np.clip(1-S/6, 0, 1)); churn(-34, 34, -230, -80, TAIL, t, .35, (.05, .55), v=4, body=.45); mist((-30, 30), (-58, -38), (2, 6), t, mistn//2, (6, 11), op*.8)

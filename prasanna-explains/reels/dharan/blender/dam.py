@@ -105,13 +105,14 @@ def foamm(t, v=0.0, op=1.0, tint='#eef3f2', c='#7fa3a2', key=0, vf=None, stretch
     if vf:
         q = n.add('Value')
         for tt, x in vf: q.outputs[0].default_value = x; q.outputs[0].keyframe_insert('default_value', frame=F(tt))
-        al = n.math('MULTIPLY', al, n.math('LESS_THAN', n.math('ADD', s.outputs[1], n.math('MULTIPLY', a, 9.0)), n.math('ADD', q.outputs[0], 3.0)))
+        al = n.math('MULTIPLY', al, n.ramp(n.math('ADD', .5, n.math('MULTIPLY', .16, n.math('SUBTRACT', n.math('ADD', q.outputs[0], 5.0), n.math('ADD', s.outputs[1], n.math('ADD', n.math('MULTIPLY', a, 6.0), n.math('MULTIPLY', d2, 7.0)))))), .45, .75))
     lin(n); n.p(Base_Color=n.mix(w, srgb(c), srgb(tint)), Roughness=n.math('ADD', .18, n.math('MULTIPLY', w, .55)), Specular_IOR_Level=.4, Alpha=al, Subsurface_Weight=0.0); n.bump(d2, 1.0, .9); return n.m
 def sheet(path, x0, x1, t, v=17.0, th=.45, m=None, amp=.22, nx=None, fan=0.0, alpha=None, vf=None, seed=0, ds=.7, **k):
     """water running down the polyline path [(y, z)] between x0 and x1; the surface really moves"""
     P = np.array(path, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; L = d[-1]; ns = int(L/ds)+1; s = np.linspace(0, L, ns); y, z = np.interp(s, d, P[:, 0]), np.interp(s, d, P[:, 1]); T_ = np.gradient(np.stack([y, z], 1), axis=0); T_ /= np.linalg.norm(T_, axis=1, keepdims=True); ny, nz_ = T_[:, 1], -T_[:, 0]; sg = np.where(nz_ < 0, -1, 1); ny, nz_ = ny*sg, nz_*sg; nx = nx or max(8, int((x1-x0)/.8)); u = np.linspace(x0, x1, nx)
     U, S = np.meshgrid(u, s); Yb, Zb = np.repeat(y[:, None], nx, 1), np.repeat(z[:, None], nx, 1); X = (x0+x1)/2+(U-(x0+x1)/2)*(1+fan*S/L); e = np.minimum(U-x0, x1-U)/max(1.0, (x1-x0)*.05); al = np.clip(e, 0, 1) if alpha is None else alpha(U, S, L); me = m or foamm(t, v, vf=vf, **k); o = gridm('sheet', X, Yb, Zb, me); lay = o.data.uv_layers.new(); li = np.empty(len(o.data.loops), np.int32); o.data.loops.foreach_get('vertex_index', li); lay.data.foreach_set('uv', np.stack([U.ravel()[li], S.ravel()[li]], 1).astype(np.float32).ravel()); o['uvok'] = 1; at = o.data.attributes.new('al', 'FLOAT', 'POINT'); at.data.foreach_set('value', al.astype(np.float32).ravel()); gr = np.clip(S/6, .15, 1)
-    def up(q): h = th+amp*gr*(nsamp(U*1.0+seed*7, (S-v*(q-t[0]))*.42, 24)+.5*nsamp(U*1.3+seed*3, (S-v*1.05*(q-t[0]))*.6, 11)); h = np.maximum(h, .03); setco(o, np.stack([X, Yb+ny[:, None]*h, Zb+nz_[:, None]*h], -1))
+    def up(q): h = th+amp*gr*(nsamp(U*1.0+seed*7, (S-v*(q-t[0]))*.42, 24)+.5*nsamp(U*1.3+seed*3, (S-v*1.05*(q-t[0]))*.6, 11)); h = h if vf is None else h*np.clip((np.interp(q, *zip(*vf))+.5-S)/7, .05, 1); h = np.maximum(h, .03); setco(o, np.stack([X, Yb+ny[:, None]*h, Zb+nz_[:, None]*h], -1))
+    if vf: o.visible_shadow = False   # a thin front must not throw a black gap on the concrete
     on_frame(up); up(t[0]); return o
 def churn(x0, x1, y0, y1, z, t, amp=.6, fade=(.25, .6), v=5.0, d=.9, body=.55, op=1.0, grow=None, prof=None, solid=False, **k):
     """boiling foam where water lands: strongest at y1 (the dam side), calm at y0"""
