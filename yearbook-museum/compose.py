@@ -2,7 +2,7 @@
 import sys, os, subprocess, numpy as np, cv2
 import shots; from PIL import Image, ImageDraw, ImageFont
 Y = os.environ['YB']; out = sys.argv[1]; W, H = 1080, 1920; C = shots._cuts(); N = [n for n, _ in shots.L]; F0 = {n: round(C[n][0]*30) for n in N}; TOT = round(shots.END*30); HERE = os.path.dirname(os.path.abspath(__file__))
-TXT = {'w_snow': ('Manali', 'Himachal'), 'w_golden': ('Golden Temple', 'Amritsar'), 'w_temple': ('Ganpatipule', None), 'w_kayak': ('Konkan', None), 'w_wheel': ('Random moments', 'the best ones')}
+TXT = {'w_garden': ('February', None), 'w_snow': ('Manali', 'Himachal'), 'w_golden': ('Golden Temple', 'Amritsar'), 'w_temple': ('Ganpatipule', None), 'w_kayak': ('Konkan', None), 'w_wheel': ('Random moments', 'the best ones')}
 def label(a, b):
     im = Image.new('L', (W, 420), 0); d = ImageDraw.Draw(im); f = ImageFont.truetype(HERE+'/fonts/GreatVibes.ttf', 150); d.text((W/2, 170), a, 255, f, anchor='mm')
     if b: d.text((W/2, 312), b, 255, ImageFont.truetype(HERE+'/fonts/Cormorant-600.ttf', 70), anchor='mm')

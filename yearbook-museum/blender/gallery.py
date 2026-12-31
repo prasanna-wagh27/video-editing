@@ -1,7 +1,7 @@
 """every shot inside the museum"""
 from worlds import *
 import museum as M
-ORDER = [('cake','Birthday'),('deodar','Himachal'),('snow','Manali'),('boat','Himachal'),('rapids','Himachal'),('golden','Amritsar'),('temple','Ganpatipule'),('kayak','Konkan'),('wheel','Random moments'),('roses','Roses'),('lights','Random moments'),('wedding','Random moments')]
+ORDER = [('cake','Birthday'),('deodar','Himachal'),('snow','Manali'),('boat','Himachal'),('rapids','Himachal'),('golden','Amritsar'),('temple','Ganpatipule'),('kayak','Konkan'),('wheel','Random moments'),('roses','Roses'),('lights','Random moments'),('wedding','February')]
 SIDE = [(i//2, -1 if i % 2 else 1, n, t, '2026') for i, (n, t) in enumerate(ORDER)]
 def dark(c='#141a30', k=.35): w = D.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = srgb(c); b.inputs[1].default_value = k
 def full(bays=6): L = M.hall(bays, SIDE[:bays*2], 'hug', ('Our Year', '2026')); [M.rope((s*2.75, y, 0), (s*2.75, y+1.7, 0)) for s in (-1, 1) for y in (6.0, 15.2)]; return L
@@ -12,7 +12,7 @@ def push(name):
     T = DUR[0]; dark(); k = [n for n, _ in ORDER].index(name); s = 1 if k % 2 == 0 else -1; a = max(0, k-2); a -= a % 2; sub = [(i-1, sd, n, t, u) for i, sd, n, t, u in [(j//2-a//2+1, -1 if j % 2 else 1, *ORDER[j], '2026') for j in range(a, min(len(ORDER), a+6))]]; M.hall(3, sub, None); b = (k-a)//2; y = (b+.5)*M.BAY; h = 1.45 if name in ('wheel',) else 1.95; ln = 28; end = .93*h*ln/36
     M.rope((s*2.75, y-1.0 if name != 'boat' else y-1.0, -.0), (s*2.75, y+1.0, 0)) if False else None
     X = s*(M.HW-.03); y1 = y+(s*.13 if name == 'wheel' else 0); camk([(0, (X-s*4.6, y-2.6, 1.95), (X-s*.4, y+.25, 2.6)), (T*.45, (X-s*2.9, y-.9, 2.45), (X, y+.02, 2.74)), (T, (X-s*end, y1, 2.75), (X, y1, 2.75))], ln, 3.2, e=lin)
-for _n in ('cake', 'deodar', 'snow', 'boat', 'rapids', 'golden', 'temple', 'kayak', 'wheel'): globals()['p_'+_n] = (lambda n: lambda: push(n))(_n)
+for _n in ('cake', 'deodar', 'snow', 'boat', 'rapids', 'golden', 'temple', 'kayak', 'wheel', 'wedding'): globals()['p_'+_n] = (lambda n: lambda: push(n))(_n)
 # ------------------------------------------------------------------ the doors
 def doors():
     T = DUR[0]; dark('#1b2444', .5); L = full(4); g = gold('#e0ac4c', .2); st = plain('#e6dcc8', .6); wood = scan('herringbone_parquet', 1.4, '#6a3420', .4, .35, coat=.4, val=.9); y0 = -1.6; W, H_ = 1.55, 4.7

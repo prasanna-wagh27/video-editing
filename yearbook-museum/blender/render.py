@@ -3,7 +3,7 @@ import sys, os, time, json, pickle; sys.path[:0] = [os.path.dirname(os.path.absp
 from anim import *; import shots, importlib
 def make(n):
     a, b = shots.cuts()[n]; DUR[0] = b-a; reset(); info = {}
-    for m in ('worlds', 'worlds2', 'worlds3', 'gallery'):
+    for m in ('worlds', 'worlds2', 'worlds3', 'worlds4', 'gallery'):
         if os.path.exists(f'{HERE}/{m}.py'):
             M = importlib.import_module(m)
             if hasattr(M, n): info = getattr(M, n)() or {}; break
