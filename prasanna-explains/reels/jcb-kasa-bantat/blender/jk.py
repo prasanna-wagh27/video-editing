@@ -60,7 +60,7 @@ def starts(*p): return [o for o in D().objects if o.name.startswith(p)]
 def machine(load=True, back=True, stab=True, base='jcb', dust=.26, swing=False, op=None, lights=0.0, plate='MH 12 PE 3399', cabk=True):
     """the backhoe loader; base='tractor' puts the same rear assembly on the red tractor"""
     r = jcb.build(dust=dust, plate=plate, operator=True, lights=lights, baked=False); B = r['body']; C.view_layer.update()
-    if base == 'jcb': label('प्रतीक्षा अर्थमूव्हर्स', .115, (.748,0,2.60), (PI/2-.08,0,PI/2), '#fff7e0', B, bg='#a3141d', pad=(1.6,.30), rad=.12); label('प्रतीक्षा अर्थमूव्हर्स', .095, (-.700,0,2.61), (PI/2+.03,0,-PI/2), '#fff7e0', B, bg='#a3141d', pad=(1.6,.30), rad=.12)
+    if base == 'jcb': label('प्रतिक्षा अर्थमूव्हर्स', .115, (.748,0,2.60), (PI/2-.08,0,PI/2), '#fff7e0', B, bg='#a3141d', pad=(1.6,.30), rad=.12); label('प्रतिक्षा अर्थमूव्हर्स', .095, (-.700,0,2.61), (PI/2+.03,0,-PI/2), '#fff7e0', B, bg='#a3141d', pad=(1.6,.30), rad=.12)
     HD = lambda *k: [r.__setitem__(q, empty('gone')) for q in k]
     if not load or base != 'jcb': drop_tree([r['loader']]+starts('tower','lift','tilt')); HD('loader','bucket')
     if not back: drop_tree([r['slew']]); HD('slew','boom','dipper','bbucket')
