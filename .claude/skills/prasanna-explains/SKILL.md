@@ -88,4 +88,6 @@ New reel, in `prasanna-explains/`: `kit/new_reel.sh <name> voice.mp3 script.txt`
 - Smoke and haze puffs turn into a hard black blob when `transparent_max_bounces` is low: use 200 in those shots.
 - Dripping water: thin falling streaks with small splashes (`leak()` in `blender/scenes.py`), not spheres.
 - A background job that is killed can leave the newest EXR cut short; `render_all.sh` deletes it before going on.
+- Fast camera tilt against the sky makes in-between frames jump: put those shots in `FAST`, and run `python3 kit/jitter.py <work>/clips` before assembling.
+- Close-ups of a turning rotor: choose speed and start angle so no blade crosses the lens.
 - Encode at `-maxrate 5.4M`: 129 s came to 92 MB. GitHub refuses files of 100 MB or more, so lower it for longer reels.
