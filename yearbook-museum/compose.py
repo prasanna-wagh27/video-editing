@@ -32,7 +32,7 @@ for j, n in enumerate(N):
             else: g = 0
             f = p*(1-t)+f*t+g
         if n in LB:
-            a, s = LB[n]; q = i/30; v = float(e(np.clip((q-.25)/.5, 0, 1))*e(np.clip((L/30-q-.05)/.35, 0, 1))); y = 1290; R = f[y:y+420]; R = R*(1-s[..., None]*v*.8); f[y:y+420] = R*(1-a[..., None]*v)+np.array([214, 240, 255], np.float32)*a[..., None]*v
+            a, s = LB[n]; q = i/30; v = float(e(np.clip((q-.25)/.5, 0, 1))*e(np.clip((L/30-q-.05)/.35, 0, 1))); y = 1385 if n == 'w_cake' else 1290; R = f[y:y+420]; R = R*(1-s[..., None]*v*.8); f[y:y+420] = R*(1-a[..., None]*v)+np.array([214, 240, 255], np.float32)*a[..., None]*v
         k = F0[n]+i; b = min(1, (k+1)/12)*min(1, (TOT-k)/24); ff.stdin.write((np.clip(f*b, 0, 255)+.5).clip(0, 255).astype(np.uint8).tobytes())
     prev = (c, L)
 ff.stdin.close(); ff.wait(); print('frames', TOT)
