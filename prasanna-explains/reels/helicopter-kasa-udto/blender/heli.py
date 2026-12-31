@@ -170,7 +170,7 @@ def rotor(parent, t0, t1, rps=.4, coll=0.0, tilt=0.0, flap=None, dirn=0.0, blade
     for o in top.children_recursive:
         if o.animation_data and o.animation_data.action: linear(o)
     bake(top)
-    if blur: dk = empty('dk', (0,0,.06), top); A['disc'] = disc(dk, R, 'main', blur, .18); A['dk'] = dk; keys(dk, 'rotation_euler', [(t, (0, math.radians(flap(t)), y*.9)) for t, y in zip(tt[::4], ps[::4])], True); dk.rotation_mode = 'XYZ'
+    if blur: dk = empty('dk', (0,0,.06), top); A['disc'] = disc(dk, R, 'main', blur, .18); A['dk'] = dk; keys(dk, 'rotation_euler', [(t, (0, math.radians(flap(t)), y*.22)) for t, y in zip(tt[::4], ps[::4])], True); dk.rotation_mode = 'XYZ'
     A.update(top=top, sp=sp, pits=pits, arms=arms); return A
 def heli(loc=(0,0,0), yaw=0.0, t=(0,5), blur=.5, tail=True, rot=True, tblur=.6, **kw):
     """complete machine in flight trim. returns dict(e = root, at = attitude empty, R = rotor, tr = tail rotor)"""
