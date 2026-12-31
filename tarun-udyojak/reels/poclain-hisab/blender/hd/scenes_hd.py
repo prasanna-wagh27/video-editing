@@ -214,7 +214,7 @@ def s28(a, b):   # salary, trailer, repair: 47 of the 60 bundles go
             linear(o)
     num('− ₹४,७०,०००', (0,-.35,TZ), .100, RED_, w('s28','सगळं'), fit=.80); D_cam(a, b, (-.36,-2.0,1.12), (.03,-1.75,.98), .01, y=.08, foc=(0,-.05,.07), lens=28, f=6)
 def s29(a, b):   # what is left
-    desk_hd(my=9.5); money_hd(13, 2, -.12, .12, 1.55); num('₹१,३०,०००', (-.10,-.16,TZ), .112, RED_, w('s29','दीड')); person(PAL, 'm_gestic_listen_sad_01', (.50,.92,0), -.20, F(a), 30, 'sad', gaze=(-.2,-.5), head=(0,14,3)); D_cam(a, b, (-.20,-1.32,.40), (-.10,-1.62,.48), .21, .10, lens=30, foc=(-.05,.05,.15), f=6.3)
+    desk_hd(my=9.5); money_hd(13, 2, -.03, .12, 1.55); num('₹१,३०,०००', (.0,-.16,TZ), .112, RED_, w('s29','दीड')); person(PAL, 'm_gestic_listen_sad_01', (.58,.92,0), -.24, F(a), 30, 'sad', gaze=(-.2,-.5), head=(0,14,3)); D_cam(a, b, (-.20,-1.32,.40), (-.10,-1.62,.48), .21, .10, lens=30, foc=(-.05,.05,.15), f=6.3)
 def s30(a, b):   # others do earn well
     site(20, off=5); r = build((1.35,3.7,0), -2.45, 0, .12); play(r, [(F(a)-1,5.6,2.4,-60,0),(F(a)+40,5.9,4.2,-76,6),(F(b)+5,5.9,4.4,-76,8)]); load(r, True); person(OWN, 'm_cheer_01', (-.62,-1.05,0), .20, F(a), 12, 'joy'); person(OPR, 'm_claphands_01', (.42,-.70,0), -.22, F(a), 10, 'happy'); q = np.random.default_rng(3); t0 = F(w('s30','चांगले')-.15)
     for i in range(34):
