@@ -1,0 +1,7 @@
+"""still for the cover: the lit cart in the evening bazaar, a plate of panipuri close to the lens. usage: python3 cover.py <out.png> [w h spp]"""
+import scenes as Q; from scenes import *; import grade_r as GR, cv2
+def cover(a, b):
+    street('eve', sign_=False); wd = pbrm('wood_table_worn', .9, None, 1, .5); e = empty('tbl', (0,-2.62,0)); box('tb', (1.8,1.2,.04), (0,-.36,.93), wd, e, .006); p = empty('pl', (0,-.06,.953), e); steelplate((0,0,0), .19, p); [filled((math.cos(t)*.105,math.sin(t)*.105,.0235), i+2, p, i*1.3, 1.45, tilt=(.12*math.sin(t),-.12*math.cos(t))) for i, t in enumerate(np.arange(6)*2*PI/6+.3)]
+    katori((-.30,-2.44,.95), 'dhania'); katori((.30,-2.44,.95), 'sev'); area((-.7,-3.3,1.9), 11, '#ffe6c8', .5, (0,-2.7,.95)); area((.8,-2.2,1.5), 5, '#cfe0ff', .4, (0,-2.7,.95)); cam([(a, (0,-3.46,1.46), (0,-.2,1.40)), (b, (0,-3.46,1.46), (0,-.2,1.40))], 23, 9, (0,-2.72,1.0))
+if __name__ == '__main__':
+    out = os.path.abspath(sys.argv[1]); W, H, n = [int(x) for x in sys.argv[2:5]] if len(sys.argv) > 4 else (1080, 1920, 24); CUTS['cover'] = (0, 3); make('cover', cover); s = C.scene; s.frame_set(40); s.render.resolution_x, s.render.resolution_y, s.cycles.samples = W, H, n; s.cycles.max_bounces = 4; im = s.render.image_settings; im.file_format = 'OPEN_EXR'; im.color_mode = 'RGB'; im.color_depth = '16'; s.render.filepath = out[:-4]+'.exr'; bpy.ops.render.render(write_still=True); GR.G.EXPO['cover'] = 1.2; cv2.imwrite(out, GR.finish(GR.despeck(GR.rd(out[:-4]+'.exr')), 'cover', 0)[..., ::-1]); os.remove(out[:-4]+'.exr')

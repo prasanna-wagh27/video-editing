@@ -16,8 +16,11 @@ voiceovers/<reel-name>/
 
 | Reel | Brand | Voice | Model | Length | Reel made |
 |---|---|---|---|---|---|
-| `samudra-internet-cable` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 100.7 s | no |
-| `helicopter-kasa-udto` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 114.1 s | no |
-| `panipuri-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 89.6 s | no |
+| `samudra-internet-cable` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 98.2 s | no |
+| `helicopter-kasa-udto` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 114.1 s | yes |
+| `panipuri-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 89.8 s | yes |
 | `panshet-dharan` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 87.9 s | no |
 | `jcb-kasa-bantat` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 110.9 s | yes |
+| `poclain-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 72.9 s | no |
+| `crane-khali-kashi-yete` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 76.5 s | no |
+| `ev-charging-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 73.0 s | no |
