@@ -1,0 +1,23 @@
+# Voiceovers
+
+All ElevenLabs voiceovers for the reels, one folder per reel:
+
+```
+voiceovers/<reel-name>/
+  script.txt   the exact text that was spoken
+  vo.mp3       the final voiceover, pauses trimmed and pace set: use this one
+  vo_raw.mp3   the same take as it came from ElevenLabs, to change the pace without paying again
+  vo_b.mp3     another take, only if one was made
+```
+
+`<reel-name>` is lowercase with hyphens and matches the reel's folder name (for example `poha-brand`).
+
+## List
+
+| Reel | Brand | Voice | Model | Length | Reel made |
+|---|---|---|---|---|---|
+| `samudra-internet-cable` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 100.7 s | no |
+| `helicopter-kasa-udto` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 114.1 s | no |
+| `panipuri-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 89.6 s | no |
+| `panshet-dharan` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 87.9 s | no |
+| `jcb-kasa-bantat` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 110.9 s | no |
