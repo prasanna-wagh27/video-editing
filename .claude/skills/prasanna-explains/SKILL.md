@@ -89,3 +89,6 @@ New reel, in `prasanna-explains/`: `kit/new_reel.sh <name> voice.mp3 script.txt`
 - Dripping water: thin falling streaks with small splashes (`leak()` in `blender/scenes.py`), not spheres.
 - A background job that is killed can leave the newest EXR cut short; `render_all.sh` deletes it before going on.
 - Encode at `-maxrate 5.4M`: 129 s came to 92 MB. GitHub refuses files of 100 MB or more, so lower it for longer reels.
+- **Water, dams, rivers:** `reels/dharan/blender/dam.py`. `sheet()` = water running down a path, `churn()` = boiling foam, `mist()` = spray, `lake()`, `river()`, `waterface()` = cut face. Foam detail belongs in the shader; tall, fine displacement looks like paper spikes or ice. A moving water front must thin out, throw no shadow and carry its own drops (`front_drops`). In a cutaway, close the foam edge with `skirt()`; when a dam moves, move the lake with `follow()`.
+- Real trees: `kit/trees.py` (`tree_real`), light enough for thousands of instances.
+- Run `kit/flicker.py <work>/clips/s*.mp4` after the render: a camera skimming low over water broke the in-betweens in the sky (a line on every second frame, invisible on a normal contact sheet). Fix: put the shot in `FAST`.
