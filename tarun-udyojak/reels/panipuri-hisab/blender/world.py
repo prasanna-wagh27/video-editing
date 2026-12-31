@@ -34,8 +34,8 @@ def paintm(col, name='painted_metal_shutter', size=1.2, wear=.35, rough=.42, met
 def steel_(rough=.26, tint='#c9ccd0', scr=.5, dents=.25):
     """kitchen stainless steel: fine scratches in all directions, smears, small dents"""
     def f():
-        n = N('st'); a = n.noise(1, 3, .6, n.coord('Object', (6,260,6))); b = n.noise(1, 3, .6, n.coord('Object', (240,7,12), (0,0,.5))); sm = n.noise(7, 6, .7); r = n.math('ADD', n.math('MULTIPLY', n.math('ADD', a, b), .16*scr), n.math('MULTIPLY', sm, .28)); r = n.math('ADD', r, rough-.20, True); c = n.mix(n.ramp(sm, .45, .8), srgb(tint), tuple(x*.62 for x in srgb(tint)[:3])+(1,))
-        n.p(Base_Color=c, Metallic=1.0, Roughness=r); n.bump(n.math('ADD', n.math('MULTIPLY', a, .10), n.math('MULTIPLY', n.noise(9, 2, .5), dents)), .25, .004); return n.m
+        n = N('st'); a = n.noise(1, 3, .6, n.coord('Object', (2.5,900,9))); b = n.noise(1, 2, .5, n.coord('Object', (1.2,95,4))); sm = n.noise(7, 6, .7); r = n.math('ADD', n.math('MULTIPLY', n.math('ADD', a, b), .05*scr), n.math('MULTIPLY', sm, .28)); r = n.math('ADD', r, rough-.20, True); c = n.mix(n.ramp(sm, .45, .8), srgb(tint), tuple(x*.80 for x in srgb(tint)[:3])+(1,))
+        n.p(Base_Color=c, Metallic=1.0, Roughness=r); n.bump(n.math('ADD', n.math('MULTIPLY', a, .012), n.math('MULTIPLY', n.noise(9, 2, .5), dents)), .25, .004); return n.m
     return pmat(('stl', rough, tint, scr, dents), f)
 def clothm(col, size=.25, name='terry_cloth', rough=.95, wet=0):
     def f(): n = N('cl'); c, r, h = scan(n, name, size, None, 1, None, 0, 1.25, False); st = n.noise(6, 5, .65); c = n.mix(1.0, c, srgb(col), 'MULTIPLY'); c = n.mix(n.math('MULTIPLY', n.ramp(st, .48, .72), .5), c, tuple(x*.35 for x in srgb(col)[:3])+(1,)); n.p(Base_Color=c, Roughness=rough-.4*wet, Sheen_Weight=.25*(1-wet)); n.bump(h, .6, .003); return n.m
@@ -63,8 +63,8 @@ def poster(name, wh, draw, w, h, loc, rot=(PI/2,0,0), parent=None, dirt=.35, emi
 # ------------------------------------------------------------------ food
 def purim(raw=False):
     def f():
-        n = N('puri'); o = n.coord('Object'); a = n.noise(55, 6, .62, o); b = n.noise(170, 5, .7, o); c = n.mix(n.ramp(a, .34, .66), srgb('#e2992f'), srgb('#a9560f')); c = n.mix(n.ramp(b, .52, .68), c, srgb('#6e2f08')); c = n.mix(n.math('MULTIPLY', n.ramp(n.noise(32, 3, .5, o), .56, .70), .6), c, srgb('#f0bd62'))
-        oi = n.add('ObjectInfo'); h = n.add('HueSaturation'); n.set(h.inputs['Value'], n.math('ADD', .78, n.math('MULTIPLY', oi.outputs['Random'], .4))); n.set(h.inputs['Color'], c); n.p(Base_Color=h.outputs[0], Roughness=n.math('ADD', .30, n.math('MULTIPLY', a, .35)), Subsurface_Weight=.12, Subsurface_Radius=(.006,.003,.001), Coat_Weight=.22, Coat_Roughness=.22); n.bump(n.math('ADD', a, n.math('MULTIPLY', b, .8)), .9, .0022); return n.m
+        n = N('puri'); o = n.coord('Object'); a = n.noise(26, 3, .5, o); b = n.noise(95, 2, .4, o); g = n.noise(300, 3, .5, o); c = n.mix(n.ramp(a, .34, .62), srgb('#d09a14'), srgb('#96560a')); c = n.mix(n.math('MULTIPLY', n.ramp(n.noise(40, 2, .4, o), .60, .74), .55), c, srgb('#7f3d0c')); bl = n.ramp(b, .48, .74); c = n.mix(n.math('MULTIPLY', bl, .55), c, srgb('#e3bb4e'))
+        oi = n.add('ObjectInfo'); h = n.add('HueSaturation'); n.set(h.inputs['Value'], n.math('ADD', .78, n.math('MULTIPLY', oi.outputs['Random'], .4))); n.set(h.inputs['Color'], c); n.p(Base_Color=h.outputs[0], Roughness=n.math('ADD', .30, n.math('MULTIPLY', a, .35)), Subsurface_Weight=.12, Subsurface_Radius=(.006,.003,.001), Coat_Weight=.45, Coat_Roughness=.16); n.bump(n.math('ADD', n.math('MULTIPLY', bl, .55), n.math('MULTIPLY', g, .12)), .8, .0016); return n.m
     return pmat(('puri',), f)
 _P = {}
 def puri_mesh(i, hole=False, r=.026):
@@ -72,7 +72,7 @@ def puri_mesh(i, hole=False, r=.026):
     k = (i, hole)
     if k in _P: return _P[k]
     V, Fc = ico(5 if hole else 4); V = np.asarray(V, float); q = R(100+i); sq = np.array([1, q.uniform(.94,1.04), q.uniform(.82,.94)]); d = env.fbm(V[:, 0]*1.6+i*7, V[:, 1]*1.6+V[:, 2]*2.1, 1.0, 4, i)-.5; B = q.normal(size=(38,3)); B /= np.linalg.norm(B, axis=1)[:, None]; rb = q.uniform(.10,.30,38); hb = q.uniform(.010,.045,38); dd = np.linalg.norm(V[:, None]-B[None], axis=2); bl = (np.clip(1-(dd/rb)**2, 0, 1)**1.5*hb).max(1)
-    W = V*sq*(1+d*.09+bl*1.1)[:, None]; W[:, 2] = np.where(W[:, 2] < -.6, -.6+(W[:, 2]+.6)*.45, W[:, 2]); Fc = np.asarray(Fc)
+    W = V*sq*(1+d*.05+bl*1.25)[:, None]; W[:, 2] = np.where(W[:, 2] < -.6, -.6+(W[:, 2]+.6)*.45, W[:, 2]); Fc = np.asarray(Fc)
     if hole:
         ang = np.arctan2(V[:, 1], V[:, 0]); rim = .60+.10*np.sin(ang*3+i)+.07*np.sin(ang*7+i*2)+.05*np.sin(ang*17+i); top = V[:, 2] > rim; Fc = Fc[~top[Fc].any(1)]
     me = D().meshes.new('puri%d%d' % (i, hole)); me.from_pydata((W*r).tolist(), [], Fc.tolist()); me.polygons.foreach_set('use_smooth', [True]*len(me.polygons)); me.materials.append(purim())
@@ -191,11 +191,18 @@ def bulb(p, k=1.0, parent=None, w=16):
 def pot(p, parent=None, wrap=True):
     x, y, z = p; revolve('pot', [(.001,.002),(.10,.004),(.150,.035),(.172,.10),(.168,.17),(.135,.225),(.112,.245),(.115,.262),(.140,.278),(.143,.283),(.138,.283),(.110,.266),(.106,.248)], steel_(.2, dents=.5), parent, 72, p, axis='Z'); revolve('pw', [(.0005,.238),(.108,.238)], waterm(), parent, 48, p, axis='Z')
     if wrap:
-        q = R(7); seg = 96; V = []; Fc = []; rows = 14
+        seg = 260; V = []; rows = 30
         for j in range(rows+1):
-            t = j/rows; zz = .03+.165*t; base = np.interp(zz, [.004,.035,.10,.17,.225], [.10,.150,.172,.168,.135])+.006
-            for i in range(seg): a = i/seg*2*PI; f = .0035*math.sin(a*11+t*5)+.0030*math.sin(a*23-t*9)+.0022*math.sin(a*5+t*13); V.append((x+(base+abs(f))*math.cos(a), y+(base+abs(f))*math.sin(a), z+zz+.006*math.sin(a*4+1)*(1 if j in (0,rows) else .3)))
-        Fc = [(j*seg+i, j*seg+(i+1) % seg, (j+1)*seg+(i+1) % seg, (j+1)*seg+i) for j in range(rows) for i in range(seg)]; mesh('wrap', V, Fc, clothm('#b3121a', .12, wet=.6), parent, True)
+            t = j/rows; zz = .022+.170*t; base = float(np.interp(zz, [.004,.035,.10,.17,.225], [.10,.150,.172,.168,.135]))+.0025; env_ = math.sin(math.pi*min(1, .10+.86*t))**.6
+            for i in range(seg):
+                a = i/seg*2*PI; k = a+.10*math.sin(t*3+a*2); f = .0075*max(0, math.sin(k*13+1.5*math.sin(a*3)))**1.6+.0050*max(0, math.sin(k*29-2*t+2*math.sin(a*2)))**1.4+.0025*math.sin(a*5+t*6); r = base+max(0, f)*env_+.0015
+                V.append((x+r*math.cos(a), y+r*math.sin(a), z+zz+(.005*math.sin(a*7)+.003*math.sin(a*17) if j == 0 else 0)))
+        Fc = [(j*seg+i, j*seg+(i+1) % seg, (j+1)*seg+(i+1) % seg, (j+1)*seg+i) for j in range(rows) for i in range(seg)]; cm = clothm('#8e0810', .07, wet=.2); mesh('wrap', V, Fc, cm, parent, True)
+        V = []; m_ = 10      # twisted band where the cloth is tied
+        for i in range(seg):
+            a = i/seg*2*PI
+            for j in range(m_): b_ = j/m_*2*PI; rr = .0085+.0022*math.sin(3*b_+a*34); V.append((x+(.1585+rr*math.cos(b_))*math.cos(a), y+(.1585+rr*math.cos(b_))*math.sin(a), z+.192+rr*math.sin(b_)+.002*math.sin(a*3)))
+        mesh('band', V, [(i*m_+j, ((i+1) % seg)*m_+j, ((i+1) % seg)*m_+(j+1) % m_, i*m_+(j+1) % m_) for i in range(seg) for j in range(m_)], cm, parent, True)
     cyl('ld', (x+.03,y-.02,z+.20), (x+.13,y-.10,z+.42), .0045, steel_(.2), parent, 10); q = R(3); a = q.uniform(0,6.28,26); r = np.sqrt(q.uniform(0,1,26))*.10; bits(np.stack([x+np.cos(a)*r, y+np.sin(a)*r, np.full(26, z+.2395)], 1), 'dhania', parent, 9)
 def patela(p, parent=None, r=.17):
     x, y, z = p; revolve('pt', [(.001,.002),(r*.93,.002),(r*.985,.012),(r,.12),(r*1.07,.128),(r*1.075,.131),(r*1.06,.132),(r*.985,.124),(r*.97,.014)], steel_(.3, '#cfd0d0', dents=.8), parent, 72, p, axis='Z'); q = R(11); n = 520; a = q.uniform(0,6.28,n); t = np.sqrt(q.uniform(0,1,n))*r*.95
@@ -220,16 +227,22 @@ def shutter(x, y, w, h, col, parent=None):
     prof.append((h,0)); V = [(sx*w/2,d,z) for z, d in prof for sx in (-1,1)]; mesh('sh', V, [(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(prof)-1)], paintm(col, wear=.6), parent, False, loc=(x,y,0))
 def shop(x, y, w, h, kind, parent=None, seed=0):
     """open shop: a real room with tube light and packed shelves"""
-    q = R(seed+40); wl = plaster('painted_plaster_wall', 2.5, '#d9d6c4', .9, 1.1, .3); dp = 2.6
+    q = R(seed+40); wl = plaster('painted_plaster_wall', 2.5, ('#c9b98f','#9fb9ae','#c7a78f','#b9b6a4')[seed % 4], .9, .8, .12); dp = 2.6
     for s, l in (((w,.05,h),(x,y+dp,h/2)),((.05,dp,h),(x-w/2,y+dp/2,h/2)),((.05,dp,h),(x+w/2,y+dp/2,h/2)),((w,dp,.05),(x,y+dp/2,h)),((w,dp,.06),(x,y+dp/2,.13))): box('rm', s, l, wl, parent, 0)
-    box('tl', (1.15,.04,.04), (x,y+.55,h-.12), quiet(emis('#e6f0ff', 26)), parent, .01); area((x,y+.7,h-.2), 60, '#e4eeff', 1.2, (x,y+1.2,0)); pal = ['#c23a2a','#d9a53a','#2f6fa8','#3f8a52','#e4dcc8','#a8432f','#6a4a86','#d9d9d2','#e07a2c','#28475e']
+    box('tl', (1.15,.04,.04), (x,y+.55,h-.12), quiet(emis('#e6f0ff', 26)), parent, .01); area((x,y+.7,h-.2), 34, '#ffeed2' if seed % 2 else '#e4eeff', 1.2, (x,y+1.2,0)); pal = ['#c23a2a','#d9a53a','#2f6fa8','#3f8a52','#e4dcc8','#a8432f','#6a4a86','#d9d9d2','#e07a2c','#28475e']
     for zz in np.arange(.55, h-.35, .42):
         box('sv', (w-.1,.34,.022), (x,y+dp-.22,zz), pbrm('wood_table_worn', 1.2, None, 1, .3), parent, .002); xx = x-w/2+.10
         while xx < x+w/2-.22:
             bw = q.uniform(.07,.20); bh = q.uniform(.12,.33); k = int(q.integers(1,3)); c = pal[int(q.integers(0,10))]
             box('pk', (bw,.16,bh), (xx+bw/2,y+dp-.24,zz+.012+bh/2), prod(c, int(q.integers(0,5))), parent, .006); xx += bw+q.uniform(.004,.03)
     box('ct', (w*.62,.5,.95), (x-w*.12,y+.62,.60), pbrm('wood_table_worn', 1.4, None, 1, .4), parent, .01); box('cg', (w*.62,.02,.5), (x-w*.12,y+.36,.80), glass(), parent, 0)
-    for i in range(3): model('cardboard_box_01', None, (x+w*.32,y+.45+.02*i,.16+.33*i), q.uniform(-.3,.3), .95, parent)
+    if seed % 3 == 1:      # clothes on hangers
+        for i in range(int(w/.24)): drape((x-w/2+.2+i*.24,y+.25,h-.42), .20, .62+.12*(i % 3), pal[(i*3+seed) % 10], parent, seed+i)
+    else:                  # strips of packets
+        for i in range(int(w/.30)):
+            for k in range(5): box('pkt', (.13,.02,.15), (x-w/2+.2+i*.30,y+.20,h-.30-.17*k), prod(pal[(i+seed) % 10], (i+k) % 5), parent, .006, rot=(q.uniform(-.1,.1),0,q.uniform(-.25,.25)))
+    for i in range(3): box('sack', (.42,.34,.55), (x+w*.30-.46*i,y+.12,.42), clothm(('#b79a6a','#cbb88a','#a98a58')[i % 3], .3), parent, .10, seg=4)
+    for i in range(3): model('cardboard_box_01', None, (x+w*.32,y+.75+.02*i,.16+.33*i), q.uniform(-.3,.3), .95, parent)
 def prod(c, k):
     def f(): n = N('prd'); o = n.coord('Object', (1,1,1)); s = n.add('SeparateXYZ'); n.l.new(o, s.inputs[0]); b = n.math('LESS_THAN', n.math('ABSOLUTE', s.outputs[2]), .02+.012*k); w = n.ramp(n.noise(38, 2), .52, .55); n.p(Base_Color=n.mix(n.math('MULTIPLY', b, .85), n.mix(n.math('MULTIPLY', w, .35), srgb(c), srgb('#f0e6d0')), srgb(('#f4efe2','#f0c93a','#1d2b3a','#c22f2a','#ffffff')[k])), Roughness=.38); return n.m
     return pmat(('prod', c, k), f)
@@ -241,7 +254,7 @@ def building(x0, w, floors, wall, seed=0, y=5.2, ground=(), lit=(), balcony=Fals
     n = max(1, len(ground)); sw = w/n
     for i, g in enumerate(ground):
         cx = x0+sw*(i+.5); kind, sgn, bg, fg, sub = g
-        [box('pl', (.24,.30,gh), (cx+s*sw/2,y+.08,gh/2), pil, e, .01) for s in (-1, 1)]
+        [box('pl', (.24,.30,gh), (cx+s*sw/2,y+.08,gh/2), plaster('painted_plaster_wall', 1.6, ('#d8c48c','#a9c4bd','#d9a98a')[seed % 3], .95, 1.1, .2), e, .01) for s in ((-1, 1) if i == n-1 else (-1,))]
         if kind == 'open': shop(cx, y+.06, sw-.26, gh-.75, None, e, seed*7+i)
         else: shutter(cx, y+.16, sw-.26, gh-.72, kind, e)
         shopsign(sgn, sw-.3, .72, (cx,y-.12,gh-.36), bg, fg, sub, e, .25 if kind == 'open' else 0)

@@ -61,7 +61,7 @@ if __name__ == '__main__':
     for w in W: first.setdefault(w['s'], w['a'])
     fr = lambda x: round(x*30)/30
     cuts = [0.0]+[fr(first[k]-.07) for k in shots[1:]]; end = fr(W[-1]['e']+END); C = {k: [cuts[i], cuts[i+1] if i+1 < len(shots) else end] for i, k in enumerate(shots)}
-    json.dump(dict(cuts=C, expo={}, rain=dict(s28=[.9, 34], s29=[.7, -9], s30=[.9, -9], s31=[.9, -9], s32=[.6, -9]), words=[[w['t'], round(w['a'], 3), round(w['e'], 3), w['s']] for w in W], dur=end), open(H+'/blender/shots.json', 'w'), ensure_ascii=False)
+    _o = json.load(open(H+'/blender/shots.json')) if os.path.exists(H+'/blender/shots.json') else {}; json.dump(dict(_o, cuts=C, words=[[w['t'], round(w['a'], 3), round(w['e'], 3), w['s']] for w in W], dur=end), open(H+'/blender/shots.json', 'w'), ensure_ascii=False)
     bl = []
     for i in range(len(B)): ws = [w for w in W if w['b'] == i]; bl.append(dict(s=B[i], a=ws[0]['a'], e=ws[-1]['e'], w=[[w['t'], w['a'], w['k']] for w in ws]))
     json.dump(bl, open(H+'/captions.json', 'w'), ensure_ascii=False)
