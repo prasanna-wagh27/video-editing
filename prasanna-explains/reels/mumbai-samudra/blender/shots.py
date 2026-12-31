@@ -338,7 +338,7 @@ def s29(a, b):
 def s30(a, b):
     isl(a, b); sg([('?', 1.6, AMBER)], 700, (300,2500,760), (-900,-2700,2600), AMBER, t=a+.45); go(a, b, (-1000,-3000,2900), (300,2100,0), (-700,-2300,2500), (330,2300,0), 28, haze=IH, clip=160000)
 def s31(a, b):
-    vel(a, b, 40, heaps=(10,24), puffs=[(24,6,a+1)], ships=((-150,420,2.2),(-260,620,1.2))); q = np.random.default_rng(9); c0 = float(cw(46)); rockfall([(c0+q.uniform(-7, 9), 45+q.uniform(0, 15), 14+q.uniform(0, 6), i*.15) for i in range(34)], a-.6, 6, sz=(.8, 1.9)); sg(['लाखो टन','दगड आणि माती'], 21, (4,74,20), (18,0,20), AMBER, t=tm(8,'लाखो')-.05); go(a, b, (24,2,25), (3,58,3), (15,14,17), (3,62,5), 25)
+    vel(a, b, 40, heaps=(10,24), puffs=[(24,6,a+1)], ships=((-150,420,2.2),(-260,620,1.2))); q = np.random.default_rng(9); c0 = float(cw(46)); rockfall([(c0+q.uniform(-7, 9), 45+q.uniform(0, 15), 14+q.uniform(0, 6), i*.15) for i in range(34)], a-.6, 6, sz=(.8, 1.9)); sg(['लाखो टन','दगड आणि माती'], 21, (6,74,26), (18,0,20), AMBER, t=tm(8,'लाखो')-.05); go(a, b, (24,2,25), (3,58,3), (15,14,17), (3,62,5), 25)
 def s32(a, b):
     quarry(a, b); go(a, b, (4.8,.6,2.1), (-.2,9,1.7), (3.4,1.6,1.9), (-.2,9,1.7), 25, 6)
 def s33(a, b):
@@ -393,6 +393,14 @@ def s51(a, b): street(a, b, .95, True); go(a, b, (7.6,-14,20), (-1.5,36,1), (4.5
 def s52(a, b):      # the first picture again: the sea takes back its place
     marine(a, b); m = next(o for o in D().objects if o.name.startswith('sea') and o.type == 'MESH').data.materials[0]; w = mesh('seaback', [(-1200,-6000,0),(3000,-6000,0),(3000,1500,0),(-1200,1500,0)], [(0,1,2,3)], m, None, False); t = tm(14,'समुद्र')-.2; keys(w, 'location', [(a, (0,0,2.6)), (t, (0,0,2.6)), (b-.35, (0,0,10.5))]); go(a, b, (-108,-4470,58), (-150,-3850,-62), (-118,-4600,74), (-150,-3980,-60), 25, haze=(30000, '#c98f6e', .55, .6))
 # ------------------------------------------------------------------ run
+def campath(out, n):
+    """exact camera rotation of every frame -> cam.json; grade.py turns the sky with it"""
+    import json; s = C.scene; c = s.camera; k = [o for o in D().objects if o != c and o.type in ('MESH', 'CURVE', 'POINTCLOUD', 'VOLUME') and not o.hide_viewport]
+    for o in k: o.hide_viewport = True
+    R = []
+    for f in range(1, n+2): s.frame_set(f); R.append([list(v) for v in c.matrix_world.to_3x3().normalized()])
+    for o in k: o.hide_viewport = False
+    vf = c.data.view_frame(scene=s); json.dump(dict(f=.5/max(abs(v[1]/v[2]) for v in vf), R=R), open(f'{out}/cam.json', 'w')); s.frame_set(1); print('cam', n, flush=True)
 def make(name):
     reset(); a, b = CUTS[name]; T0[0] = a; pe.T0[0] = a; globals()[name](a, b); setup(bounces=4); s = C.scene; c = s.cycles; c.denoising_prefilter = 'FAST'; c.denoising_quality = 'BALANCED'; c.adaptive_min_samples = 3; c.diffuse_bounces = 1; s.frame_start = 1; face_cam(); c.transparent_max_bounces = 80 if any(o.get('face') for o in D().objects) else 24; return a, b
 if __name__ == '__main__':
@@ -407,4 +415,4 @@ if __name__ == '__main__':
         im.file_format = 'OPEN_EXR_MULTILAYER'; im.color_depth = '16'; im.exr_codec = 'DWAA' if name in FAST else 'ZIP'; W = sys.argv[7:]; s.frame_step = int(W[2]) if len(W) > 2 else (1 if name in FAST else 2); s.frame_start = int(W[0]) if W else 1; s.frame_end = int(W[1]) if W else round(b*30)-round(a*30)+(0 if name in FAST else 1)
         s.render.use_overwrite = False; s.render.use_placeholder = False; os.makedirs(out, exist_ok=True); s.render.filepath = f'{out}/{name}_'; last = [time.time()]
         def post(*_): print(f'  f{s.frame_current} {time.time()-last[0]:.1f}s', flush=True); last[0] = time.time()
-        bpy.app.handlers.render_write.append(post); bpy.ops.render.render(animation=True); print(name, 'DONE %.0fs' % (time.time()-t0), flush=True)
+        campath(out, round(b*30)-round(a*30)+1); bpy.app.handlers.render_write.append(post); bpy.ops.render.render(animation=True); print(name, 'DONE %.0fs' % (time.time()-t0), flush=True)
