@@ -4,7 +4,7 @@ from props import *
 import json
 ME = os.path.dirname(os.path.abspath(__file__)); S_ = json.load(open(ME+'/shots.json')); CUTS = S_['cuts']; END = S_['dur']; WD = json.load(open(ME+'/../public/words.json'))
 def tm(l, p, k=0): return [a for w, a, e, i in WD if i+1 == l and w.strip("'").startswith(p)][k]
-FAST = {'s01','s06','s07','s09','s16','s17','s34','s37'}      # every frame rendered
+FAST = {'s01','s06','s07','s09','s16','s17','s29','s34','s37'}      # every frame rendered
 def clean():
     """see-through surfaces without noise: emission + tinted transparency instead of random alpha"""
     for m in D().materials:
@@ -82,7 +82,7 @@ def s17(a, b):   # tilt the hand: the wind lifts it
 def s18(a, b):
     day(); pads(grass=((8,-12),8,50000)); t0, t1 = tm(5,'वर',1)-.35, tm(5,'खाली')-.55; h = heli(t=(a, b), blur=.75, rps=1.0); keys(h['e'], 'location', [(a, (0,0,2.2)), (t0, (0,0,2.4)), (t0+.85, (0,0,5.6)), (t1, (0,0,5.7)), (b+.1, (0,0,2.0))]); c = (11.8,-13.4,3.4); r = V3(.75,.66,0)
     e = arrow([tuple(r*4.7+[0,0,3.0]), tuple(r*4.7+[0,0,7.2])], glow(GREEN, 1.2), .16, None, t0, t0+.4); vis(e, [(t1-.05, False)]); arrow([tuple(-r*4.7+[0,0,7.4]), tuple(-r*4.7+[0,0,3.2])], glow(AMBER, 1.2), .16, None, t1, t1+.4); s1 = sg('कोन जास्त', (0,0,11.7), c, 3.7, GREEN, a+.1, t1-.1); sg('कोन कमी', (0,0,11.7), c, 3.4, AMBER, t1+.02); HZ(); cam([(a, (9.9,-11.3,3.0), (0,0,5.0)), (b, (10.2,-11.6,3.1), (0,0,5.1))], 24, 8)
-def s19(a, b): hubshot(a, b, [(a, (2.5,-1.9,3.5), (0,0,2.72)), (b, (2.4,-2.2,3.55), (0,0,2.74))], 34, 4, rps=.2, psi0=.6, coll=lambda t: 9+9*math.sin(2*PI*.75*(t-a)-1.2), cone=0)
+def s19(a, b): hubshot(a, b, [(a, (2.5,-1.9,3.5), (0,0,2.72)), (b, (2.4,-2.2,3.55), (0,0,2.74))], 34, 4, rps=.12, psi0=1.84, coll=lambda t: 9+9*math.sin(2*PI*.75*(t-a)-1.2), cone=0)
 # ------------------------------------------------------------------ 4: forward?
 def s20(a, b):   # only a lift
     day(sun=(44, 200)); pads(); z = ramp((a,2.0),(a+1.2,6.4),(a+1.5,6.4),(a+2.7,2.6),(b+.2,5.0)); h = heli((0,0,2), -PI/2, t=(a, b), blur=.75, rps=1.0); keys(h['e'], 'location', [(t, (0,0,z(t))) for t in np.arange(a-.1, b+.2, .1)], True); m = glow(AMBER, .9); ST = metal('#8a929a', .3)
@@ -115,7 +115,7 @@ def s27(a, b):
     day(); land(); v = ramp((a,1.0),(b,17)); x = 0.0; h = heli(tuple(P0), 0, t=(a, b), blur=.75, rps=1.0, tilt=8, flap=6); K, X = [], {}
     for t in np.arange(a-.1, b+.2, .1): K.append((t, tuple(P0+[x,0,0]))); X[round(t, 2)] = x; x += v(t)*.1
     keys(h['e'], 'location', K, True); keys(h['at'], 'rotation_euler', [(a, (0,.03,0)), (a+.8, (0,.17,0)), (b, (0,.14,0))]); e = arrow([(3.9,0,2.0),(7.2,0,2.0)], glow(GREEN, 1.3), .15, h['e'], a+.15, a+.6); HZ(3600); cam([(a, P0+[10,-15,4.4], P0+[1.0,0,1.2]), (b, P0+[23,-16,3.4], P0+[18.8,0,1.2])], 25, 8)
-def s28(a, b): hubshot(a, b, [(a, (1.35,-1.75,3.30), (0,0,2.63)), (b, (1.6,-1.5,3.28), (0,0,2.64))], 30, 4, rps=.22, psi0=.2, cone=0, coll=3, tilt=lambda t: 12, dirn=0, flap=0)
+def s28(a, b): hubshot(a, b, [(a, (1.35,-1.75,3.30), (0,0,2.63)), (b, (1.6,-1.5,3.28), (0,0,2.64))], 30, 4, rps=.12, psi0=1.64, cone=0, coll=3, tilt=lambda t: 12, dirn=0, flap=0)
 def s29(a, b): hubshot(a, b, [(a, (3.2,-2.4,4.15), (0,0,2.75)), (b, (3.4,-1.9,4.0), (0,0,2.75))], 30, 4, rps=.30, psi0=.75, cone=0, coll=5, tilt=15, flap=0)
 # ------------------------------------------------------------------ 5: engine failure
 def s30(a, b):
