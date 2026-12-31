@@ -1,0 +1,7 @@
+"""still for the cover: an empty chair and a stool with money in front of an idle charger, late sun. usage: python3 cover.py <out.png> [w h spp]"""
+import scenes as Q; from scenes import *; import grade_r as GR, cv2
+def cover(a, b):
+    day((30,250), 11, 1.15, '#ffd9a6'); station(car_=(), scr='ready', shed_=False); model('plastic_monobloc_chair_01', None, (-.42,-2.55,0), .45); model('metal_stool_01', None, (.52,-2.45,0), .3, .80); C.view_layer.update(); z = max((o.matrix_world@Vector(c)).z for o in bpy.data.objects if o.name.startswith('md_metal_stool') for c in o.bound_box); [bun((.52+.02*(i//8),-2.45+(-.045 if i % 2 else .045),z+.0222*(i//2)+.001), .1*(i % 3)) for i in range(12)]
+    area((-1.8,-5.2,2.4), 60, '#fff0dc', 1.0, (0,-2,.8)); lean(a, b, (-.75,-6.3,1.20), (-.75,-6.3,1.20), (.03,0,1.42), 24, 8, None, (0,-2.2,.9))
+if __name__ == '__main__':
+    out = os.path.abspath(sys.argv[1]); W, H, n = [int(x) for x in sys.argv[2:5]] if len(sys.argv) > 4 else (1080, 1920, 24); CUTS['cover'] = (0, 3); make('cover', cover); s = C.scene; s.frame_set(40); s.render.resolution_x, s.render.resolution_y, s.cycles.samples = W, H, n; s.cycles.max_bounces = 4; im = s.render.image_settings; im.file_format = 'OPEN_EXR'; im.color_mode = 'RGB'; im.color_depth = '16'; s.render.filepath = out[:-4]+'.exr'; bpy.ops.render.render(write_still=True); cv2.imwrite(out, GR.finish(GR.despeck(GR.rd(out[:-4]+'.exr')), 'cover', 0)[..., ::-1]); os.remove(out[:-4]+'.exr')

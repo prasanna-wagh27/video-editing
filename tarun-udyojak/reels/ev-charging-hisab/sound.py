@@ -23,25 +23,32 @@ crunch = lambda: X.norm(grains(.22, 60, [900, 8000], (.002, .012))[:, 0], .6)
 plop = lambda: X.norm(bubbles(.16, 7)[:, 0], .6)
 paper = lambda: X.norm(grains(.20, 90, [1800, 9000], (.001, .006))[:, 0], .5)
 LIB = dict(X.LIB, crunch=crunch, plop=plop, paper=paper)
-cafe = flt(load(RL+'/boring-business/audio/cafe.mp3'), 90, 'high'); rain = load(RL+'/jcb-hisab/audio/rain.mp3'); clap = load(RL+'/jcb-hisab/audio/clap.mp3'); tempo = load(RL+'/boring-business/audio/tempo.mp3'); shop = load(RL+'/bhau-kamavar/audio/shop.mp3')
-put(cafe, 0, c('s05'), -17); put(cafe, c('s07'), c('s08'), -13, 5); put(shop, c('s13'), c('s14'), -17); put(bubbles(2.0, 90), c('s14'), c('s15'), -16); put(bubbles(.8, 40), c('s15'), c('s16'), -13); put(cafe, c('s21'), c('s23'), -20, 3); put(tempo, w('s23','मंडईची')-.2, c('s24'), -15); put(cafe, c('s27'), c('s28'), -14, 8)
-put(rain, w('s28','पाऊस')-.7, c('s33'), -12, 0, .35, .25); put(clap, c('s33'), c('s34'), -17); put(cafe, c('s36'), c('s37'), -15, 11); put(rain, c('s41'), w('s41','उभं')+.1, -15, 3)
+cafe = flt(load(RL+'/boring-business/audio/cafe.mp3'), 90, 'high'); tempo = load(RL+'/boring-business/audio/tempo.mp3')
+def road(d, seed=1):
+    """far highway: low rush with cars passing"""
+    r = np.random.default_rng(seed); L = int(d*SR); t = np.arange(L)/SR; y = flt(r.normal(size=(L, 2)), [90, 900], 'band'); e = np.full(L, .35)
+    for _ in range(int(d/2.2)+1): e += r.uniform(.4, 1)*np.exp(-((t-r.uniform(0, d))/r.uniform(.35, .7))**2)
+    return y*e[:, None]
+def hum(d, f=100):
+    """charger: transformer hum and fan"""
+    t = np.arange(int(d*SR))/SR; y = sum(np.sin(2*np.pi*f*k*t)/k**1.2 for k in (1, 2, 3, 5)); return np.repeat((y+flt(rg.normal(size=len(t)), [500, 2500], 'band')*.8)[:, None], 2, 1)
+def drive(d): L = int(d*SR); t = np.arange(L)/SR; f = 420+40*np.sin(t*2); return flt(rg.normal(size=(L, 2)), [120, 1400], 'band')+.05*np.sin(2*np.pi*np.cumsum(f)/SR)[:, None]
+R_ = road(DUR, 4)
+def bg(a, b, g=-19): put(R_, c(a), CUT[b][1], g, c(a))
+bg('s01','s07'); bg('s09','s18'); bg('s21','s23',-20); bg('s27','s34',-19); bg('s35','s36',-20); bg('s38','s39',-20)
+[put(hum(CUT[s][1]-c(s)), c(s), CUT[s][1], g) for s, g in (('s08',-19),('s10',-20),('s15',-15),('s19',-15),('s29',-17))]; put(drive(CUT['s24'][1]-c('s24')), c('s24'), CUT['s24'][1], -11); put(cafe, c('s33'), CUT['s33'][1], -13, 5); put(cafe, c('s35'), CUT['s35'][1], -13, 8); put(tempo, c('s34'), CUT['s34'][1], -15)
 m = load(RL+'/bhau-kamavar/audio/music.mp3'); m = np.concatenate([m]*(N//len(m)+1))[:N].copy(); e = np.sqrt(np.maximum(signal.sosfiltfilt(signal.butter(1, .25, 'low', fs=SR, output='sos'), (m**2).mean(1)), 1e-8)); m *= np.clip(.05/e, .3, 3.0)[:, None]; m *= ref/rms(m)*db(-16)
 sp = signal.sosfiltfilt(signal.butter(1, 2.5, 'low', fs=SR, output='sos'), np.abs(vo[:, 0])); dk = np.clip(sp/(ref*.45), 0, 1); m *= (1-.35*dk)[:, None]; T = np.arange(N)/SR
-for a, b in ((c('s11')-.05, w('s11','फक्त')), (w('s26','पन्नास')-.35, w('s26','पन्नास')-.02), (c('s39')-.1, w('s39','सांगा'))): m *= np.interp(T, [a-.08, a, b, b+.06], [1, .08, .08, 1])[:, None]
+for a, b in ((w('s10','वीस')-.35, w('s10','वीस')-.02), (c('s19')-.05, w('s19','खरा')), (w('s23','एक')-.25, w('s23','एक')-.02)): m *= np.interp(T, [a-.08, a, b, b+.06], [1, .08, .08, 1])[:, None]
 last = SJ['words'][-1][2]; m *= np.interp(T, [last, last+.3, DUR-.7, DUR], [1, 1.7, 1.7, 0])[:, None]
 ks = list(CUT); ls = lambda a, b, n: np.linspace(a, b, n); E_ = lambda s: CUT[s][1]
 C = [(CUT[k][0]-.10, 'swish', -15) for i, k in enumerate(ks) if i and i % 2 == 0]                       # quiet air on every second cut
-C += [(w(s, q)-.02, 'thud', g) for s, q, g in (('s04','पाच',-8),('s08','सहा',-6),('s10','दीड',-4),('s19','बारा',-7),('s20','साठ',-4),('s21','अठरा',-6),('s22','पंधरा',-6),('s24','सात',-6),('s26','पन्नास',-3),('s32','तीस',-6),('s33','लाखो',-6),('s38','चौदा',-7),('s40','चाळीस',-6),('s41','पन्नास',-3))]
-C += [(w('s10','दीड'), 'boom', -11), (w('s26','पन्नास'), 'boom', -10), (0, 'boom', -10), (w('s01','सात'), 'ding', -10)]
-C += [(t, 'tick', -8) for t in ls(.05, E_('s01')-.1, 4)]+[(t, 'tick', -8) for t in ls(w('s11','पाच'), w('s11','दहाच'), 9)]+[(w('s11','दहाच')+.1, 'ding', -11)]+[(t, 'tick', -10) for t in ls(c('s25')+.1, w('s25','राबून'), 14)]+[(t, 'tick', -8) for t in ls(c('s28')+.05, w('s28','वाजता'), 4)]
-C += [(w('s03','डिग्री')+.16, 'thud', -8), (w('s03','डिग्री')+.17, 'coin', -18)]
-C += [(c('s04')+i*.11, 'paper', -14) for i in range(17)]+[(t, 'click', -14) for t in ls(c('s09')+.05, w('s09','दिवस'), 25)]+[(t, 'coin', -19) for t in ls(c('s07'), w('s07','लोक'), 14)]
-C += [(c('s10')-.2+i*.055, 'paper', -15) for i in range(15)]+[(w('s10','दीड')+.05, 'cash', -12), (w('s26','पन्नास')+.05, 'cash', -11), (w('s08','सहा')+.05, 'cash', -14)]
-C += [(c('s15')+.2+k*.13, 'plop', -9) for k in range(4)]+[(c('s16')-.02+i*.055, 'crunch', -17) for i in range(16)]+[(t, 'paper', -13) for t in ls(w('s17','प्रत्येक')-.1, E_('s17')-.15, 11)]
-C += [(w('s19', q), 'click', -11) for q in ('पुरी','रगडा','मसाले','गॅस','द्रोण')]+[(w('s20','साठ')+.05*i, 'paper', -13) for i in range(6)]+[(w('s24','सात')+.1, 'paper', -10), (w('s21','भाडं'), 'click', -11), (w('s22','पगार'), 'paper', -11), (w('s23','वाया')+.05, 'crunch', -9)]
-C += [(w('s26','हातात')+.05+i*.1, 'paper', -11) for i in range(5)]+[(w('s31','भाडं'), 'paper', -10), (w('s31','पगार'), 'paper', -10)]+[(c('s34')+.1+i*.33, 'crunch', -14) for i in range(7)]+[(c('s39')+.1, 'crunch', -11)]
-C += [(E_('s41')-3.0, 'ding', -12)]
+C += [(w(s, q)-.02, 'thud', g) for s, q, g in (('s08','नऊ',-7),('s10','वीस',-5),('s11','पहिला',-5),('s12','साठ',-7),('s13','आठ',-5),('s14','कनेक्शन',-8),('s15','ट्रान्सफॉर्मर',-8),('s16','शेडचा',-8),('s17','पंधरा',-3),('s18','जागेचा',-6),('s19','खरा',-3),('s21','एकोणतीस',-5),('s23','एक',-3),('s27','दोन',-6),('s29','मेंटेनन्स',-8),('s30','जागेचं',-8),('s31','दमछाक',-5),('s32','कमावतायत',-6),('s35','चहा',-7),('s36','रिकामा',-6),('s37','पाच',-3),('s40','घरीच',-7))]
+C += [(w('s17','पंधरा'), 'boom', -10), (w('s23','एक'), 'boom', -11), (w('s19','खरा'), 'boom', -10), (0, 'boom', -10)]
+C += [(c('s05')+.05, 'click', -7), (w('s05','अडकवून'), 'click', -6), (w('s05','अडकवून')+.03, 'coin', -14), (w('s06','भारी'), 'ding', -13), (c('s09')+.3, 'click', -12), (E_('s12')-.18, 'thud', -5)]
+C += [(c('s17')-.2+i*.052, 'paper', -15) for i in range(24)]+[(w('s17','पंधरा')+.05, 'cash', -11), (w('s13','आठ')+.05, 'cash', -13), (c('s20')+.05, 'paper', -9)]
+C += [(c('s14')+.1, 'click', -9), (c('s29')+.05, 'click', -9), (c('s29')+.3, 'click', -11), (c('s28')+.15, 'click', -10), (w('s28','कमिशन'), 'ding', -13), (c('s30')+.08, 'paper', -10)]+[(c('s31')+.05+.13*i, 'paper', -10) for i in range(5)]
+C += [(t+.03, 'paper', -7) for t in ls(c('s37')+.30, w('s37','सहा')+.02, 5)]+[(w('s39','चार्जर'), 'click', -4), (w('s39','चार्जर')+.12, 'ding', -12), (E_('s40')-2.6, 'ding', -11)]
 base = ref/rms(X.whoosh())*db(-14); rng = np.random.default_rng(3)
 def add(x, t, g): i = max(0, int(t*SR)); x = x[:max(0, N-i)]*base*db(g+3); p = rng.uniform(-.25, .25); hit[i:i+len(x)] += x[:, None]*[1-max(0, p), 1+min(0, p)]
 for t, n, g in C: add(LIB[n](), t, g)
