@@ -12,7 +12,7 @@ def _note():
         W, H = 1024, 460; d.rectangle((0,0,W,H), fill='#b9b2d6')
         for i in range(0, W+H, 14): d.line((i,0,i-H,H), fill='#aea6cf', width=3)
         for k in range(24): d.ellipse((420-k*8,230-k*8,420+k*8,230+k*8), outline='#8d84b8', width=2)
-        d.rectangle((14,14,W-15,H-15), outline='#6b6399', width=6); d.ellipse((335,145,505,315), fill='#9a91c4', outline='#5d558c', width=5); d.text((420,238), '₹', font=Fn(130), fill='#453d73', anchor='mm'); d.text((790,330), '₹१००', font=Fn(150), fill='#4a3f86', anchor='mm'); d.text((130,95), '१००', font=Fn(80), fill='#4a3f86', anchor='mm'); d.text((890,90), '१००', font=Fn(80), fill='#4a3f86', anchor='mm'); d.rectangle((612,16,626,H-17), fill='#5a8f7a')
+        d.rectangle((14,14,W-15,H-15), outline='#6b6399', width=6); d.ellipse((335,145,505,315), fill='#9a91c4', outline='#5d558c', width=5); d.text((420,238), '₹', font=Fn(130), fill='#453d73', anchor='mm'); d.text((806,335), '₹१००', font=Fn(118), fill='#4a3f86', anchor='mm'); d.text((130,95), '१००', font=Fn(80), fill='#4a3f86', anchor='mm'); d.text((890,90), '१००', font=Fn(80), fill='#4a3f86', anchor='mm'); d.rectangle((612,16,626,H-17), fill='#5a8f7a')
     return paint('note100', (1024,460), dr)
 env.note_tex = _note
 R0 = (0, .9, .90)         # middle of the thela top in the world

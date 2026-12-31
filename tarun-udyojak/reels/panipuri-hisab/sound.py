@@ -21,7 +21,8 @@ def bubbles(d, n):
     return np.repeat(y[:, None], 2, 1)
 crunch = lambda: X.norm(grains(.22, 60, [900, 8000], (.002, .012))[:, 0], .6)
 plop = lambda: X.norm(bubbles(.16, 7)[:, 0], .6)
-LIB = dict(X.LIB, crunch=crunch, plop=plop)
+paper = lambda: X.norm(grains(.20, 90, [1800, 9000], (.001, .006))[:, 0], .5)
+LIB = dict(X.LIB, crunch=crunch, plop=plop, paper=paper)
 cafe = flt(load(RL+'/boring-business/audio/cafe.mp3'), 90, 'high'); rain = load(RL+'/jcb-hisab/audio/rain.mp3'); clap = load(RL+'/jcb-hisab/audio/clap.mp3'); tempo = load(RL+'/boring-business/audio/tempo.mp3'); shop = load(RL+'/bhau-kamavar/audio/shop.mp3')
 put(cafe, 0, c('s05'), -17); put(cafe, c('s07'), c('s08'), -13, 5); put(shop, c('s13'), c('s14'), -17); put(bubbles(2.0, 90), c('s14'), c('s15'), -16); put(bubbles(.8, 40), c('s15'), c('s16'), -13); put(cafe, c('s21'), c('s23'), -20, 3); put(tempo, w('s23','मंडईची')-.2, c('s24'), -15); put(cafe, c('s27'), c('s28'), -14, 8)
 put(rain, w('s28','पाऊस')-.7, c('s33'), -12, 0, .35, .25); put(clap, c('s33'), c('s34'), -17); put(cafe, c('s36'), c('s37'), -15, 11); put(rain, c('s41'), w('s41','उभं')+.1, -15, 3)
@@ -29,16 +30,18 @@ m = load(RL+'/bhau-kamavar/audio/music.mp3'); m = np.concatenate([m]*(N//len(m)+
 sp = signal.sosfiltfilt(signal.butter(1, 2.5, 'low', fs=SR, output='sos'), np.abs(vo[:, 0])); dk = np.clip(sp/(ref*.45), 0, 1); m *= (1-.35*dk)[:, None]; T = np.arange(N)/SR
 for a, b in ((c('s11')-.05, w('s11','फक्त')), (w('s26','पन्नास')-.35, w('s26','पन्नास')-.02), (c('s39')-.1, w('s39','सांगा'))): m *= np.interp(T, [a-.08, a, b, b+.06], [1, .08, .08, 1])[:, None]
 last = SJ['words'][-1][2]; m *= np.interp(T, [last, last+.3, DUR-.7, DUR], [1, 1.7, 1.7, 0])[:, None]
-ks = list(CUT); C = [(CUT[k][0]-.10, 'whoosh' if i % 3 == 0 else 'swish', -8) for i, k in enumerate(ks) if i]
-big = [('s04','पाच'),('s08','सहा'),('s10','दीड'),('s19','बारा'),('s20','साठ'),('s21','अठरा'),('s22','पंधरा'),('s24','सात'),('s26','पन्नास'),('s30','अर्ध्यावर'),('s32','तीस'),('s33','लाखो'),('s35','चार'),('s40','चाळीस'),('s41','पन्नास')]
-C += [(w(s, q)-.02, 'thud', -2) for s, q in big]+[(w(s, q)+.02, 'boom', -7) for s, q in (('s10','दीड'),('s26','पन्नास'),('s20','साठ'),('s41','पन्नास'))]+[(w(s, q)+.05, 'cash', -8) for s, q in (('s08','सहा'),('s10','दीड'),('s26','पन्नास'),('s33','लाखो'))]
-C += [(0, 'boom', -6), (w('s01','सात'), 'ding', -7), (w('s02','सगळ्यांचा')+.05, 'pop', -5), (w('s02','एकच'), 'pop', -5), (w('s02','डायलॉग'), 'pop_lo', -4), (c('s03')+.08, 'pop', -6), (w('s03','डिग्री')+.36, 'thud', -2)]+[(c('s04')+i*.12, 'tick', -8) for i in range(17)]
-C += [(t, 'click', -4) for t in np.linspace(c('s05')+.1, w('s05','सोपाच'), 8)]+[(w('s05','सोपाच'), 'pop_lo', -3), (w('s06','तीस')+.06, 'thud', -3), (w('s07','दोनशे')-.03, 'pop_lo', -3)]+[(t, 'pop', -13) for t in np.linspace(c('s07'), w('s07','लोक'), 16)]+[(t, 'tick', -5) for t in np.linspace(c('s09')+.05, w('s09','दिवस')+.05, 25)]+[(w('s09','पंचवीस'), 'pop_lo', -4)]+[(c('s10')+i*.045, 'coin', -13) for i in range(14)]
-C += [(t, 'tick', -6) for t in np.linspace(w('s11','पाच'), w('s11','दहाच'), 9)]+[(w('s11','दहाच')+.1, 'ding', -8)]+[(t, 'tick', -5) for t in np.linspace(c('s12')+.12, w('s12','आधी'), 14)]+[(w('s12','आठ'), 'pop_lo', -3), (w('s12','आधी')+.1, 'ding', -7), (w('s13b','पुदिना'), 'pop', -4), (w('s13b','कोथिंबीर'), 'pop', -4), (w('s13b','कांद्या'), 'pop', -4)]
-C += [(c('s15')+.2+k*.12, 'plop', -4) for k in range(5)]+[(c('s16')-.2+i*.036*2, 'pop_hi', -12) for i in range(14)]+[(c('s17')+.05+i*.12, 'coin', -10) for i in range(6)]+[(t, 'coin', -13) for t in np.linspace(w('s17','प्रत्येक'), CUT['s17'][1], 9)]+[(w('s17','त्याचा'), 'stamp', -2), (w('s18','तीस'), 'pop_lo', -4), (w('s18','खाता'), 'crunch', -2)]
-C += [(w('s19', q)+.0, 'coin', -7) for q in ('पुरी','रगडा','मसाले','गॅस','द्रोण')]+[(w('s19', q)-.03, 'pop', -6) for q in ('पुरी','रगडा','मसाले','गॅस','द्रोण')]+[(w('s20','साठ')+.15+i*.12, 'coin', -13) for i in range(10)]+[(w('s20','कच्च्या'), 'pop_lo', -4), (w('s21','भाडं'), 'pop', -4), (w('s22','पगार'), 'pop', -5)]+[(w('s22','पंधरा')-.35+i*.07, 'coin', -11) for i in range(8)]+[(c('s23')+.05+i*.14, 'pop_hi', -11) for i in range(9)]+[(w('s24','सात')+.1+i*.08, 'coin', -10) for i in range(7)]
-C += [(w('s25','चौदा'), 'thud', -3)]+[(t, 'tick', -7) for t in np.linspace(c('s25')+.1, w('s25','राबून'), 15)]+[(w('s26','हातात')-.1+i*.1, 'coin', -10) for i in range(5)]+[(w('s27','सिझन'), 'pop_lo', -3), (w('s27','सिझन')+.1, 'sparkle', -9), (w('s28','सहा'), 'ding', -7), (w('s28','पाऊस')-.55, 'boom', 0), (w('s29','भरून'), 'stamp', -3), (w('s31','भाडं'), 'pop_lo', -3), (w('s31','पगार'), 'pop_lo', -3)]+[(w('s32','अशा')+.4+.45*j+i*.05, 'coin', -10) for j in range(2) for i in range(5)]
-C += [(w('s34','एका'), 'pop', -4), (w('s34','बसत'), 'error', -5), (w('s36','मोठ्या'), 'pop_lo', -3), (w('s36','मोठ्या')+.1, 'sparkle', -9), (w('s37','बिझनेस')-.08, 'pop_lo', -4), (w('s37','नाही'), 'stamp', 0), (w('s38','चौदा')-.1, 'whoosh', -3), (w('s38','चौदा')+.3, 'thud', -1), (last+.32, 'whoosh', -6), (last+.48, 'pop', -3), (last+.66, 'pop_lo', -3), (last+.9, 'sparkle', -8)]
+ks = list(CUT); ls = lambda a, b, n: np.linspace(a, b, n); E_ = lambda s: CUT[s][1]
+C = [(CUT[k][0]-.10, 'swish', -15) for i, k in enumerate(ks) if i and i % 2 == 0]                       # quiet air on every second cut
+C += [(w(s, q)-.02, 'thud', g) for s, q, g in (('s04','पाच',-8),('s08','सहा',-6),('s10','दीड',-4),('s19','बारा',-7),('s20','साठ',-4),('s21','अठरा',-6),('s22','पंधरा',-6),('s24','सात',-6),('s26','पन्नास',-3),('s32','तीस',-6),('s33','लाखो',-6),('s38','चौदा',-7),('s40','चाळीस',-6),('s41','पन्नास',-3))]
+C += [(w('s10','दीड'), 'boom', -11), (w('s26','पन्नास'), 'boom', -10), (0, 'boom', -10), (w('s01','सात'), 'ding', -10)]
+C += [(t, 'tick', -8) for t in ls(.05, E_('s01')-.1, 4)]+[(t, 'tick', -8) for t in ls(w('s11','पाच'), w('s11','दहाच'), 9)]+[(w('s11','दहाच')+.1, 'ding', -11)]+[(t, 'tick', -10) for t in ls(c('s25')+.1, w('s25','राबून'), 14)]+[(t, 'tick', -8) for t in ls(c('s28')+.05, w('s28','वाजता'), 4)]
+C += [(w('s03','डिग्री')+.16, 'thud', -8), (w('s03','डिग्री')+.17, 'coin', -18)]
+C += [(c('s04')+i*.11, 'paper', -14) for i in range(17)]+[(t, 'click', -14) for t in ls(c('s09')+.05, w('s09','दिवस'), 25)]+[(t, 'coin', -19) for t in ls(c('s07'), w('s07','लोक'), 14)]
+C += [(c('s10')-.2+i*.055, 'paper', -15) for i in range(15)]+[(w('s10','दीड')+.05, 'cash', -12), (w('s26','पन्नास')+.05, 'cash', -11), (w('s08','सहा')+.05, 'cash', -14)]
+C += [(c('s15')+.2+k*.13, 'plop', -9) for k in range(4)]+[(c('s16')-.02+i*.055, 'crunch', -17) for i in range(16)]+[(t, 'paper', -13) for t in ls(w('s17','प्रत्येक')-.1, E_('s17')-.15, 11)]
+C += [(w('s19', q), 'click', -11) for q in ('पुरी','रगडा','मसाले','गॅस','द्रोण')]+[(w('s20','साठ')+.05*i, 'paper', -13) for i in range(6)]+[(w('s24','सात')+.1, 'paper', -10), (w('s21','भाडं'), 'click', -11), (w('s22','पगार'), 'paper', -11), (w('s23','वाया')+.05, 'crunch', -9)]
+C += [(w('s26','हातात')+.05+i*.1, 'paper', -11) for i in range(5)]+[(w('s31','भाडं'), 'paper', -10), (w('s31','पगार'), 'paper', -10)]+[(c('s34')+.1+i*.33, 'crunch', -14) for i in range(7)]+[(c('s39')+.1, 'crunch', -11)]
+C += [(E_('s41')-3.0, 'ding', -12)]
 base = ref/rms(X.whoosh())*db(-14); rng = np.random.default_rng(3)
 def add(x, t, g): i = max(0, int(t*SR)); x = x[:max(0, N-i)]*base*db(g+3); p = rng.uniform(-.25, .25); hit[i:i+len(x)] += x[:, None]*[1-max(0, p), 1+min(0, p)]
 for t, n, g in C: add(LIB[n](), t, g)
