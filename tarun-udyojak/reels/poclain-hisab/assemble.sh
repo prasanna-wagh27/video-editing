@@ -1,0 +1,5 @@
+#!/bin/bash
+# graded clips + subtitle PNG sequence (RGBA) + mix.wav -> final mp4. usage: assemble.sh <clips_dir> <overlay_png_dir> <out.mp4>
+set -euo pipefail; D=$(dirname "$(readlink -f "$0")"); C=$(readlink -f $1); O=$(readlink -f $2); L=$(mktemp); for i in $(seq -w 1 36); do echo "file '$C/s$i.mp4'" >> $L; done
+DUR=$(python3 -c "import json;print(json.load(open('$D/blender/shots.json'))['dur'])"); mkdir -p "$(dirname "$3")"
+ffmpeg -v error -y -f concat -safe 0 -i $L -framerate 30 -i "$O/f_%05d.png" -i $D/public/mix.wav -filter_complex "[0:v]format=gbrp[b];[1:v]format=gbrap[o];[b][o]overlay=format=gbrp:shortest=0:eof_action=pass,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]" -map "[v]" -map 2:a -c:v libx264 -preset medium -crf 20 -maxrate 5M -bufsize 10M -profile:v high -level 4.2 -g 60 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 256k -ar 48000 -movflags +faststart -t $DUR "$3"; rm -f $L; ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration -of compact "$3"
