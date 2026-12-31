@@ -2,7 +2,7 @@
 import os, sys, cv2, numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); os.environ.setdefault('SHOTS', H+'/shots.json'); sys.path.insert(0, H+'/../../jcb-hisab/blender')
 import grade as G, OpenImageIO as oiio
-_rain = G.rain; LEAD = {'s28': 36}
+_rain = G.rain; LEAD = {}
 G.rain = lambda im, f, amt: _rain(im, f, amt*min(1, max(0, (f-LEAD.get('cur', 0))/12)))
 _f = G.finish
 def rd(p):
@@ -19,7 +19,7 @@ def despeck(c):
 _read = G.read
 def read(p): c, v, z = _read(p); return despeck(c), v, z
 G.read = read; _mid = G.mid
-CLOSE = set('s03 s04 s05 s06 s07 s08 s10 s15 s16 s17 s18 s19 s24 s26 s29 s30 s31 s32 s33 s34 s39'.split())
+CLOSE = set('s03 s04 s05 s06 s08 s10 s13 s20 s28 s30 s35 s39'.split())
 def calm(F_):
     """close-ups with a blurred background: one smooth camera flow, so blurred rims are not torn; things that really move keep their own vectors"""
     c, v, z = F_; v = np.ascontiguousarray(v, np.float32); s = np.dstack([cv2.GaussianBlur(cv2.medianBlur(np.ascontiguousarray(v[..., q]), 5), (0, 0), 12) for q in range(v.shape[2])]); m = np.abs(cv2.blur(v, (5, 5))-s).max(-1) > 3.0; m = cv2.dilate(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((17, 17), np.uint8)), np.ones((9, 9), np.uint8)) > 0
