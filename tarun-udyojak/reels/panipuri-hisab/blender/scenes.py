@@ -11,7 +11,7 @@ def flyout(L, t0, dt, to=(-.5,.2,.25), d=.45, seed=1):
 def slam(s, size, loc, t, col='#ffd000', dark=NAVY, maxw=None, slab=True):
     """3D number on a solid slab, so it reads on any background. white text = red slab, yellow = navy (or `dark`)"""
     from PIL import ImageFont; f = ImageFont.truetype(kit.FD+'/'+A8, 700); b = f.getbbox(s); W, H = (b[2]-b[0])/700, (b[3]-b[1])/700; maxw = maxw or (.30 if loc[1] > -.3 and size < .2 else 2.15); size = min(size, maxw/(W+.45)); n = empty('slam', loc)
-    big(s, size, (0,0,0), n, col, dark if col != WHITE else '#7a0014'); X, Z = size*(W+.45), size*(max(H, .75)+.38)
+    big(s, size, (0,0,0), n, col, NAVY if col != WHITE else '#7a0014'); X, Z = size*(W+.45), size*(max(H, .75)+.38)
     if slab: box('sl', (X,size*.14,Z), (0,size*.36,0), gl(dark, .4, .4), n, size*.13, seg=4); box('sb', (X+size*.12,size*.10,Z+size*.12), (0,size*.40,0), gl(WHITE if col != WHITE else YEL, .4, .4), n, size*.15, seg=4)
     pop(n, t, .28); return n
 def rainy(a, b): rainfx(a, b, 700, ((-2.6,2.6),(-.9,1.8)), 4.5, 1, 9.0, .22); [setattr(o, 'scale', (2.2,2.2,1)) for o in D().objects if o.name.startswith('rn')]
@@ -30,9 +30,9 @@ def s03(a, b):
     bn = bin_((.62,-2.15,0), None, 4.2, REDC, 'डिग्री'); bn[1].rotation_euler = (-1.85,0,0); g = grad((.62,-2.15,.78), None, 7.5); t = w('डिग्री'); keys(g, 'location', [(a-.1, (.55,-2.15,2.05)), (t, (.60,-2.15,1.75)), (t+.32, (.62,-2.15,.80)), (t+.40, (.62,-2.15,.58))]); keys(g, 'rotation_euler', [(a-.1, (.2,.2,0)), (t+.30, (.55,-.5,1.8))]); bubble3('उगाच डिग्री', 'ug', (-.17,-2.0,1.94), a+.08, 1.08, WHITE, NAVY, 'घेतली यार!', -1, 190)
     cam([(a, (.05,-5.3,1.55), (.06,-2,1.40)), (b, (.20,-4.7,1.50), (.08,-2,1.38))], 31, 5.6)
 def s04(a, b):
-    chowk('dusk', x0=5.6); cart(); vendor(clip='m_gestic_laugh_loud', pitch=.05); key_((-.5,-2.2,1.6), 34, '#fff0d8', .8, (.05,.8,1.55)); r = np.random.default_rng(4)
+    chowk('dusk', x0=5.6); cart(); vendor(clip='m_gestic_laugh_loud', pitch=.05); key_((-.6,-3.7,1.9), 90, '#fff0d8', 1.0, (.05,.8,1.55)); r = np.random.default_rng(4)
     for i in range(46):
-        t = a-.35+i*.062; n = note(None, 2.6, (GRN,PINK,BLUE)[i % 3]); x1, z1 = r.uniform(-1.5,1.5), r.uniform(1.9,3.6); throw(n, t, (.1+r.uniform(-.1,.1),-.2,1.15), (x1,r.uniform(-1.9,-.2),z1), .9, .45, 6, i); hide(n, [(a-9, True), (t, False)]); L = tuple(n.location); keys(n, 'location', [(t+.92, L), (t+2.4, (L[0]+r.normal(0,.3),L[1]-.2,L[2]-2.2))])
+        t = a-.35+i*.062; n = note(None, 2.6, (GRN,PINK,BLUE)[i % 3]); x1, z1 = r.uniform(-1.5,1.5), r.uniform(1.9,3.6); throw(n, t, (.1+r.uniform(-.1,.1),-.62,1.2), (x1,r.uniform(-1.6,-.75),z1), .9, .45, 6, i); hide(n, [(a-9, True), (t, False)]); L = tuple(n.location); keys(n, 'location', [(t+.92, L), (t+2.4, (L[0]+r.normal(0,.3),L[1]-.2,L[2]-2.2))])
     slam('₹५–६ हजार', .5, (0,-.9,3.05), w('पाच')-.05, '#ffd000', PINK); cam([(a, (-.8,-4.9,1.5), (0,0,1.95)), (b, (.35,-4.9,1.6), (0,0,2.02))], 30, 5.6)
 # ------------------------------------------------------------------ the easy sum
 def s05(a, b):

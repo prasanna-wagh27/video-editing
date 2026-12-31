@@ -33,7 +33,10 @@ def bunting(a, b, sag=.5, n=26, parent=None):
     for i in range(n): p, q = P[i], P[i+1]; m = p.lerp(q, .5); mesh('fl', [tuple(p.lerp(q,.08)),tuple(p.lerp(q,.92)),(m.x,m.y,m.z-.24)], [(0,1,2)], gl(PC[i % 7], .5, .1), parent, False)
 def fairy(a, b, sag=.4, n=22, es=9, r=.035):
     a, b = Vector(a), Vector(b); [kit._orb(tuple(a.lerp(b, i/n)-Vector((0,0,sag*4*(i/n)*(1-i/n)))), r, ('#ffe08a','#ff8ac0','#8af0ff')[i % 3], es) for i in range(n+1)]; tube('fs', [tuple(a.lerp(b, i/12)-Vector((0,0,sag*4*(i/12)*(1-i/12)))) for i in range(13)], .005, iron(), None, 1)
-def key_(loc, e, col='#ffffff', s=2.0, tgt=(0,0,1.3)): return area(loc, e, col, s, tgt)
+def key_(loc, e, col='#ffffff', s=2.0, tgt=(0,0,1.3)):
+    o = area(loc, e, col, s, tgt)
+    if any(q.name.startswith('gl') for q in D().objects): o.visible_glossy = False   # no lamp reflection (noisy white patch) on the cart's glass case
+    return o
 def chowk(mood='day', shops=True, wet=None, k=1.0, x0=0, trees=True, flags=True, zeb=True):
     """the square: road, painted kerb, a row of bright shops"""
     lit = dict(dusk=1.0, night=1.0, rain=.8).get(mood, 0); sky(mood); wet = (1.0 if mood == 'rain' else 0) if wet is None else wet
