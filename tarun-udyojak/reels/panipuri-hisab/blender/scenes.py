@@ -3,7 +3,7 @@ import sys, time, os
 from props2 import *
 import pe
 os.environ['SHOTS'] = os.path.dirname(os.path.abspath(__file__))+'/shots.json'
-FAST = {'s02','s03','s04','s10','s13b','s16','s17','s20','s24','s28','s29'}     # every frame rendered: falling or sliding things
+FAST = {'s02','s03','s04','s10','s13b','s16','s17','s20','s24','s26','s28','s29'}     # every frame rendered: falling or sliding things
 # ------------------------------------------------------------------ light
 def eve(k=.24): hdri('dusk1', 60, k, (8,250), .0)
 def sunny(e=8.5, sun=(30,222), k=1.25, col='#ffcf98'): return hdri('gold', 150, k, sun, e, col, .6)
@@ -192,4 +192,9 @@ if __name__ == '__main__':
         im.file_format = 'OPEN_EXR_MULTILAYER'; im.color_depth = '16'; im.exr_codec = 'DWAA' if name in FAST else 'ZIP'; W = sys.argv[7:]; s.frame_step = int(W[2]) if len(W) > 2 else (1 if name in FAST else 2); s.frame_start = int(W[0]) if W else 1; s.frame_end = int(W[1]) if W else int(math.ceil((b-a)*30))+2; s.render.use_persistent_data = True
         s.render.use_overwrite = False; s.render.use_placeholder = False; os.makedirs(out, exist_ok=True); s.render.filepath = f'{out}/{name}_'; last = [time.time()]
         def post(*_): print(f'  f{s.frame_current} {time.time()-last[0]:.1f}s', flush=True); last[0] = time.time()
-        bpy.app.handlers.render_write.append(post); bpy.ops.render.render(animation=True); print(name, 'DONE %.0fs' % (time.time()-t0), flush=True)
+        bpy.app.handlers.render_write.append(post); bpy.ops.render.render(animation=True)
+        if name not in FAST and not W:      # real in-between frames while a sign pops in
+            for f in sorted({q for t in POPS for q in range(int(F(t))-1, int(F(t+.40))+2) if q % 2 == 0 and 1 < q < s.frame_end}):
+                p = f'{out}/{name}_{f:04d}.exr'
+                if not os.path.exists(p): s.frame_set(f); s.render.filepath = p; bpy.ops.render.render(write_still=True)
+        print(name, 'DONE %.0fs' % (time.time()-t0), flush=True)

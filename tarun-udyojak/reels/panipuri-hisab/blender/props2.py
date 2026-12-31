@@ -19,8 +19,10 @@ R0 = (0, .9, .90)         # middle of the thela top in the world
 def at(p, o=R0): return (p[0]+o[0], p[1]+o[1], p[2]+o[2])
 def camL(ks, lens=45, f=5.6, focus=None, o=R0): return cam([(k[0], at(k[1], o), at(k[2], o)) for k in ks], lens, f, None if focus is None else at(focus, o))
 AM, RD, GN, BL, WH = AMBER, RED, GREEN, SKY, WHITE
+POPS = []
 def tag(lines, wd, loc, col=AM, t=None, o=None, yaw=0.0, pitch=0.0, out=None):
     """small dark sign standing in the scene"""
+    t is not None and POPS.append(t)
     L = [(x, 1.0, WHITE) if isinstance(x, str) else x for x in lines]; p = loc if o is None else at(loc, o); e = sign(L, wd, p, yaw, col, t=t, out=out, pitch=pitch)
     for q in e.children_recursive: q.visible_shadow = wd < .6 and q.visible_shadow
     return e
