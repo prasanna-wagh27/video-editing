@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(../fonts/Anek-800.ttf);font-weight:400 800}
+@font-face{font-family:M;src:url(../fonts/Hind-Bold.ttf)}
+/* Hind draws Devanagari digits in Latin shapes: take the digits from Anek */
+@font-face{font-family:M;src:url(../fonts/Anek-700.ttf);unicode-range:U+0966-096F}
+*{margin:0;box-sizing:border-box}html,body{background:transparent;width:1080px;height:1920px;overflow:hidden}
+#sub{position:absolute;left:0;width:1080px;top:1412px;transform:translateY(-50%);text-align:center}
+#lines{display:inline-block;background:rgba(12,13,17,.86);border-radius:22px;padding:24px 34px 12px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.ln{font:700 60px/1.2 B;color:#fff;white-space:nowrap;display:flex;justify-content:center;gap:15px}.ln .k{color:#ffc533}
+#wm,#nt{position:absolute;font:700 28px/1 B;color:#fff;background:rgba(12,13,17,.80);border-radius:14px;padding:15px 18px 8px;top:112px}#wm{right:30px}#nt{left:30px;color:#e9e4d6;font-size:26px;padding:16px 18px 9px}
+#end{position:absolute;left:0;width:1080px;top:1270px;text-align:center}
+#e1{display:inline-block;font:800 76px/1.1 B;color:#fff;background:rgba(12,13,17,.88);border-radius:26px;padding:28px 40px 12px;white-space:nowrap}
+#opts{display:flex;justify-content:center;gap:26px;margin-top:24px}#opts span{font:800 50px/1 B;color:#fff;background:rgba(12,13,17,.90);border-radius:24px;padding:36px 30px 24px;white-space:nowrap;border:5px solid}#o1{border-color:#4fb4ff!important}#o2{border-color:#35d07f!important}
+#e3{display:none}
+</style><div id="sub"><div id="lines"></div></div><div id="wm">Tarun Udyojak</div><div id="nt">अंदाजे आकडे</div>
+<div id="end"><div id="e1">गाडी कुठे चार्ज करता?</div><div id="opts"><span id="o1">पब्लिक चार्जर</span><span id="o2">घरीच</span></div><div id="e3">Tarun Udyojak</div></div>
+<script>
+const $=q=>document.querySelector(q),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),FR=1/30;
+const back=(u,k=1.9)=>{u=cl(u);return 1+(k+1)*(u-1)**3+k*(u-1)**2},out=u=>1-(1-cl(u))**3;
+const strip=s=>s.replace(/[.,'‘’]+$/,'').replace(/^['‘’]+/,'');
+let CU={},CAP=[],VE=0,cur=-1,els=[];
+window.init=(cap,cuts,dur)=>{CAP=cap;CU=cuts;VE=CAP.at(-1).e;for(let i=0;i<CAP.length;i++)CAP[i].z=i+1<CAP.length?CAP[i+1].a-FR:VE+.25;
+ return document.fonts.ready.then(()=>Promise.all(['800 100px B','400 60px M'].map(f=>document.fonts.load(f,'पाणी१7'))))};
+function build(i){const L=$('#lines');L.innerHTML='';const c=CAP[i],ln=document.createElement('div');ln.className='ln';L.append(ln);
+ for(const[t,s,big]of c.w){const w=document.createElement('span');w.textContent=t.replace(/[.,]+$/,'');if(big)w.className='k';ln.append(w)}
+ const m=[...ln.children].reduce((a,b)=>a+b.offsetWidth,0)+(ln.children.length-1)*15;if(m>900){ln.style.fontSize=60*900/m+'px'}}
+window.draw=t=>{let i=CAP.findIndex(c=>t>=c.a-FR*1.01&&t<c.z);const S=$('#sub');
+ if(i<0){S.style.display='none';cur=-1}else{S.style.display='';if(i!==cur){build(i);cur=i}const u=(t-CAP[i].a+FR)/.12;$('#lines').style.opacity=cl(.25+.75*u);$('#lines').style.transform=`translateY(${(1-out(u))*10}px)`}
+ $('#nt').style.display=(t>=CU.s08[0]&&t<CU.s10[1])||(t>=CU.s13[0]&&t<CU.s18[1])||(t>=CU.s37[0]&&t<CU.s37[1])?'':'none';
+ const E=$('#end'),d=t-VE-.28;if(d<=0)E.style.display='none';else{E.style.display='';[['#e1',.04],['#o1',.20],['#o2',.38],['#e3',.6]].forEach(([q,o])=>{const u=d-o,e=$(q);e.style.opacity=cl(u/.08);const p=q[1]==='o'&&u>.5?1+.03*Math.sin((u-.5)*8+(q==='#o2'?3:0)):1;e.style.transform=`translateY(${(1-out(u/.22))*50}px) scale(${(.7+.3*back(u/.28,2.2))*p})`})}
+ return document.body.offsetHeight};
+</script>
