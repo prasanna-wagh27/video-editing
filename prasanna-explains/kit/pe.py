@@ -73,10 +73,10 @@ def pic(png, w, h, loc=(0,0,0), rot=(PI/2,0,0), parent=None, emit=0.0, rough=.5,
 def sign(lines, w=2.0, loc=(0,0,0), yaw=0.0, edge=WHITE, parent=None, bg=BLACK, t=None, out=None, hang=False, pad=(.46,.26), pitch=0.0):
     """bevelled floating board facing -y. lines = [(text, size 0..1, colour)]"""
     from PIL import ImageFont
-    px = 190; Fn = lambda s, f='Anek-800.ttf': ImageFont.truetype(f'{FD}/{f}', int(s)); L = [(x[0], x[1]*px, x[2] if len(x) > 2 else WHITE) for x in lines]; W = max(Fn(s).getlength(tx) for tx, s, _ in L)+2*pad[0]*px; H = sum(s*1.16 for _, s, _ in L)+2*pad[1]*px; k = w/W; h = H*k
+    px = 190; Fn = lambda s, f='Anek-800.ttf': ImageFont.truetype(f'{FD}/{f}', int(s)); L = [(x[0], x[1]*px, x[2] if len(x) > 2 else WHITE, x[3] if len(x) > 3 else 'Anek-800.ttf') for x in lines]; W = max(Fn(s, f).getlength(tx) for tx, s, _, f in L)+2*pad[0]*px; H = sum(s*1.16 for _, s, *_ in L)+2*pad[1]*px; k = w/W; h = H*k
     def dr(d, Fn, im):
         y = pad[1]*px
-        for tx, s, c in L: d.text((W/2, y+s*.66), tx, font=Fn(s), fill=c, anchor='mm'); y += s*1.16
+        for tx, s, c, f in L: d.text((W/2, y+s*.66), tx, font=Fn(s, f), fill=c, anchor='mm'); y += s*1.16
     png = paint('sg_'+hashlib.md5(repr((lines, pad)).encode()).hexdigest()[:10], (int(W), int(H)), dr); e = empty('sign', loc, parent, (pitch, 0, yaw)); r = min(h*.24, w*.12); dp = h*.16; bv = h*.03
     prism('sb', rrect(w, h, r), -dp/2, dp/2, simple(bg, .28, coat=.6, name='sgb'+bg), e, bv, seg=3, angle=30); b = h*.055; prism('se', rrect(w+2*b, h+2*b, r+b), -dp*.30, dp*.42, quiet(simple(edge, .35, emit=edge, es=.55, name='sge'+edge)), e, bv*.7, seg=3, angle=30); pic(png, w, h, (0, -dp/2-h*.004, 0), (PI/2,0,0), e, .95, .4)
     if hang: [cyl('hg', (s*w*.32,0,h/2), (s*w*.32,0,h/2+h*.28), h*.035, simple('#8a9099', .3, .9, name='sgh'), e, 12, h*.006) for s in (-1, 1)]

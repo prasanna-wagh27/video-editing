@@ -7,6 +7,7 @@ GEO = ME+'/geo/'; IMG = CACHE+'/mum_'
 def load(k): z = np.load(GEO+k+'.npz'); return {q: z[q] for q in z.files}
 def ll(lat, lon): return ((lon-72.825)*111320*math.cos(math.radians(18.975)), (lat-18.975)*110650)
 def samp(img, ext, x, y, order=1):
+    if np.size(x) == 0: return np.zeros(np.shape(x), np.float32)
     h, w = img.shape[:2]; u = (np.asarray(x)-ext[0])/(ext[1]-ext[0])*w-.5; v = (ext[3]-np.asarray(y))/(ext[3]-ext[2])*h-.5; s = np.shape(u)
     u, v = np.atleast_2d(u).astype(np.float32), np.atleast_2d(v).astype(np.float32); mx = 30000; r = np.concatenate([cv2.remap(img, u[:, i:i+mx], v[:, i:i+mx], order, borderMode=cv2.BORDER_REPLICATE) for i in range(0, u.shape[1], mx)], 1); return r.reshape(s+img.shape[2:])
 def sdf(m, r): return (cv2.distanceTransform((m > 0).astype(np.uint8), cv2.DIST_L2, 5)-cv2.distanceTransform((m == 0).astype(np.uint8), cv2.DIST_L2, 5))*r      # + inside
