@@ -232,5 +232,5 @@ def traffic_protos(lamp=1.0):
 def solid_z(o): bpy.context.view_layer.update(); o.data.transform(o.matrix_world); from_ = o.location.z; o.location = (0,0,0); o.rotation_euler = (0,0,0); V = np.empty(len(o.data.vertices)*3, np.float32); o.data.vertices.foreach_get('co', V); V[2::3] -= V[2::3].min(); o.data.vertices.foreach_set('co', V); o.data.update(); o.location = (0,0,-900)
 def lamp_post(on=1.0):
     e = empty('lpst', (0,0,0)); m = simple('#8d9398', .4, .8, name='lpm'); cyl('p', (0,0,0), (0,0,10.5), .13, m, e, 10, 0, .07); b = simple('#fff2d0', .3, emit='#ffb45a', es=26*on, name='lpb')
-    for s in (-1, 1): tube('a', [(0,0,10.2),(0,s*1.4,10.9),(0,s*3.2,11.05)], .06, m, e, 1); box('h', (.45,1.1,.14), (0,s*3.6,11.05), m, e, .03); box('b', (.40,.95,.12), (0,s*3.6,10.95), b, e, .03)
+    for s in (-1, 1): cyl('a', (0,0,10.2), (0,s*1.4,10.9), .06, m, e, 8, 0); cyl('a', (0,s*1.4,10.9), (0,s*3.2,11.05), .06, m, e, 8, 0); box('h', (.45,1.1,.14), (0,s*3.6,11.05), m, e, .03); box('b', (.40,.95,.12), (0,s*3.6,10.95), b, e, .03)
     return solid(join([w for w in e.children if w.type == 'MESH'], 'lpost'))
