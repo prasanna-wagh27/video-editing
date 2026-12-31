@@ -64,7 +64,7 @@ def text3d(txt, size, m, loc=(0,0,0), rot=(PI/2,0,0), parent=None, depth=.10, be
     cu.materials.append(m); o = link(D().objects.new('t3_'+txt, cu), parent); o.location = loc; o.rotation_euler = rot; o['w'] = max(xs)-min(xs); return o
 def num(txt, loc, size, col, t=None, rot=0, parent=None, sub=None, subcol='#ffffff', depth=.16, fit=.62):
     """a heavy enamelled amount standing on a steel foot; pops up at time t"""
-    cs, W_, up = outline(txt); size = min(size, fit/(W_/.62+.45)); g = empty('num', loc, parent, (0,0,rot)); m = metalgold() if col == GLD_ else enamel(col, .18, name='num'); b = size*(.46 if sub else .12); o = text3d(txt, size, m, (0,0,b), parent=g, depth=depth); w = o['w']; ft = lofted_base('nb', w+size*.45, size*.66, b, hd_steel('#5a6066', .28, .95, .05, 'nbs', shine=1), g)
+    cs, W_, up = outline(txt); size = min(size, fit/(W_/.62+.45)); g = empty('num', loc, parent, (0,0,rot)); m = enamel('#f5a80c' if col == GLD_ else col, .18, name='num'); b = size*(.46 if sub else .12); o = text3d(txt, size, m, (0,0,b), parent=g, depth=depth); w = o['w']; ft = lofted_base('nb', w+size*.45, size*.66, b, hd_steel('#5a6066', .28, .95, .05, 'nbs', shine=1), g)
     if sub: label(sub, size*.36, (0,-size*.332,b*.47), (PI/2,0,0), subcol, g)
     if t is not None: spring(g, t)
     g['w'] = w; return g
@@ -126,7 +126,10 @@ def stamp_hd(name, w, loc, rot, t, parent=None, ink=2):
     """a rubber stamp comes down, leaves its ink and goes"""
     p = sheet(name, w, None, loc, (0,0,rot), parent, n=2, th=0, alpha=ink, rough=.6); f = FT_(t); p.scale = (.0001,)*3; p.keyframe_insert('scale', frame=f-1); p.scale = (1,1,1); p.keyframe_insert('scale', frame=f); linear(p); [setattr(k, 'interpolation', 'CONSTANT') for fc in fcurves(p) for k in fc.keyframe_points]
     from PIL import Image; W, H = Image.open(ui(name)).size; h = w*H/W; g = empty('stp', loc, parent, (0,0,rot)); wd = pbr('wood_table_worn', .25, (1.3,.75,.5), name='stw', disp=.0008, rough=.6); loft('sb', [(.012, _rr(w*1.03, h*1.12, .012)), (.030, _rr(w*1.03, h*1.12, .012)), (.036, _rr(w*1.0, h*1.06, .010))], wd, g); loft('rub', [(.0005, _rr(w*.99, h*1.05, .008)), (.012, _rr(w*.99, h*1.05, .008))], simple('#8f1a1a', .7, name='rubr'), g); revolve('hd', [(.001,.036),(.030,.036),(.020,.055),(.016,.080),(.028,.110),(.031,.128),(.024,.146),(.001,.150)], wd, g, 40, axis='Z')
-    for k, z, y in ((-9,.45,-.30),(-5,.16,-.10),(-1,.012,0),(0,0,0),(2,0,0),(5,.13,-.10),(10,.55,-.45),(16,1.6,-1.5)): g.location = Vector(loc)+Vector((0,y,z)); g.rotation_euler = (min(.5, z*.8),0,rot); g.keyframe_insert('location', frame=f+k); g.keyframe_insert('rotation_euler', frame=f+k)
+    for k, x, y, z in ((-9,.55,.12,.42),(-5,.20,.04,.17),(-1,0,0,.012),(0,0,0,0),(2,0,0,0),(5,.12,.03,.14),(10,.70,.15,.45)): g.location = Vector(loc)+Vector((x,y,z)); g.rotation_euler = (0,min(.5, z*.9),rot); g.keyframe_insert('location', frame=f+k); g.keyframe_insert('rotation_euler', frame=f+k)
+    for k, v in ((-10,.0001),(-9,1),(10,1),(11,.0001)): g.scale = (v,)*3; g.keyframe_insert('scale', frame=f+k)
+    for fc in fcurves(g):
+        if fc.data_path == 'scale': [setattr(q, 'interpolation', 'CONSTANT') for q in fc.keyframe_points]
     return p
 # ---------- standing things
 def calendar_hd(names, loc, s=1.0, rot=0, flips=(), parent=None):
