@@ -1,7 +1,7 @@
 """every shot inside the museum"""
 from worlds import *
 import museum as M
-ORDER = [('cake','Birthday'),('deodar','Himachal'),('snow','Himachal'),('boat','Himachal'),('rapids','Himachal'),('golden','Amritsar'),('temple','Ganpatipule'),('kayak','Konkan'),('wheel','Random moments'),('roses','Roses'),('lights','Random moments'),('wedding','Random moments')]
+ORDER = [('cake','Birthday'),('deodar','Himachal'),('snow','Manali'),('boat','Himachal'),('rapids','Himachal'),('golden','Amritsar'),('temple','Ganpatipule'),('kayak','Konkan'),('wheel','Random moments'),('roses','Roses'),('lights','Random moments'),('wedding','Random moments')]
 SIDE = [(i//2, -1 if i % 2 else 1, n, t, '2026') for i, (n, t) in enumerate(ORDER)]
 def dark(c='#141a30', k=.35): w = D.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = srgb(c); b.inputs[1].default_value = k
 def full(bays=6): L = M.hall(bays, SIDE[:bays*2], 'hug', ('Our Year', '2026')); [M.rope((s*2.75, y, 0), (s*2.75, y+1.7, 0)) for s in (-1, 1) for y in (6.0, 15.2)]; return L
@@ -43,7 +43,7 @@ def wall(x0, x1, z1, m='#2f4f48'):
     silk = scan('velour_velvet', 1.2, m, .5, .75, sat=0, val=2.2); box((x1-x0, .1, z1+1), ((x0+x1)/2, .055, z1/2-.5), silk, 0)
 def clips():
     T = DUR[0]; dark('#fff0dc', .55); wall(-6, 20, 7); cream = plain('#efe5d3', .55); g = gold(); box((26, .14, .5), (7, 0, .05), cream, .02); box((26, .08, .05), (7, -.05, .42), g, .01); sweep('cor', [(0,5.6),(.05,5.65),(.08,5.8),(.2,5.9),(.35,6.0),(.4,6.1),(0,6.1)], [(lambda u, w, x=x: (x, -u, w)) for x in (-6, 20)], cream)
-    C = [('zip','river'), ('bridge','maggi'), ('van','cup'), ('pass','peaks'), ('sunset','car'), ('food','resto'), ('dance','pizza')]; x = .7
+    C = [('car','zip'), ('sunset','river'), ('pass','peaks'), ('cup','maggi'), ('bridge','boat'), ('resto','icecream'), ('food','pizza')]; x = .7   # in the order it happened
     for a, b in C:
         for n, z in ((a, 4.15), (b, 1.85)): frame(n, .98 if n in ('van', 'sunset') else 1.62, (x, 0, z), 0, .72, .06, lamp=False, plate=False)
         x += 1.72
@@ -53,8 +53,8 @@ def clips():
 # ------------------------------------------------------------------ the last wall
 def final():
     T = DUR[0]; dark('#fff0dc', .5); wall(-12, 12, 26); g = gold(); P = ['cake','deodar','snow','rabbit','lamp','icecream','snowselfie','temple','kayak','dance','roses','wedding','saree','wheel','lights','pizza','hands','salon','queue','escalator','lift','daisies','ropes','hug']; Z = [17.2, 15.1, 13.0, 10.9, 4.7, 2.6, .5]
-    big = ['rapids','golden','maggi','bridge','cake','deodar','snow','rabbit','temple','hug','kayak','lamp','dance','wedding','lights','saree','roses','queue','icecream','daisies','pizza','ropes','hands','lift','wheel','salon','escalator','snowselfie']
-    for i, n in enumerate(big): land_ = n in ('wheel', 'snowselfie'); frame(n, 1.08 if land_ else 1.52, ((i % 4-1.5)*1.98, 0, Z[i//4]), 0, .62, .05, lamp=False, plate=False)
+    big = ['wedding','lift','wheel','daisies','snow','lamp','icecream','deodar','rabbit','maggi','bridge','rapids','golden','temple','kayak','dance','cake','lights','hug','roses','saree','salon','queue','escalator','hands','pizza','ropes','van']   # in the order it happened, undated ones last
+    for i, n in enumerate(big): frame(n, {'wheel': 1.08, 'van': .85}.get(n, 1.52), ((i % 4-1.5)*1.98, 0, Z[i//4]), 0, .62, .05, lamp=False, plate=False)
     sweep('panel', [(0,0),(0,.05),(.03,.07),(.07,.05),(.1,.06),(.12,0)], [(lambda u, w, a=a, b=b: (a*(3.86-u), -w, 7.8+b*(1.86-u))) for a, b in ((-1,-1),(1,-1),(1,1),(-1,1))], g, True)
     def lit(t0):
         N = Nodes('lit'); N.set(Base_Color=srgb('#ffd98a'), Roughness=.35, Emission_Color=srgb('#ffd98a')); b = N.b.inputs['Emission Strength']; a = N.b.inputs['Alpha']

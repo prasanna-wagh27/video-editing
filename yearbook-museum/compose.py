@@ -2,7 +2,7 @@
 import sys, os, subprocess, numpy as np, cv2
 import shots; from PIL import Image, ImageDraw, ImageFont
 Y = os.environ['YB']; out = sys.argv[1]; W, H = 1080, 1920; C = shots._cuts(); N = [n for n, _ in shots.L]; F0 = {n: round(C[n][0]*30) for n in N}; TOT = round(shots.END*30); HERE = os.path.dirname(os.path.abspath(__file__))
-TXT = {'w_cake': ('Happy Birthday', 'Pratiksha'), 'w_deodar': ('Himachal', None), 'w_golden': ('Golden Temple', 'Amritsar'), 'w_temple': ('Ganpatipule', None), 'w_kayak': ('Konkan', None), 'w_wheel': ('Random moments', 'the best ones')}
+TXT = {'w_snow': ('Manali', 'Himachal'), 'w_golden': ('Golden Temple', 'Amritsar'), 'w_temple': ('Ganpatipule', None), 'w_kayak': ('Konkan', None), 'w_wheel': ('Random moments', 'the best ones')}
 def label(a, b):
     im = Image.new('L', (W, 420), 0); d = ImageDraw.Draw(im); f = ImageFont.truetype(HERE+'/fonts/GreatVibes.ttf', 150); d.text((W/2, 170), a, 255, f, anchor='mm')
     if b: d.text((W/2, 312), b, 255, ImageFont.truetype(HERE+'/fonts/Cormorant-600.ttf', 70), anchor='mm')
@@ -23,7 +23,7 @@ e = lambda x: x*x*(3-2*x); ff = subprocess.Popen(['ffmpeg','-v','error','-y','-f
 prev = None
 for j, n in enumerate(N):
     if not os.path.exists(f'{Y}/clips3d/{n}.mp4'): raise SystemExit('missing '+n)
-    c = Clip(n); L = (F0[N[j+1]] if j+1 < len(N) else TOT)-F0[n]; into = j and N[j-1][:2] == 'p_'; D = 9 if into else 8 if j and (N[j-1], n) in (('doors','glide'),('w_golden','w_daisies'),('w_kayak','w_dance')) else 4 if j else 0
+    c = Clip(n); L = (F0[N[j+1]] if j+1 < len(N) else TOT)-F0[n]; into = j and N[j-1][:2] == 'p_'; D = 9 if into else 8 if j and (N[j-1], n) in (('doors','glide'),('w_wheel','w_daisies'),('w_kayak','w_dance')) else 4 if j else 0
     for i in range(L):
         f = c.at(i)
         if i < D:
@@ -32,7 +32,7 @@ for j, n in enumerate(N):
             else: g = 0
             f = p*(1-t)+f*t+g
         if n in LB:
-            a, s = LB[n]; q = i/30; v = float(e(np.clip((q-.25)/.5, 0, 1))*e(np.clip((L/30-q-.05)/.35, 0, 1))); y = 1385 if n == 'w_cake' else 1290; R = f[y:y+420]; R = R*(1-s[..., None]*v*.8); f[y:y+420] = R*(1-a[..., None]*v)+np.array([214, 240, 255], np.float32)*a[..., None]*v
+            a, s = LB[n]; q = i/30; v = float(e(np.clip((q-.25)/.5, 0, 1))*e(np.clip((L/30-q-.05)/.35, 0, 1))); y = 1290; R = f[y:y+420]; R = R*(1-s[..., None]*v*.8); f[y:y+420] = R*(1-a[..., None]*v)+np.array([214, 240, 255], np.float32)*a[..., None]*v
         k = F0[n]+i; b = min(1, (k+1)/12)*min(1, (TOT-k)/24); ff.stdin.write((np.clip(f*b, 0, 255)+.5).clip(0, 255).astype(np.uint8).tobytes())
     prev = (c, L)
 ff.stdin.close(); ff.wait(); print('frames', TOT)
