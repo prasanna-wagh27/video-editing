@@ -1,6 +1,7 @@
 """real-life look: photo-scanned models and materials (fetch_real.py), a real-size Maharashtra street and a steel panipuri thela. metres."""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.abspath(HERE+'/../../../../prasanna-explains/kit'))
+import pe; pe.TX = HERE+'/tex'; os.makedirs(pe.TX, exist_ok=True)      # painted signs stay with this reel
 import real; from real import *
 HD.update(dusk='qwantani_dusk_2_puresky', dusk1='qwantani_dusk_1_puresky', sunset='belfast_sunset_puresky', eve2='evening_road_01_puresky', ind='industrial_sunset_puresky', qs='qwantani_sunset_puresky')
 R = lambda s=0: np.random.default_rng(s)
