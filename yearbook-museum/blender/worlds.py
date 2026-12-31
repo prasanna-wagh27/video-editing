@@ -36,20 +36,20 @@ def giftheart(size, loc):
     e.location = loc; return e
 # =============================================================== birthday table
 def w_cake():
-    T = DUR[0]; w = D.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = srgb('#5a4436'); w.node_tree.nodes['Background'].inputs[1].default_value = .35
-    box((6, 4, .06), (0, 0, -.03), plain('#efe9e2', .16, Coat_Weight=.4), .01); box((9, .1, 6), (0, 2.6, 1.5), plain('#a8948a', .8), 0); r = R_(5)
-    dots([(r.uniform(-2.4, 2.4), 2.3+r.uniform(-.15, .1), z+.05*math.sin(x*4)) for z in np.linspace(.25, 3.2, 10) for x in np.linspace(-2.4, 2.4, 26)], .011, '#ffcf8a', 30, sub=1)
-    cream = plain('#f6e3d3', .38, Subsurface_Weight=.3, Subsurface_Scale=.02); board = plain('#d9d6da', .25, .35); lathe([(0,0),(.225,0),(.23,.004),(.23,.01),(.225,.013),(0,.013)], (0,0,0), board, 96)
+    T = DUR[0]; world('warm_restaurant_night', .8, 2.3, .5); r = R_(5); lathe([(0,-.05),(.98,-.05),(1.0,-.04),(1.0,-.008),(.992,0),(0,0)], (0,.05,0), scan('wood_table_worn', 1.3, '#cdb8a2', .7, .38, coat=.25, val=1.15), 128)
+    dots([(r.uniform(-1.6, 1.6), 3.0+r.uniform(-.3, .3), z+.05*math.sin(x*4)) for z in np.linspace(.3, 2.2, 6) for x in np.linspace(-1.6, 1.6, 9)], .010, '#ffcf8a', 26, sub=1)
+    for k, (x, y, sc, a) in {'strawberry_chocolate': (-.42, .52, 1, .4), 'carrot': (.45, .60, 1, 2.0)}.items(): put(scans('carved_wooden_plate')[0], (x, y, 0), 1.25); put(scans(k)[0], (x, y, .03), sc, (0, 0, a))
+    cream = plain('#f7e8da', .42, real=('white_rough_plaster', .16, .16), Subsurface_Weight=.35, Subsurface_Radius=(1.0,.6,.4), Subsurface_Scale=.012); board = plain('#c9c6c8', .22, .8); lathe([(0,0),(.225,0),(.23,.004),(.23,.01),(.225,.013),(0,.013)], (0,0,0), board, 96)
     lathe([(.165,.012),(.168,.02),(.168,.105),(.165,.116),(.156,.123),(.14,.125),(0,.125)], (0,0,0), cream, 96)
     P = plain('#fff4ee', .12, .1, Coat_Weight=1); V, F = ico(1, 2); pts = [(r.uniform(.05,.155), r.uniform(0, 2*PI)) for _ in range(60)]; many('pearl', V, F, [TRS((q*math.cos(a), q*math.sin(a), .127), r.uniform(.0022,.0045)) for q, a in pts]+[TRS((.168*math.cos(a), .168*math.sin(a), z), r.uniform(.002,.0042)) for a, z in zip(r.uniform(0, 2*PI, 90), r.uniform(.02,.1, 90)**1.0)], P)
     many('goldleaf', V, F, [TRS((q*math.cos(a), q*math.sin(a), .1262), (.004,.003,.0015)) for q, a in zip(r.uniform(.06,.15,22), r.uniform(0,2*PI,22))], gold('#f0c050', .2))
     pv, pf, _ = petal(.075, .028, .25); 
-    for a0 in (-2.2, -1.15, -.35): many('icing', pv, pf, [TRS((.172*math.cos(a0), .172*math.sin(a0), .055), (1,1,1), np.array(Matrix.Rotation(a0+PI/2, 3, 'Z') @ Matrix.Rotation(PI/2-.12, 3, 'X') @ Matrix.Rotation(b, 3, 'Z'))) for b in np.linspace(-1.1, 1.1, 5)], plain('#f3cfc3', .4))
-    pink = plain('#e8557f', .35); s = 'Pratiksha turns 26'; span = 1.95
+    for a0 in (-2.2, -1.15, -.35): many('icing', pv, pf, [TRS((.172*math.cos(a0), .172*math.sin(a0), .055), (1,1,1), np.array(Matrix.Rotation(a0+PI/2, 3, 'Z') @ Matrix.Rotation(PI/2-.12, 3, 'X') @ Matrix.Rotation(b, 3, 'Z'))) for b in np.linspace(-1.1, 1.1, 5)], plain('#f3cfc3', .45, real=('white_rough_plaster', .10, .14), Subsurface_Weight=.3, Subsurface_Scale=.006))
+    pink = plain('#b8124a', .35, real=None); s = 'Pratiksha turns 26'; span = 2.2
     for i, c in enumerate(s):
-        if c != ' ': a = -PI/2+span*((i+.5)/len(s)-.5); text(c, .040, (.200*math.cos(a), .200*math.sin(a), .0145), (0, 0, a+PI/2), pink, 'Cormorant-600', .0016)
+        if c != ' ': a = -PI/2+span*((i+.5)/len(s)-.5); text(c, .050, (.199*math.cos(a), .199*math.sin(a), .0142), (0, 0, a+PI/2), pink, 'Cormorant-600', .0004)
     # the lily opens
-    lm = petalmat('#fbe3ea', '#d3286f', 'lily'); e = link(D.objects.new('lily', None)); e.location = (.0, .0, .127); e.rotation_euler = (math.radians(12), 0, .3)
+    lm = petalmat('#f7c9d8', '#b30d50', 'lily'); e = link(D.objects.new('lily', None)); e.location = (.0, .0, .127); e.rotation_euler = (math.radians(12), 0, .3)
     for i in range(6):
         pv, pf, uv = petal(.150 if i % 2 else .145, .034 if i % 2 else .027, .52, 13, 7, wave=.05); o = mesh('petal', pv, pf, lm, uv, True); o.parent = e; o.rotation_mode = 'ZXY'; az = i*PI/3; bake(o, 'rotation_euler', lambda t, az=az, i=i: np.array([math.radians(78-(56 if i % 2 else 62)*float(ease((t-.1-.04*i)/2.2))), 0, az]))
     for i in range(6): a = i*PI/3+.5; q = [(math.cos(a)*.05*t**1.4, math.sin(a)*.05*t**1.4, .10*t) for t in np.linspace(0, 1, 8)]; o = curve_obj(q, .0013, plain('#c9d98a', .4)); o.parent = e; k = mesh('anther', *ico(.0045, 2), plain('#8a3a1a', .7), smooth=True); k.location = q[-1]; k.scale = (2.0, .8, .8); k.rotation_euler = (0, 0, a+PI/2); k.parent = e
@@ -57,19 +57,19 @@ def w_cake():
     # candles
     for x, y, h, k in ((.36,.12,.07,1), (-.37,.20,.08,1), (.30,-.20,.05,.75), (-.33,-.13,.05,.75), (.62,.55,.1,1.1), (-.7,.6,.1,1.1)):
         lathe([(0,0),(.05*k,0),(.052*k,h),(.049*k,h),(.047*k,h*.72),(0,h*.72)], (x,y,0), plain('#ffb24a', .3, 0, .9), 40); f = mesh('flame', *ico(1, 3), glow('#ffd28a', 26), smooth=True); f.location = (x, y, h*.72+.022*k); bake(f, 'scale', lambda t, x=x, k=k: np.array([.0058, .0058, .019+.0025*math.sin(t*17+x*40)+.0015*math.sin(t*31+x*9)])*k, 2)
-        L = D.lights.new('c', 'POINT'); L.energy = 1.5*k; L.color = srgb('#ffb466')[:3]; L.shadow_soft_size = .02; l = link(D.objects.new('c', L)); l.location = (x, y, h+.05)
+        L = D.lights.new('c', 'POINT'); L.energy = .8*k; L.color = srgb('#ffc890')[:3]; L.shadow_soft_size = .02; l = link(D.objects.new('c', L)); l.location = (x, y, h+.05)
     # confetti hearts drift down
     hv = np.array(heart2(20)); V = [(x, 0, z) for x, z in hv]; m = [plain(c, .3, .6) for c in ('#f7c65a', '#f2789f', '#ffe9dc')]
     for i in range(70):
         o = mesh('conf', V, [tuple(range(20))], m[i % 3]); x, y, z0, v, p = r.uniform(-.5,.5), r.uniform(-.35,.7), r.uniform(.05,1.0), r.uniform(.05,.10), r.uniform(0, 9); o.scale = (r.uniform(.004,.008),)*3; bake(o, 'location', lambda t: np.array([x+.02*math.sin(t*1.7+p), y, max(.003 if math.hypot(x,y) > .2 else .13, z0-v*t)]), 4); bake(o, 'rotation_euler', lambda t: np.array([t*1.3+p, p, t*.9]), 4)
-    area((-.9,-1.2,1.5), (0,0,.1), 34, .9, '#fff1e4'); area((1.2,.9,1.1), (0,0,.1), 9, .5, '#ffb98a')
+    area((-.9,-1.2,1.5), (0,0,.1), 9, .7, '#f4f0ff'); area((1.2,.9,1.1), (0,0,.1), 9, .5, '#ffb98a')
     camk([(0, (.16,-.92,.62), (0,.0,.10)), (T, (-.12,-.98,.44), (0,.0,.135))], 42, 3.6, e=lin)
 # =============================================================== deodar forest
 def firs(pts, s, seed=2): scatter(plants('fir_tree_01_c'), pts, seed, s, .02)
 def undergrowth(h, xr, yr, n, seed, skip=lambda x, y: False, kinds=('grass_medium_01_large','grass_medium_01_mid','grass_medium_02','fern_02'), s=(.9, 1.7)):
     r = R_(seed); P = [(x, y, h(x, y)-.01) for x, y in zip(r.uniform(*xr, n), yr[0]+(yr[1]-yr[0])*r.uniform(0, 1, n)**1.6) if not skip(x, y)]; scatter(plants(*kinds), P, seed, s, .08)
 def w_deodar():
-    T = DUR[0]; world('kloofendal_misty_morning_puresky', 1.25, 1.2); sun(33, 38, 7.5, '#ffe3b4', 1.0); hh = lambda X, Y: fb(X, Y, 9, 4, 1)*1.1+np.clip(np.abs(X)-6, 0, 40)*.10+np.clip(np.asarray(Y)-20, 0, 90)*.05; h1 = lambda x, y: float(hh(np.array([x]), np.array([y]))[0])
+    T = DUR[0]; world('kloofendal_misty_morning_puresky', 2.1, 1.2); sun(33, 38, 9, '#ffe3b4', 1.0); hh = lambda X, Y: fb(X, Y, 9, 4, 1)*1.1+np.clip(np.abs(X)-6, 0, 40)*.10+np.clip(np.asarray(Y)-20, 0, 90)*.05; h1 = lambda x, y: float(hh(np.array([x]), np.array([y]))[0])
     land((-60, 60), (-8, 110), hh, ground('forrest_ground_01', 'brown_mud_leaves_01', 2.6, 3.0, '#d8cfb4', '#cdbd9c', .3), 420)
     path = lambda x, y: abs(x-.8*math.sin(y*.16)) < 1.35; r = R_(7); P = []
     while len(P) < 250:
@@ -83,8 +83,9 @@ def w_deodar():
         for j in range(3): o = link(D.objects.new('crown', cm)); o.location = (x, y, z+5.6+j*7+r.uniform(-.8, .8)); o.rotation_mode = 'XYZ'; o.rotation_euler = (0, 0, r.uniform(0, 6)); o.scale = (1.15-.12*j,)*2+(1.0,)
     firs(sorted(P, key=lambda p: p[1])[46:], (1.3, 2.1)); firs([(x, 88+r.uniform(0, 14), h1(x, 88)-.5) for x in np.linspace(-40, 40, 46)], (1.6, 2.3), 9)
     undergrowth(h1, (-9, 9), (.4, 30), 1500, 3, path); undergrowth(h1, (-9, 9), (2, 26), 200, 4, lambda x, y: abs(x-.8*math.sin(y*.16)) < 1.8, ('periwinkle',), (1.4, 2.4)); scatter(plants('rock_moss'), [(-2.7, 5.4, h1(-2.7, 5.4)-.25), (2.6, 7.4, h1(2.6, 7.4)-.3), (-3.6, 12, h1(-3.6, 12)-.2)], 5, (.45, .7), .1); scatter(plants('shrub_02'), [(x, y, h1(x, y)-.05) for x, y in zip(r.choice([-1, 1], 40)*r.uniform(3.2, 9, 40), r.uniform(6, 40, 40))], 6, (.6, 1.1))
+    B = scans('rock_moss_set_02', 'namaqualand_boulder_05', 'dead_tree', sat=.8, val=.9); scatter([o for o in B if 'dead' not in o.name], [(x, y, h1(x, y)-.12) for x, y in zip(r.choice([-1, 1], 26)*r.uniform(1.9, 7, 26), r.uniform(3, 26, 26))], 8, (.3, .75), .2); [put(o, (-2.9, 7.6, h1(-2.9, 7.6)-.02), 1.5, (0, .05, .5)) for o in B if 'dead' in o.name]
     # soft light shafts
-    N = Nodes('shaft'); N.t.nodes.remove(N.b); em = N.n('Emission'); em.inputs[0].default_value = srgb('#ffe9bf'); em.inputs[1].default_value = 1.5; tr = N.n('BsdfTransparent'); mx = N.n('MixShader'); sp = N.n('SeparateXYZ'); N.l(N.coord('UV'), sp.inputs[0]); a = N.n('Math', operation='SUBTRACT'); N.l(sp.outputs[0], a.inputs[0]); a.inputs[1].default_value = .5; b = N.n('Math', operation='ABSOLUTE'); N.l(a.outputs[0], b.inputs[0]); c = N.ramp(b.outputs[0], .5, .0); d = N.n('Math', operation='MULTIPLY'); N.l(c, d.inputs[0]); d.inputs[1].default_value = .085; N.l(d.outputs[0], mx.inputs[0]); N.l(tr.outputs[0], mx.inputs[1]); N.l(em.outputs[0], mx.inputs[2]); N.l(mx.outputs[0], N.out.inputs[0]); N.m.cycles.emission_sampling = 'NONE'
+    N = Nodes('shaft'); N.t.nodes.remove(N.b); em = N.n('Emission'); em.inputs[0].default_value = srgb('#ffe9bf'); em.inputs[1].default_value = 1.5; tr = N.n('BsdfTransparent'); mx = N.n('MixShader'); sp = N.n('SeparateXYZ'); N.l(N.coord('UV'), sp.inputs[0]); a = N.n('Math', operation='SUBTRACT'); N.l(sp.outputs[0], a.inputs[0]); a.inputs[1].default_value = .5; b = N.n('Math', operation='ABSOLUTE'); N.l(a.outputs[0], b.inputs[0]); c = N.ramp(b.outputs[0], .5, .0); d = N.n('Math', operation='MULTIPLY'); N.l(c, d.inputs[0]); d.inputs[1].default_value = .035; N.l(d.outputs[0], mx.inputs[0]); N.l(tr.outputs[0], mx.inputs[1]); N.l(em.outputs[0], mx.inputs[2]); N.l(mx.outputs[0], N.out.inputs[0]); N.m.cycles.emission_sampling = 'NONE'
     for i in range(11): x, y, wd = r.uniform(-5, 4), 9+i*2.3, r.uniform(.5, 1.5); mesh('shaft', [(x-wd, y, -.5), (x+wd, y, -.5), (x+wd+11, y+5, 17), (x-wd+11, y+5, 17)], [(0,1,2,3)], N.m, uv=[(0,0),(1,0),(1,1),(0,1)])
     dots([(r.uniform(-3, 3), r.uniform(1.5, 14), r.uniform(.4, 4)) for _ in range(160)], .006, '#fff0c8', 3)
     camk([(0, (.1, -4.2, 1.25), (.3, 10, 3.2)), (T, (.45, .6, 1.75), (-.1, 14, 6.4))], 24, 5.6, focus=[(0, 9), (T, 9)], e=lin, shake=.02)
@@ -99,7 +100,7 @@ def hills(ks, m, tree=('island_tree_01', 'island_tree_02'), n=420, seed=3, s=(2.
         if z > .5 and abs(x) < 12+y*.62: P.append((x, y, z-.5))
     scatter(plants(*tree), P, seed, s, .06); return hh
 def boat(col, loc, rot=0, seats=True):
-    e = link(D.objects.new('boat', None)); O = []; m = plain(col, .22, Coat_Weight=.6); wh = plain('#f1efe8', .35)
+    e = link(D.objects.new('boat', None)); O = []; m = plain(col, .34, real=('weathered_planks', 1.5, .42), Coat_Weight=.25); wh = plain('#e9e6dc', .45, real=('worn_plaster_wall', .8, .5))
     hull = [(lambda u, w, t=t: (u*(.78*math.sin(PI*min(.97, t*.9+.08))**.45), -1.7+3.4*t, .02+w*(.42+.25*abs(2*t-1)**3))) for t in np.linspace(0, 1, 15)]; O.append(sweep('hull', [(-1.05,1),(-1.12,.92),(-1,.3),(-.75,-.35),(0,-.5),(.75,-.35),(1,.3),(1.12,.92),(1.05,1),(.92,.95),(.8,.25),(0,.1),(-.8,.25),(-.92,.95),(-1.05,1)], hull, m))
     for x in (-.62, .62):
         for y in (-.9, .9): O.append(curve_obj([(x, y, .3), (x, y, 1.65)], .022, wh))
@@ -108,7 +109,7 @@ def boat(col, loc, rot=0, seats=True):
     e.location, e.rotation_euler = loc, (0,0,rot); p = loc[0]; bake(e, 'location', lambda t: np.array(loc)+np.array([0, 0, .035*math.sin(t*1.9+p)]), 3); bake(e, 'rotation_euler', lambda t: np.array([.012*math.sin(t*1.5+p), .022*math.sin(t*1.2+p*2), rot]), 3); return e
 def w_lake():
     T = DUR[0]; world('kloofendal_48d_partly_cloudy_puresky', 1.15, 2.6); sun(42, 215, 5.2, '#fff0d6'); G = ground('aerial_grass_rock', 'forrest_ground_01', 14, 6, '#b9cc8a', '#a8b878', .06)
-    mesh('w', [(-150,-20,0),(150,-20,0),(150,90,0),(-150,90,0)], [(0,1,2,3)], water('#5b7f62', '#33523f', .8, .30, .05)); hills([(-38,70,22,26),(4,96,40,34),(44,74,24,26),(-80,105,46,45),(85,110,52,50)], G, n=560, seed=4, s=(1.9, 3.3), yr=(27, 170))
+    mesh('w', [(-150,-20,0),(150,-20,0),(150,90,0),(-150,90,0)], [(0,1,2,3)], water('#4a6e50', '#263f31', .8, .30, .05)); hills([(-38,70,22,26),(4,96,40,34),(44,74,24,26),(-80,105,46,45),(85,110,52,50)], G, n=560, seed=4, s=(1.9, 3.3), yr=(27, 170))
     C = ['#1f64c8', '#d8343a', '#f2b81e', '#1f64c8', '#2ea36a', '#d8343a', '#f2b81e', '#ee7a2c', '#1f64c8']
     for i, c in enumerate(C): boat(c, (-11+i*2.75, 24.5+.4*(i % 2), -.02), .1*(-1)**i)
     boat('#d8343a', (3.0, 11.5, -.02), 1.05); boat('#f2b81e', (-3.6, 15.5, -.02), -.7)

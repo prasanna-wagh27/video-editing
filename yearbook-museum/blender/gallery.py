@@ -1,7 +1,7 @@
 """every shot inside the museum"""
 from worlds import *
 import museum as M
-ORDER = [('cake','Birthday'),('deodar','Himachal'),('snow','Himachal'),('boat','Himachal'),('lamp','Himachal'),('temple','Ganpatipule'),('kayak','Konkan'),('wheel','Random moments'),('dance','Konkan'),('roses','Roses'),('lights','Random moments'),('wedding','Random moments')]
+ORDER = [('cake','Birthday'),('deodar','Himachal'),('snow','Himachal'),('boat','Himachal'),('rapids','Himachal'),('golden','Amritsar'),('temple','Ganpatipule'),('kayak','Konkan'),('wheel','Random moments'),('roses','Roses'),('lights','Random moments'),('wedding','Random moments')]
 SIDE = [(i//2, -1 if i % 2 else 1, n, t, '2026') for i, (n, t) in enumerate(ORDER)]
 def dark(c='#141a30', k=.35): w = D.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = srgb(c); b.inputs[1].default_value = k
 def full(bays=6): L = M.hall(bays, SIDE[:bays*2], 'hug', ('Our Year', '2026')); [M.rope((s*2.75, y, 0), (s*2.75, y+1.7, 0)) for s in (-1, 1) for y in (6.0, 15.2)]; return L
@@ -12,7 +12,7 @@ def push(name):
     T = DUR[0]; dark(); k = [n for n, _ in ORDER].index(name); s = 1 if k % 2 == 0 else -1; a = max(0, k-2); a -= a % 2; sub = [(i-1, sd, n, t, u) for i, sd, n, t, u in [(j//2-a//2+1, -1 if j % 2 else 1, *ORDER[j], '2026') for j in range(a, min(len(ORDER), a+6))]]; M.hall(3, sub, None); b = (k-a)//2; y = (b+.5)*M.BAY; h = 1.45 if name in ('wheel',) else 1.95; ln = 28; end = .93*h*ln/36
     M.rope((s*2.75, y-1.0 if name != 'boat' else y-1.0, -.0), (s*2.75, y+1.0, 0)) if False else None
     X = s*(M.HW-.03); y1 = y+(s*.13 if name == 'wheel' else 0); camk([(0, (X-s*4.6, y-2.6, 1.95), (X-s*.4, y+.25, 2.6)), (T*.45, (X-s*2.9, y-.9, 2.45), (X, y+.02, 2.74)), (T, (X-s*end, y1, 2.75), (X, y1, 2.75))], ln, 3.2, e=lin)
-for _n in ('cake', 'deodar', 'snow', 'boat', 'lamp', 'temple', 'kayak', 'wheel'): globals()['p_'+_n] = (lambda n: lambda: push(n))(_n)
+for _n in ('cake', 'deodar', 'snow', 'boat', 'rapids', 'golden', 'temple', 'kayak', 'wheel'): globals()['p_'+_n] = (lambda n: lambda: push(n))(_n)
 # ------------------------------------------------------------------ the doors
 def doors():
     T = DUR[0]; dark('#1b2444', .5); L = full(4); g = gold('#e0ac4c', .2); st = plain('#e6dcc8', .6); wood = scan('herringbone_parquet', 1.4, '#6a3420', .4, .35, coat=.4, val=.9); y0 = -1.6; W, H_ = 1.55, 4.7
@@ -43,17 +43,17 @@ def wall(x0, x1, z1, m='#2f4f48'):
     silk = scan('velour_velvet', 1.2, m, .5, .75, sat=0, val=2.2); box((x1-x0, .1, z1+1), ((x0+x1)/2, .055, z1/2-.5), silk, 0)
 def clips():
     T = DUR[0]; dark('#fff0dc', .55); wall(-6, 20, 7); cream = plain('#efe5d3', .55); g = gold(); box((26, .14, .5), (7, 0, .05), cream, .02); box((26, .08, .05), (7, -.05, .42), g, .01); sweep('cor', [(0,5.6),(.05,5.65),(.08,5.8),(.2,5.9),(.35,6.0),(.4,6.1),(0,6.1)], [(lambda u, w, x=x: (x, -u, w)) for x in (-6, 20)], cream)
-    C = [('zip','river'), ('roses','rabbit'), ('van','cup'), ('car','pizza'), ('wedding','resto'), ('food','saree'), ('snowselfie','hands')]; x = .7
+    C = [('zip','river'), ('bridge','maggi'), ('van','cup'), ('pass','peaks'), ('sunset','car'), ('food','resto'), ('dance','pizza')]; x = .7
     for a, b in C:
-        for n, z in ((a, 4.15), (b, 1.85)): frame(n, .98 if n in ('van', 'snowselfie') else 1.62, (x, 0, z), 0, .72, .06, lamp=False, plate=False)
+        for n, z in ((a, 4.15), (b, 1.85)): frame(n, .98 if n in ('van', 'sunset') else 1.62, (x, 0, z), 0, .72, .06, lamp=False, plate=False)
         x += 1.72
     for i in range(6): area((i*2.4-.5, -3.2, 5.6), (i*2.4, 0, 2.7), 60, 1.2, '#ffe9cc')
     box((26, 5, .1), (7, -2.4, -.25), scan('marble_01', 3.2, '#efe6d8', 0, .1, coat=.6, val=1.2), 0)
     camk([(0, (-.2, -3.4, 2.7), (.9, 0, 3.0)), (T, (10.9, -3.4, 3.1), (11.5, 0, 3.0))], 26, 5.6, focus=[(0, 3.4), (T, 3.4)], e=lin)
 # ------------------------------------------------------------------ the last wall
 def final():
-    T = DUR[0]; dark('#fff0dc', .5); wall(-12, 12, 26); g = gold(); P = ['cake','deodar','snow','rabbit','lamp','icecream','snowselfie','temple','kayak','dance','roses','wedding','saree','wheel','lights','pizza','hands','salon','queue','escalator','lift','daisies','ropes','hug']; Z = [15.1, 13.0, 10.9, 4.7, 2.6, .5]
-    big = ['cake','deodar','snow','rabbit','temple','hug','kayak','lamp','dance','wedding','lights','saree','roses','queue','icecream','daisies','pizza','ropes','hands','lift','wheel','salon','escalator','snowselfie']
+    T = DUR[0]; dark('#fff0dc', .5); wall(-12, 12, 26); g = gold(); P = ['cake','deodar','snow','rabbit','lamp','icecream','snowselfie','temple','kayak','dance','roses','wedding','saree','wheel','lights','pizza','hands','salon','queue','escalator','lift','daisies','ropes','hug']; Z = [17.2, 15.1, 13.0, 10.9, 4.7, 2.6, .5]
+    big = ['rapids','golden','maggi','bridge','cake','deodar','snow','rabbit','temple','hug','kayak','lamp','dance','wedding','lights','saree','roses','queue','icecream','daisies','pizza','ropes','hands','lift','wheel','salon','escalator','snowselfie']
     for i, n in enumerate(big): land_ = n in ('wheel', 'snowselfie'); frame(n, 1.08 if land_ else 1.52, ((i % 4-1.5)*1.98, 0, Z[i//4]), 0, .62, .05, lamp=False, plate=False)
     sweep('panel', [(0,0),(0,.05),(.03,.07),(.07,.05),(.1,.06),(.12,0)], [(lambda u, w, a=a, b=b: (a*(3.86-u), -w, 7.8+b*(1.86-u))) for a, b in ((-1,-1),(1,-1),(1,1),(-1,1))], g, True)
     def lit(t0):
@@ -66,7 +66,7 @@ def final():
     bake(gh, 'scale', beat); bake(gh, 'rotation_euler', lambda t: np.array([0, 0, .30*math.sin(t*1.7)]), 2)
     pv, pf, _ = petal(.13, .055, .4, 6, 5); r = R_(3)
     for i in range(110): o = mesh('rose', pv, pf, plain(('#c8102e', '#e0325a', '#a80d24')[i % 3], .55), smooth=True); y = -r.uniform(.5, 9); x, z, p, v = r.uniform(-4, 4), r.uniform(4, 24), r.uniform(0, 9), r.uniform(.9, 1.5); bake(o, 'location', lambda t: np.array([x+.35*math.sin(t*1.2+p), y, z-v*t]), 5); bake(o, 'rotation_euler', lambda t: np.array([t*1.7+p, p+t*.6, t*1.2]), 5)
-    for z in (1.5, 5.5, 9.5, 13.5): area((0, -7, z+2), (0, 0, z), 420, 5, '#ffe9cf')
-    camk([(0, (-1.5, -2.6, 15.2), (-1.2, 0, 14.6)), (1.4, (-.2, -4.2, 12.4), (0, 0, 12.0)), (3.6, (0, -9.8, 8.3), (0, 0, 8.1)), (T-1.5, (0, -12.7, 7.8), (0, 0, 7.8)), (T, (0, -12.9, 7.8), (0, 0, 7.8))], 27, 8)
+    for z in (1.5, 5.5, 9.5, 13.5, 17): area((0, -7, z+2), (0, 0, z), 420, 5, '#ffe9cf')
+    camk([(0, (-1.5, -2.6, 17.2), (-1.2, 0, 16.6)), (1.4, (-.2, -4.2, 13.4), (0, 0, 13.0)), (3.6, (0, -10.2, 8.6), (0, 0, 8.4)), (T-1.5, (0, -13.7, 8.7), (0, 0, 8.7)), (T, (0, -13.9, 8.7), (0, 0, 8.7))], 27, 8)
 def x_heart():
     dark('#fff0dc', .5); wall(-3, 3, 4); giftheart(.8, (0, -1, 1.5)); area((-2, -4, 4), (0, -1, 1.5), 200, 2); camk([(0, (.5, -4.2, 1.7), (0, -1, 1.45)), (1, (.5, -4.2, 1.7), (0, -1, 1.45))], 40, 8)

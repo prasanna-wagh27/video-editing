@@ -3,12 +3,14 @@ import sys, os, time, json, pickle; sys.path[:0] = [os.path.dirname(os.path.absp
 from anim import *; import shots, importlib
 def make(n):
     a, b = shots.cuts()[n]; DUR[0] = b-a; reset(); info = {}
-    for m in ('worlds', 'worlds2', 'gallery'):
+    for m in ('worlds', 'worlds2', 'worlds3', 'gallery'):
         if os.path.exists(f'{HERE}/{m}.py'):
             M = importlib.import_module(m)
             if hasattr(M, n): info = getattr(M, n)() or {}; break
     else: raise SystemExit('no shot '+n)
-    setup(bounces=5); s = bpy.context.scene; c = s.cycles; c.denoising_prefilter = 'FAST'; c.denoising_quality = 'BALANCED'; c.adaptive_min_samples = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.adaptive_threshold = .05; c.transparent_max_bounces = 16; s.render.use_persistent_data = True; s.frame_start = 1; os.makedirs(ROOT+'/info', exist_ok=True); json.dump(info, open(f'{ROOT}/info/{n}.json', 'w')); return b-a
+    setup(bounces=5, view='AgX' if n[:2] == 'w_' else 'Khronos PBR Neutral'); s = bpy.context.scene; c = s.cycles
+    if n[:2] == 'w_': s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .25
+    c.denoising_prefilter = 'FAST'; c.denoising_quality = 'BALANCED'; c.adaptive_min_samples = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.adaptive_threshold = .05; c.transparent_max_bounces = 16; s.render.use_persistent_data = True; s.frame_start = 1; os.makedirs(ROOT+'/info', exist_ok=True); json.dump(info, open(f'{ROOT}/info/{n}.json', 'w')); return b-a
 if __name__ == '__main__':
     n, mode, out = sys.argv[1:4]; t0 = time.time(); d = make(n); s = bpy.context.scene; print(n, 'built %.0fs' % (time.time()-t0), len(D.objects), flush=True)
     A = sys.argv[5 if mode == 'still' else 4:]; w, h, spp = (int(x) for x in A[:3]) if len(A) > 2 else (432, 768, 10); s.render.resolution_x, s.render.resolution_y, s.cycles.samples = w, h, spp

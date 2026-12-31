@@ -54,13 +54,29 @@ def gold(c='#d9a441', r=.26, wear=.5):
     if k not in _M:
         N = Nodes('gold'); a = N.noise(9, 7); b = N.noise(60, 4); x = N.ramp(a, .45, .85); N.set(Base_Color=N.mix(x, srgb(c), srgb('#b07a30')), Metallic=1.0); q = N.n('MapRange'); N.l(a, q.inputs[0]); q.inputs[3].default_value, q.inputs[4].default_value = r*.7, r*1.7; N.set(Roughness=q.outputs[0]); bp = N.n('Bump'); bp.inputs[0].default_value = .12; bp.inputs['Distance'].default_value = .003; N.l(b, bp.inputs['Height']); N.set(Normal=bp.outputs[0]); _M[k] = N.m
     return _M[k]
-def plain(c, r=.5, metal=0.0, emit=0.0, **kw):
-    k = ('plain', c, r, metal, emit)
-    if k not in _M:
-        N = Nodes('plain'); N.set(Base_Color=srgb(c), Roughness=r, Metallic=metal, **kw)
-        if emit: N.set(Emission_Color=srgb(c), Emission_Strength=emit)
-        _M[k] = N.m
-    return _M[k]
+MEAN = {'plastered_wall_04': .27, 'worn_plaster_wall': .155, 'white_rough_plaster': .45, 'painted_plaster_wall': .37, 'plastered_wall_02': .46, 'terry_cloth': .3, 'weathered_planks': .065}
+def plain(c, r=.5, metal=0.0, emit=0.0, real=('plastered_wall_04', 1.1, .8), ao=0.0, **kw):
+    """painted or moulded surface. Never one flat colour: a photo-scanned surface gives it stains, wear, uneven gloss and small bumps. real = (scan, size in metres, strength)"""
+    k = ('plain', c, r, metal, emit, real, ao, tuple(kw))
+    if k in _M: return _M[k]
+    N = Nodes('plain')
+    if emit or not real: N.set(Base_Color=srgb(c), Roughness=r, Metallic=metal, **kw)
+    else:
+        f, size, st = real; v = N.mapped(1/size); bw = N.n('RGBToBW'); N.l(N.tex(f'{PH}/{f}_diff.jpg', v), bw.inputs[0]); q = N.n('Math', operation='MULTIPLY_ADD'); N.l(bw.outputs[0], q.inputs[0]); q.inputs[1].default_value = st/MEAN.get(f, .3); q.inputs[2].default_value = 1-st
+        g = N.n('MapRange'); N.l(N.noise(1.1/size, 6), g.inputs[0]); g.inputs[1].default_value, g.inputs[2].default_value = .3, .7; g.inputs[3].default_value, g.inputs[4].default_value = 1-.22*st, 1.06; m = N.n('Math', operation='MULTIPLY'); N.l(q.outputs[0], m.inputs[0]); N.l(g.outputs[0], m.inputs[1]); col = N.mix(1.0, srgb(c), m.outputs[0], 'MULTIPLY')
+        if ao: a = N.n('AmbientOcclusion', samples=2); a.inputs['Distance'].default_value = ao; w = N.ramp(a.outputs['AO'], .25, .95); col = N.mix(1.0, col, N.mix(w, srgb('#8a7358'), (1, 1, 1, 1)), 'MULTIPLY')
+        t = N.n('MapRange'); N.l(N.tex(f'{PH}/{f}_rough.jpg', v, True), t.inputs[0]); t.inputs[1].default_value, t.inputs[2].default_value = .3, 1.0; t.inputs[3].default_value, t.inputs[4].default_value = r*.75, min(1, r*1.3); nm = N.n('NormalMap'); nm.inputs[0].default_value = .45*st; N.l(N.tex(f'{PH}/{f}_nor.jpg', v, True), nm.inputs[1]); N.set(Base_Color=col, Roughness=t.outputs[0], Metallic=metal, Normal=nm.outputs[0], **kw)
+    if emit: N.set(Emission_Color=srgb(c), Emission_Strength=emit)
+    _M[k] = N.m; return N.m
+def wood(name='weathered_planks', size=1.6, tint='#ffffff', val=1.0, sat=1.0, rough=.85, bump=1.0, axis=0):
+    """scanned timber; every object gets its own part of the plank, grain along the given axis"""
+    k = ('wood', name, size, tint, val, sat, axis)
+    if k in _M: return _M[k]
+    N = Nodes(name); rnd = N.n('ObjectInfo').outputs['Random']; mv = N.n('Mapping'); N.l(N.coord(), mv.inputs[0]); mv.inputs['Scale'].default_value = (1/size,)*3; co = N.n('CombineXYZ'); 
+    for i, f in enumerate((7.3, 3.1, 5.7)): q = N.n('Math', operation='MULTIPLY'); N.l(rnd, q.inputs[0]); q.inputs[1].default_value = f; N.l(q.outputs[0], co.inputs[i])
+    N.l(co.outputs[0], mv.inputs['Location'])
+    if axis: mv.inputs['Rotation'].default_value = (0, 0, PI/2) if axis == 1 else (0, PI/2, 0)
+    h = N.n('HueSaturation'); N.l(N.tex(f'{PH}/{name}_diff.jpg', mv.outputs[0]), h.inputs['Color']); h.inputs['Saturation'].default_value = sat; b = N.n('MapRange'); N.l(rnd, b.inputs[0]); b.inputs[3].default_value, b.inputs[4].default_value = val*.75, val*1.2; N.l(b.outputs[0], h.inputs['Value']); nm = N.n('NormalMap'); nm.inputs[0].default_value = bump; N.l(N.tex(f'{PH}/{name}_nor.jpg', mv.outputs[0], True), nm.inputs[1]); N.set(Base_Color=N.mix(1.0, h.outputs[0], srgb(tint), 'MULTIPLY'), Roughness=rough, Normal=nm.outputs[0]); _M[k] = N.m; return N.m
 def photomat(f, glow=.12):
     """printed photo: matte paper lit by the room, plus a little own light so faces keep their real tones"""
     N = Nodes('photo'); t = N.n('TexImage', extension='EXTEND'); t.image = D.images.load(f, check_existing=True); N.l(N.coord('UV'), t.inputs[0]); N.set(Base_Color=t.outputs[0], Roughness=.55, Specular_IOR_Level=.25, Emission_Color=t.outputs[0], Emission_Strength=glow); N.m.cycles.emission_sampling = 'NONE'; return N.m
@@ -115,9 +131,9 @@ def area(loc, tgt, e, size, col='#ffffff', sy=None, cam=False):
     L = D.lights.new('a', 'AREA'); L.energy = e; L.color = srgb(col)[:3]; L.shape = 'RECTANGLE'; L.size, L.size_y = size, sy or size; o = link(D.objects.new('a', L)); o.location = loc; o.rotation_euler = (Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); o.visible_camera = cam; o.visible_glossy = cam; return o
 def cam(pos, tgt, lens=28, f=4.0, focus=None):
     c = D.cameras.new('c'); c.lens = lens; c.sensor_fit = 'VERTICAL'; c.sensor_height = 36; c.clip_end = 60000; c.dof.use_dof = f > 0; c.dof.aperture_fstop = f or 8; c.dof.focus_distance = focus or (Vector(tgt)-Vector(pos)).length; o = link(D.objects.new('c', c)); o.location = pos; o.rotation_euler = (Vector(tgt)-Vector(pos)).to_track_quat('-Z','Y').to_euler(); bpy.context.scene.camera = o; return o
-def world(k, s=1.0, rot=0.0):
+def world(k, s=1.0, rot=0.0, sat=1.0):
     w = D.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); o = t.nodes.new('ShaderNodeOutputWorld'); b = t.nodes.new('ShaderNodeBackground'); t.links.new(b.outputs[0], o.inputs[0]); b.inputs[1].default_value = s
-    e = t.nodes.new('ShaderNodeTexEnvironment'); e.image = D.images.load(f'{PH}/{k}.hdr'); m = t.nodes.new('ShaderNodeMapping'); m.inputs['Rotation'].default_value = (0,0,rot); c = t.nodes.new('ShaderNodeTexCoord'); t.links.new(c.outputs['Generated'], m.inputs[0]); t.links.new(m.outputs[0], e.inputs[0]); t.links.new(e.outputs[0], b.inputs[0]); return w
+    e = t.nodes.new('ShaderNodeTexEnvironment'); e.image = D.images.load(f'{PH}/{k}.hdr'); m = t.nodes.new('ShaderNodeMapping'); m.inputs['Rotation'].default_value = (0,0,rot); c = t.nodes.new('ShaderNodeTexCoord'); t.links.new(c.outputs['Generated'], m.inputs[0]); t.links.new(m.outputs[0], e.inputs[0]); h = t.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; t.links.new(e.outputs[0], h.inputs['Color']); t.links.new(h.outputs[0], b.inputs[0]); return w
 def sun(el, az, e=4, col='#fff0dc', ang=.6):
     L = D.lights.new('s', 'SUN'); L.energy = e; L.angle = math.radians(ang); L.color = srgb(col)[:3]; o = link(D.objects.new('s', L)); a, b = math.radians(el), math.radians(az); o.rotation_euler = Vector((math.cos(a)*math.sin(b), math.cos(a)*math.cos(b), math.sin(a))).to_track_quat('Z','Y').to_euler(); return o
 # ---------------------------------------------------------------- noise with slope damping: gives eroded-looking ridges

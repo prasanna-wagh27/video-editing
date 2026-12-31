@@ -34,6 +34,21 @@ def plants(*pre):
     with D.libraries.load(PH+'/plants.blend') as (a, b): b.objects = [n for n in a.objects if n.startswith(pre) and n not in _L]
     for o in b.objects: _L[o.name] = o
     return [o for n, o in _L.items() if n.startswith(pre)]
+def scans(*pre, sat=None, val=1.0, tint=None):
+    """photo-scanned rocks, cliffs, wood, food from scans.blend; sat/val/tint grade the scan's own colours"""
+    with D.libraries.load(PH+'/scans.blend') as (a, b): b.objects = [n for n in a.objects if n.startswith(pre) and n not in _L]
+    for o in b.objects: _L[o.name] = o
+    O = [o for n, o in _L.items() if n.startswith(pre)]
+    if sat is None: return O
+    R = []
+    for o in O:
+        q = o.copy(); q.data = o.data.copy()
+        for i, m in enumerate(q.data.materials):
+            m = m.copy(); q.data.materials[i] = m; t = m.node_tree; b = [x for x in t.nodes if x.type == 'BSDF_PRINCIPLED'][0].inputs['Base Color']
+            if b.links: src = b.links[0].from_socket; h = t.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value, h.inputs['Value'].default_value = sat, val; t.links.new(src, h.inputs['Color']); x = t.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1; x.inputs[7].default_value = srgb(tint or '#ffffff'); t.links.new(h.outputs[0], x.inputs[6]); t.links.new(x.outputs[2], b)
+        R.append(q)
+    return R
+def put(o, loc, s=1.0, rot=(0, 0, 0)): q = link(D.objects.new(o.name, o.data)); q.location, q.rotation_euler = loc, rot; q.scale = (s,)*3 if not hasattr(s, '__len__') else s; return q
 def scatter(protos, pts, seed=1, s=(.8, 1.2), tilt=.05, base=None):
     """linked copies: pts = [(x, y, z)]"""
     r = np.random.default_rng(seed)

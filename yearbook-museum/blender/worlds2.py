@@ -22,7 +22,7 @@ def shikhara(x, y, z, W, H_, m, g, facets=1.0, minis=True):
             for b in (-1, 1): a2 = a+PI/4; shikhara(x+W*.80*math.cos(a2)*1.05, y+W*.80*math.sin(a2)*1.05, z, W*.2, H_*.2, m, g, minis=False)
     return top
 def w_temple():
-    T = DUR[0]; world('kloofendal_48d_partly_cloudy_puresky', 1.15, 4.2); sun(40, 205, 5.0, '#ffeccb'); cream = plain('#fbe6b4', .6); red = plain('#a8372c', .55); red2 = plain('#c4584a', .55); g = gold('#f0b43c', .2)
+    T = DUR[0]; world('kloofendal_48d_partly_cloudy_puresky', 1.15, 4.2); sun(40, 205, 5.0, '#ffeccb'); cream = plain('#f6dda6', .75, real=('worn_plaster_wall', 2.2, .75), ao=.5); red = plain('#a03a2c', .7, real=('worn_plaster_wall', 1.8, .7), ao=.5); red2 = plain('#b8543f', .7, real=('worn_plaster_wall', 1.5, .7), ao=.4); g = gold('#f0b43c', .2)
     box((90, 70, .2), (0, 15, -.1), scan('herringbone_pavement_02', 2.6, '#dba489', .9, .8, val=1.1), 0)
     # sanctum tower
     box((7.6, 7.6, 1.1), (1.2, 22, .55), red, .05); box((7.0, 7.0, 3.6), (1.2, 22, 2.6), cream, .05); [box((7.5, 7.5, .22), (1.2, 22, h), red2, .05) for h in (1.5, 3.1, 4.35)]; shikhara(1.2, 22, 4.45, 3.35, 9.6, cream, g)
@@ -54,28 +54,29 @@ def w_temple():
     camk([(0, (2.6, -3.6, 1.0), (-1.3, 20, 5.0)), (T, (-.2, .4, 1.9), (-1.3, 22, 8.2))], 25, 8, focus=[(0, 17), (T, 17)], e=lin, shake=.015); return dict(fog=('#cfe0ea', 60, 400, .4))
 # =============================================================== Konkan river
 def kayak(loc, rot):
-    e = link(D.objects.new('kayak', None)); N = Nodes('hull'); s = N.n('SeparateXYZ'); N.l(N.coord('Object'), s.inputs[0]); wv = N.n('TexNoise'); wv.inputs['Scale'].default_value = 2.6; N.l(N.coord('Object'), wv.inputs[0]); f = N.n('Math', operation='MULTIPLY_ADD'); N.l(wv.outputs[0], f.inputs[0]); f.inputs[1].default_value = 1.6; N.l(s.outputs[0], f.inputs[2]); N.set(Base_Color=N.mix(N.ramp(f.outputs[0], .35, 1.15), srgb('#e8287f'), srgb('#2a9be0')), Roughness=.24, Coat_Weight=.5)
+    e = link(D.objects.new('kayak', None)); N = Nodes('hull'); s = N.n('SeparateXYZ'); N.l(N.coord('Object'), s.inputs[0]); wv = N.n('TexNoise'); wv.inputs['Scale'].default_value = 2.6; N.l(N.coord('Object'), wv.inputs[0]); f = N.n('Math', operation='MULTIPLY_ADD'); N.l(wv.outputs[0], f.inputs[0]); f.inputs[1].default_value = 1.6; N.l(s.outputs[0], f.inputs[2]); N.set(Base_Color=N.mix(N.ramp(f.outputs[0], .35, 1.15), srgb('#e8287f'), srgb('#2a9be0')), Roughness=.36, Coat_Weight=.15); nm = N.n('NormalMap'); nm.inputs[0].default_value = .5; N.l(N.tex(f'{PH}/plastered_wall_04_nor.jpg', N.mapped(1.4), True), nm.inputs[1]); N.set(Normal=nm.outputs[0]); 
     st = np.linspace(0, 1, 30); wd = lambda t: .43*max(0, math.sin(PI*(t*.94+.03)))**.55; up = lambda t: .22*abs(2*t-1)**3.2; sec = [(-1,.27),(-1.05,.22),(-.96,.05),(-.6,-.11),(0,-.15),(.6,-.11),(.96,.05),(1.05,.22),(1,.27),(.82,.265),(.70,.12),(0,.07),(-.70,.12),(-.82,.265),(-1,.27)]
     P = [sweep('hull', sec, [(lambda u, v, t=t: (-2.1+4.2*t, u*wd(t), v*(.75+.25*math.sin(PI*t))+up(t))) for t in st], N.m)]
-    for x in (-.75, .95): P += [box((.10,.56,.42), (x+.18, 0, .42), plain('#c8202a', .7), .06, (0,-.28,0)), box((.115,.05,.42), (x+.19,.14,.42), plain('#16181d', .6), .01, (0,-.28,0)), box((.115,.05,.42), (x+.19,-.14,.42), plain('#16181d', .6), .01, (0,-.28,0)), box((.5,.5,.06), (x-.12,0,.17), plain('#1c1e24', .6), .03)]
+    for x in (-.75, .95): P += [box((.07,.46,.34), (x+.2, 0, .30), plain('#22252c', .7, real=('terry_cloth', .3, .7)), .03, (0,-.28,0)), box((.5,.46,.06), (x-.12,0,.17), plain('#22252c', .7, real=('terry_cloth', .3, .7)), .03)]
     for x, tw in ((-1.0, .25), (.7, -.2)):
-        c = Vector((x, 0, .50)); d = Vector((tw, 1, .10*(1 if tw > 0 else -1))).normalized(); P.append(curve_obj([c-d*1.0, c+d*1.0], .017, plain('#16181d', .4)))
+        c = Vector((x, 0, .34)); d = Vector((tw, 1, .10*(1 if tw > 0 else -1))).normalized(); P.append(curve_obj([c-d*1.0, c+d*1.0], .017, plain('#16181d', .4)))
         for g_ in (-1, 1): b = mesh('blade', *ico(1, 3), plain('#ffc21a', .3), smooth=True); b.location = c+d*g_*1.18; b.scale = (.095, .23, .02); b.rotation_euler = (math.radians(6*(1 if tw > 0 else -1)), .3, -tw); P.append(b)
     for o in P: o.parent = e
     e.rotation_euler = (0, 0, rot); return e
 def dune_mat(): return ground('coast_sand_01', 'aerial_beach_01', 2.4, 9, '#e2bd8c', '#d8b487', .15, .5)
 def w_kayak():
-    T = DUR[0]; world('kloofendal_48d_partly_cloudy_puresky', 1.35, .6); sun(34, 222, 6.0, '#fff0d2'); mesh('w', [(-90,-20,0),(120,-20,0),(120,200,0),(-90,200,0)], [(0,1,2,3)], water('#7f9b9c', '#527076', 1.0, .30, .035))
+    T = DUR[0]; world('kloofendal_48d_partly_cloudy_puresky', 1.35, .6); sun(34, 222, 6.0, '#fff0d2'); mesh('w', [(-90,-20,0),(120,-20,0),(120,200,0),(-90,200,0)], [(0,1,2,3)], water('#4f7276', '#2b484f', 1.0, .30, .035))
     hh = lambda X, Y: np.maximum((1.5+2.3*fb(X, Y, 9, 4, 2)+1.7*np.exp(-((Y-26)/6)**2))*ease((-X-3.6+.16*(np.asarray(Y)-10)+1.8*np.sin(np.asarray(Y)*.16))/5), (2.0+2*fb(X, Y, 14, 4, 5))*ease((np.asarray(Y)-46-.25*np.abs(np.asarray(X)-8))/8))-.35; land((-60, 90), (2, 110), hh, dune_mat(), 460); h1 = lambda x, y: float(hh(np.array([x]), np.array([y]))[0]); r = R_(5)
     sh = lambda n, xr, yr, k, s, sd: scatter(plants(*k), [(x, y, h1(x, y)-.05) for x, y in zip(r.uniform(*xr, n), r.uniform(*yr, n)) if h1(x, y) > .12], sd, s, .08)
     sh(170, (-15, -3), (7, 40), ('shrub_02',), (.8, 1.7), 1); sh(60, (-26, -6), (10, 44), ('island_tree_01', 'island_tree_02'), (.7, 1.35), 2); sh(240, (-40, 60), (50, 70), ('shrub_02', 'island_tree_02'), (1.0, 2.0), 3); sh(500, (-12, -3), (6, 24), ('grass_medium_01_large', 'grass_medium_02'), (1.2, 2.4), 4); sh(16, (-50, 60), (56, 90), ('fir_tree_01_c',), (.5, .9), 5)
     pr = [palm(8.5, 1, 1.8), palm(10.5, 2, -1.2), palm(7, 3, 2.4)]; scatter(pr, [(-8.2, 14, h1(-8.2, 14)-.1), (-10.5, 19, h1(-10.5, 19)), (-7.2, 23, h1(-7.2, 23)-.1), (-12, 26, 1.2), (-9.5, 31, 1), (12, 60, 1.4), (15, 63, 1.4), (30, 66, 1.4), (-15, 21, 1.4)], 3, (.85, 1.1), .03)
+    scatter(scans('namaqualand_boulder_0', sat=.6, val=1.0), [(x, y, h1(x, y)-.12) for x, y in zip(r.uniform(-8, -3.0, 34), r.uniform(7, 24, 34))], 7, (.15, .55), .2)
     k = kayak((0, 0, 0), .12); bake(k, 'location', lambda t: np.array([-1.0+.42*t, 8.6+.05*t, .06+.02*math.sin(t*2.2)])); bake(k, 'rotation_euler', lambda t: np.array([.03*math.sin(t*1.8), .012*math.sin(t*1.4), .10+.03*math.sin(t*.8)]))
     camk([(0, (-.9, 1.6, .75), (-.55, 9, 1.0)), (T, (.75, 2.7, 1.15), (.05, 11, 1.5))], 27, 4, focus=[(0, 8.3), (T, 7.0)], e=lin, shake=.03); return dict(fog=('#d5dfe6', 40, 260, .55))
 # =============================================================== sunset water, the dance
 def w_dance():
-    T = DUR[0]; world('qwantani_sunset_puresky', 1.9, 0.4); sun(16, 232, 4.6, '#ffb070', 1.5); mesh('w', [(-120,-20,0),(120,-20,0),(120,26,0),(-120,26,0)], [(0,1,2,3)], water('#5b7a78', '#33504f', 1.1, .34, .03, rings=[(-.42, 5.6), (.42, 5.6)]))
-    hh = lambda X, Y: np.where(np.asarray(Y) < 21, -.5+.7*ease((np.asarray(Y)-14.5)/6), .2+.05*(np.asarray(Y)-21))+.12*fb(X, Y, 5, 3, 4); land((-60, 60), (12, 40), hh, dune_mat(), 300); r = R_(7); scatter(plants('namaqualand_boulder', 'boulder', 'rock_moss_set_01_rock0'), [(x, 21.5+r.uniform(-2, 3), .05) for x in r.uniform(-17, 17, 40)], 2, (.25, .8), .2)
+    T = DUR[0]; world('qwantani_sunset_puresky', 1.9, 0.4); sun(18, 232, 4.2, '#ffd2a0', 1.5); mesh('w', [(-120,-20,0),(120,-20,0),(120,26,0),(-120,26,0)], [(0,1,2,3)], water('#5b7a78', '#33504f', 1.1, .34, .03, rings=[(-.42, 5.6), (.42, 5.6)]))
+    hh = lambda X, Y: np.where(np.asarray(Y) < 21, -.5+.7*ease((np.asarray(Y)-14.5)/6), .2+.05*(np.asarray(Y)-21))+.12*fb(X, Y, 5, 3, 4); land((-60, 60), (12, 40), hh, dune_mat(), 300); r = R_(7); scatter(scans('namaqualand_boulder_0', sat=.7, val=.9), [(x, 21.5+r.uniform(-2, 3), .05) for x in r.uniform(-17, 17, 40)], 2, (.25, .8), .2)
     hills([(-26,66,17,30),(16,72,24,34),(58,80,28,36),(-70,86,20,40)], ground('aerial_grass_rock', 'forrest_ground_01', 14, 6, '#9fb56c', '#98a868', .06), n=620, seed=8, s=(1.6, 2.7), yr=(28, 150)); scatter(plants('shrub_02'), [(x, 27+r.uniform(-1.4, 2), .4) for x in np.linspace(-26, 26, 110)], 4, (1.2, 2.4))
     pr = [palm(13, 4, 1.6), palm(15, 5, -1.9), palm(11, 6, 2.6)]; scatter(pr, [(5.6, 31, .5), (9.4, 33, .6), (-8.5, 32, .5), (-15, 36, 1), (17, 36, 1), (-4.8, 40, 1.5), (13, 44, 2)], 2, (.9, 1.1), .03)
     gl = glow('#ffc46a', 9); hp = heart2(34)   # floating lamps form a heart around the rings
@@ -105,7 +106,7 @@ def w_wheel():
         dots([(s*4.6*(1-t), cy-1.3*1.6*(1-t)-1.3*t-.2, H_*t) for t in np.linspace(.03, .95, 34)], .06, '#ff8a3a', 11)
     # stalls with stripes and string lights
     for i, x in enumerate((-9.5, -6.2, -3.0, 3.2, 6.4, 9.6)):
-        y = 15+.8*(i % 2); A = plain(('#d8343a', '#2f7fe0', '#f2a71e')[i % 3], .7); W_ = plain('#f7efe2', .7); [box((.06,.06,2.3), (x+a, y+b, 1.15), W_, 0) for a in (-1.2,1.2) for b in (-.9,.9)]; box((2.4,.6,1.0), (x, y-.7, .5), A, .02); box((2.5,.1,2.2), (x, y+.9, 1.1), plain('#5a3a2a', .8), 0)
+        y = 15+.8*(i % 2); A = plain(('#c8343a', '#2f6fc0', '#e2a02e')[i % 3], .85, real=('terry_cloth', .6, .8)); W_ = plain('#efe6d6', .85, real=('terry_cloth', .6, .8)); [box((.06,.06,2.3), (x+a, y+b, 1.15), W_, 0) for a in (-1.2,1.2) for b in (-.9,.9)]; box((2.4,.6,1.0), (x, y-.7, .5), A, .02); box((2.5,.1,2.2), (x, y+.9, 1.1), plain('#5a3a2a', .8), 0)
         for k in range(8): u0, u1 = x-1.4+k*.35, x-1.4+(k+1)*.35; mesh('aw', [(u0,y-1.35,2.15),(u1,y-1.35,2.15),(u1,y,2.95),(u0,y,2.95)], [(0,1,2,3)], A if k % 2 else W_)
         L = D.lights.new('p', 'POINT'); L.energy = 95; L.color = srgb('#ffc27a')[:3]; L.shadow_soft_size = .2; l = link(D.objects.new('p', L)); l.location = (x, y-.2, 1.9); dots([(x+r.uniform(-1,1), y-.7+r.uniform(-.2,.2), 1.08) for _ in range(16)], .09, ('#ff7aa8', '#ffd35e', '#7ad6ff')[i % 3], .8, sub=2)
     for a, b, h in (((-11,13),(-1.2,11),4.2), ((1.2,11),(11,13),4.2), ((-10,9),(0,7.5),4.6), ((0,7.5),(10,9),4.6)): t = np.linspace(0, 1, 30); dots(np.c_[a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, h-1.0*4*t*(1-t)], .045, '#ffd48a', 16)

@@ -2,7 +2,7 @@
 import sys, os, subprocess, numpy as np, cv2
 import shots; from PIL import Image, ImageDraw, ImageFont
 Y = os.environ['YB']; out = sys.argv[1]; W, H = 1080, 1920; C = shots._cuts(); N = [n for n, _ in shots.L]; F0 = {n: round(C[n][0]*30) for n in N}; TOT = round(shots.END*30); HERE = os.path.dirname(os.path.abspath(__file__))
-TXT = {'w_cake': ('Happy Birthday', 'Pratiksha'), 'w_deodar': ('Himachal', None), 'w_temple': ('Ganpatipule', None), 'w_kayak': ('Konkan', None), 'w_wheel': ('Random moments', 'the best ones')}
+TXT = {'w_cake': ('Happy Birthday', 'Pratiksha'), 'w_deodar': ('Himachal', None), 'w_golden': ('Golden Temple', 'Amritsar'), 'w_temple': ('Ganpatipule', None), 'w_kayak': ('Konkan', None), 'w_wheel': ('Random moments', 'the best ones')}
 def label(a, b):
     im = Image.new('L', (W, 420), 0); d = ImageDraw.Draw(im); f = ImageFont.truetype(HERE+'/fonts/GreatVibes.ttf', 150); d.text((W/2, 170), a, 255, f, anchor='mm')
     if b: d.text((W/2, 312), b, 255, ImageFont.truetype(HERE+'/fonts/Cormorant-600.ttf', 70), anchor='mm')
@@ -23,7 +23,7 @@ e = lambda x: x*x*(3-2*x); ff = subprocess.Popen(['ffmpeg','-v','error','-y','-f
 prev = None
 for j, n in enumerate(N):
     if not os.path.exists(f'{Y}/clips3d/{n}.mp4'): raise SystemExit('missing '+n)
-    c = Clip(n); L = (F0[N[j+1]] if j+1 < len(N) else TOT)-F0[n]; into = j and N[j-1][:2] == 'p_'; D = 9 if into else 8 if j and (N[j-1], n) in (('doors','glide'),('w_lamp','w_daisies'),('w_kayak','w_dance')) else 4 if j else 0
+    c = Clip(n); L = (F0[N[j+1]] if j+1 < len(N) else TOT)-F0[n]; into = j and N[j-1][:2] == 'p_'; D = 9 if into else 8 if j and (N[j-1], n) in (('doors','glide'),('w_golden','w_daisies'),('w_kayak','w_dance')) else 4 if j else 0
     for i in range(L):
         f = c.at(i)
         if i < D:
