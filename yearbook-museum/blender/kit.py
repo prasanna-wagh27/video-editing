@@ -77,9 +77,9 @@ def wood(name='weathered_planks', size=1.6, tint='#ffffff', val=1.0, sat=1.0, ro
     N.l(co.outputs[0], mv.inputs['Location'])
     if axis: mv.inputs['Rotation'].default_value = (0, 0, PI/2) if axis == 1 else (0, PI/2, 0)
     h = N.n('HueSaturation'); N.l(N.tex(f'{PH}/{name}_diff.jpg', mv.outputs[0]), h.inputs['Color']); h.inputs['Saturation'].default_value = sat; b = N.n('MapRange'); N.l(rnd, b.inputs[0]); b.inputs[3].default_value, b.inputs[4].default_value = val*.75, val*1.2; N.l(b.outputs[0], h.inputs['Value']); nm = N.n('NormalMap'); nm.inputs[0].default_value = bump; N.l(N.tex(f'{PH}/{name}_nor.jpg', mv.outputs[0], True), nm.inputs[1]); N.set(Base_Color=N.mix(1.0, h.outputs[0], srgb(tint), 'MULTIPLY'), Roughness=rough, Normal=nm.outputs[0]); _M[k] = N.m; return N.m
-def photomat(f, glow=.12):
-    """printed photo: matte paper lit by the room, plus a little own light so faces keep their real tones"""
-    N = Nodes('photo'); t = N.n('TexImage', extension='EXTEND'); t.image = D.images.load(f, check_existing=True); N.l(N.coord('UV'), t.inputs[0]); N.set(Base_Color=t.outputs[0], Roughness=.55, Specular_IOR_Level=.25, Emission_Color=t.outputs[0], Emission_Strength=glow); N.m.cycles.emission_sampling = 'NONE'; return N.m
+def photomat(f, glow=.80):
+    """printed photo: mostly its own colours, so the warm lamps do not turn white skies beige; a little room light on top"""
+    N = Nodes('photo'); t = N.n('TexImage', extension='EXTEND'); t.image = D.images.load(f, check_existing=True); N.l(N.coord('UV'), t.inputs[0]); x = N.n('VectorMath', operation='SCALE'); x.inputs['Scale'].default_value = .2; N.l(t.outputs[0], x.inputs[0]); N.set(Base_Color=x.outputs[0], Roughness=.55, Specular_IOR_Level=.25, Emission_Color=t.outputs[0], Emission_Strength=glow); N.m.cycles.emission_sampling = 'NONE'; return N.m
 # ---------------------------------------------------------------- meshes
 def mesh(name, v, f, m=None, uv=None, smooth=False, bevel=0, loc=(0,0,0), rot=(0,0,0)):
     me = D.meshes.new(name); me.from_pydata([tuple(p) for p in v], [], [tuple(i) for i in f]); me.update()
@@ -103,7 +103,7 @@ def text(s, size, loc, rot, m, font='Cormorant-600', ext=.002, spacing=1.0, alig
     c = D.curves.new('t', 'FONT'); c.body = s; c.size = size; c.font = D.fonts.load(f'{HERE}/../fonts/{font}.ttf', check_existing=True); c.align_x = align; c.align_y = 'CENTER'; c.extrude = ext; c.bevel_depth = ext*.3; c.space_character = spacing; c.materials.append(m); o = link(D.objects.new('t', c)); o.location, o.rotation_euler = loc, rot; return o
 FRAME = [(0,.0),(.0,.055),(.012,.07),(.03,.072),(.04,.055),(.055,.045),(.085,.05),(.11,.07),(.125,.095),(.145,.105),(.165,.1),(.175,.08),(.18,.05),(.18,-.0)]
 CLIPS = ROOT+'/clips'
-def clipmat(n, glow=.12):
+def clipmat(n, glow=.80):
     m = photomat(f'{CLIPS}/{n}/0001.jpg', glow); t = [x for x in m.node_tree.nodes if x.type == 'TEX_IMAGE'][0]; k = len(os.listdir(f'{CLIPS}/{n}')); t.image.source = 'SEQUENCE'; u = t.image_user; u.frame_duration = k; u.frame_start = 1; u.frame_offset = 0; u.use_auto_refresh = True; return m
 def frame(name, h=1.9, loc=(0,0,0), yaw=0.0, k=1.0, mat_w=.09, title=None, sub=None, plate=True, lamp=True):
     """framed photo on a wall. local axes: x right, z up, -y out of the wall. returns the parent empty and its picture size"""
