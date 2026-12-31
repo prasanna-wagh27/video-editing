@@ -5,7 +5,7 @@ _KB = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.abs
 import villa; from villa import *
 from pprops import people
 HERE = _KB; UI = os.path.abspath(_KB+'/../ui'); os.makedirs(UI, exist_ok=True)
-YEL, TL, INK_ = '#ff9d00', '#0a8f98', '#083f49'; NAME, FIRM = 'प्रतीक्षा', 'प्रतीक्षा अर्थमूव्हर्स'
+YEL, TL, INK_ = '#ff9d00', '#0a8f98', '#083f49'; NAME, FIRM = 'प्रतिक्षा', 'प्रतिक्षा अर्थमूव्हर्स'
 BL, AL, BP, ZS = 5.50, 2.90, (.42, 0, .72), 1.06          # boom, stick, boom foot in the slewing frame, slew ring height
 def plan(name, pts, z0, z1, m, parent, bev=.03, seg=3): return prism(name, [(x, -y) for x, y in pts], z0, z1, m, parent, bev, rot=(PI/2,0,0), seg=seg)      # (x, y) outline extruded upwards
 def ram(name, a, pa, b, pb, L, r, barrel, rod):
