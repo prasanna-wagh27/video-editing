@@ -21,3 +21,4 @@ voiceovers/<reel-name>/
 | `panipuri-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 89.6 s | no |
 | `panshet-dharan` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 87.9 s | no |
 | `jcb-kasa-bantat` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 110.9 s | no |
+| `poclain-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 72.9 s | no |
