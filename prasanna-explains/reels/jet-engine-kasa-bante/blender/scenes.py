@@ -4,7 +4,7 @@ from props import *
 import json
 ME = os.path.dirname(os.path.abspath(__file__)); S_ = json.load(open(ME+'/shots.json')); CUTS = S_['cuts']; END = S_['dur']; WD = json.load(open(ME+'/../public/words.json'))
 def tm(l, p, k=0): return [a for w, a, e, i in WD if i+1 == l and w.strip("'").startswith(p)][k]
-FAST = {'s02','s09','s11','s16','s17','s27','s31','s32','s33','s34','s36','s41','s42'}      # every frame rendered
+FAST = {'s08','s19','s21','s22','s23','s24','s25','s26','s28','s37','s38','s43','s44','s02','s09','s11','s16','s17','s27','s31','s32','s33','s34','s36','s41','s42'}      # every frame rendered
 def clean():
     """see-through surfaces without noise: emission + tinted transparency instead of random alpha"""
     for m in D().materials:
