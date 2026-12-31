@@ -38,7 +38,7 @@ def hall(bays=8, side=(), hero=None, title=None):
     lit = plain('#ffd98a', .3, .0, .9)
     if title: text(title[0], .8, (0, L-.05, 5.42), (PI/2,0,0), lit, 'GreatVibes', .02); text(title[1], .34, (0, L-.05, 4.86), (PI/2,0,0), lit, 'Cormorant-600', .012, 1.3)
     for i, s, nm, t, sub in side: 
-        d = D.images.load(f'{PHOTOS}/{nm}.jpg', check_existing=True).size; frame(nm, 1.95 if d[1] > d[0] else 1.45, (s*(HW-.01), (i+.5)*BAY, 2.75), -s*PI/2, 1.0, title=t, sub=sub)
+        frame(nm, 1.45 if nm in ('wheel', 'snowselfie', 'van') else 1.95, (s*(HW-.01), (i+.5)*BAY, 2.75), -s*PI/2, 1.0, title=t, sub=sub)
     return L
 def rope(a, b):
     g = gold('#d8b066', .18); red = scan('velour_velvet', .5, '#8a1220', .5, .7, sat=0, val=2.4)

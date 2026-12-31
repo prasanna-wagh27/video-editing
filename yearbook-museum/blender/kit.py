@@ -86,17 +86,20 @@ def lathe(prof, loc, m, seg=40, name='lathe'):
 def text(s, size, loc, rot, m, font='Cormorant-600', ext=.002, spacing=1.0, align='CENTER'):
     c = D.curves.new('t', 'FONT'); c.body = s; c.size = size; c.font = D.fonts.load(f'{HERE}/../fonts/{font}.ttf', check_existing=True); c.align_x = align; c.align_y = 'CENTER'; c.extrude = ext; c.bevel_depth = ext*.3; c.space_character = spacing; c.materials.append(m); o = link(D.objects.new('t', c)); o.location, o.rotation_euler = loc, rot; return o
 FRAME = [(0,.0),(.0,.055),(.012,.07),(.03,.072),(.04,.055),(.055,.045),(.085,.05),(.11,.07),(.125,.095),(.145,.105),(.165,.1),(.175,.08),(.18,.05),(.18,-.0)]
+CLIPS = ROOT+'/clips'
+def clipmat(n, glow=.12):
+    m = photomat(f'{CLIPS}/{n}/0001.jpg', glow); t = [x for x in m.node_tree.nodes if x.type == 'TEX_IMAGE'][0]; k = len(os.listdir(f'{CLIPS}/{n}')); t.image.source = 'SEQUENCE'; u = t.image_user; u.frame_duration = k; u.frame_start = 1; u.frame_offset = 0; u.use_auto_refresh = True; return m
 def frame(name, h=1.9, loc=(0,0,0), yaw=0.0, k=1.0, mat_w=.09, title=None, sub=None, plate=True, lamp=True):
     """framed photo on a wall. local axes: x right, z up, -y out of the wall. returns the parent empty and its picture size"""
-    im = D.images.load(f'{PHOTOS}/{name}.jpg', check_existing=True); a = im.size[0]/im.size[1]; w = h*a; e = link(D.objects.new('fr_'+name, None)); objs = []
+    clip = os.path.isdir(f'{CLIPS}/{name}'); im = D.images.load(f'{CLIPS}/{name}/0002.jpg' if clip else f'{PHOTOS}/{name}.jpg', check_existing=True); a = im.size[0]/im.size[1]; w = h*a; e = link(D.objects.new('fr_'+name, None)); objs = []
     X, Z = w/2+mat_w, h/2+mat_w; cs = [(-1,-1),(1,-1),(1,1),(-1,1)]
     path = [(lambda u, q, sx=sx, sz=sz: (sx*(X+u*k), -q*k, sz*(Z+u*k))) for sx, sz in cs]
     objs.append(sweep('gold', FRAME, path, gold(), True)); objs.append(mesh('mount', [(-X,-.014,-Z),(X,-.014,-Z),(X,-.014,Z),(-X,-.014,Z)], [(0,1,2,3)], plain('#f1eadb', .9)))
     objs.append(sweep('fillet', [(0,.014),(0,.026),(.012,.026),(.014,.014)], [(lambda u, q, sx=sx, sz=sz: (sx*(w/2+u), -q, sz*(h/2+u))) for sx, sz in cs], gold('#c99335', .3), True))
-    objs.append(mesh('photo', [(-w/2,-.02,-h/2),(w/2,-.02,-h/2),(w/2,-.02,h/2),(-w/2,-.02,h/2)], [(0,1,2,3)], photomat(f'{PHOTOS}/{name}.jpg'), uv=[(0,0),(1,0),(1,1),(0,1)]))
+    objs.append(mesh('photo', [(-w/2,-.02,-h/2),(w/2,-.02,-h/2),(w/2,-.02,h/2),(-w/2,-.02,h/2)], [(0,1,2,3)], clipmat(name) if clip else photomat(f'{PHOTOS}/{name}.jpg'), uv=[(0,0),(1,0),(1,1),(0,1)]))
     top = Z+.18*k; bot = -top
     if plate and title:
-        g = plain('#e9d3a0', .35, .55); objs.append(box((.74, .018, .23 if sub else .15), (0, -.012, bot-.22), g, .006)); ink = plain('#2a1a0a', .5); objs.append(text(title, .115, (0, -.024, bot-.22+(.035 if sub else 0)), (PI/2,0,0), ink, ext=.001, spacing=1.05))
+        g = plain('#e9d3a0', .35, .55); objs.append(box((max(.74, .066*len(title)+.12), .018, .23 if sub else .15), (0, -.012, bot-.22), g, .006)); ink = plain('#2a1a0a', .5); objs.append(text(title, .115, (0, -.024, bot-.22+(.035 if sub else 0)), (PI/2,0,0), ink, ext=.001, spacing=1.05))
         if sub: objs.append(text(sub, .07, (0, -.024, bot-.292), (PI/2,0,0), ink, 'Cormorant-500i', .001))
     if lamp:
         g = gold('#d8b066', .22); objs += [box((.05,.03,.12), (0,-.015,top+.1), g, .008), box((.02,.34,.02), (0,-.18,top+.17), g, .006), box((min(w*.55,.9),.06,.045), (0,-.36,top+.165), g, .018)]

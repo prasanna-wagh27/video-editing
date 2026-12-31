@@ -18,7 +18,7 @@ def massif(X, Y):
     pk = lambda x, y, h, q: h*np.exp(-(np.hypot((X-x)/q, (Y-y)/(q*1.2)))**1.25)   # broad cones carry the ridges
     base = np.maximum.reduce([pk(-900, 6200, 3300, 1700), pk(1350, 7600, 3000, 1500), pk(-3000, 5600, 2600, 1500), pk(3300, 6400, 2700, 1500), pk(600, 9400, 2700, 2000)]); near = np.clip((Y-900)/2600, 0, 1)
     return near*(base*(.70+.52*np.minimum(r, .95))+r*420)-190
-def snow():
+def snow(anim=False):
     world('kloofendal_48d_partly_cloudy_puresky', .8, math.radians(200)); sun(24, 268, 4.3, '#ffe9cc')
     def snowmat(near):
         N = Nodes('snow'); geo = N.n('NewGeometry'); sp = N.n('SeparateXYZ'); N.l(geo.outputs['Normal'], sp.inputs[0]); nz_ = N.noise(.012, 8); big = N.n('Math', operation='ADD'); N.l(sp.outputs[2], big.inputs[0]); q = N.n('Math', operation='MULTIPLY'); N.l(nz_, q.inputs[0]); q.inputs[1].default_value = .55; N.l(q.outputs[0], big.inputs[1]); f = N.ramp(big.outputs[0], .84, 1.0)
@@ -39,6 +39,10 @@ def snow():
             for v in range(nn+1):
                 for u in range(nn+1): q = pt(t0+(t1-t0)*u/nn); s_ = v/nn; V.append((q.x+.10*s_*math.sin(i*1.7+u*.7+v*.5), q.y-.32*s_*s_-.09*s_*math.sin(u*.9+i+v*.8), q.z-.40*s_+.07*s_*s_))
             F = [(v*(nn+1)+u, v*(nn+1)+u+1, (v+1)*(nn+1)+u+1, (v+1)*(nn+1)+u) for v in range(nn) for u in range(nn)]; mesh('flag', V, F, plain(cols[(i+j*2) % 5], .8, Transmission_Weight=0.0), smooth=True)
+    globals()['ZAT'] = zat
+    if anim:
+        for i, o in enumerate(x for x in D.objects if x.name.startswith('flag')): wv = o.modifiers.new('w', 'WAVE'); wv.use_normal = False; wv.use_x, wv.use_y = True, True; wv.height = .035; wv.width = .30; wv.narrowness = 4; wv.speed = .012; wv.time_offset = -200
+        return
     r = np.random.default_rng(3); fl = mesh('flake', *(lambda b: b)(ico(.5)), plain('#ffffff', .4, emit=.5), smooth=True); fl.hide_render = True
     for i in range(420): d = r.uniform(1.5, 22); o = link(D.objects.new('fl', fl.data)); o.location = (r.uniform(-.55, .55)*d*.75, d, 1.7+r.uniform(-.7, .95)*d*.8); o.scale = (r.uniform(.006, .016),)*3
     cam((0, -1.5, zat(0, -1.5)+1.75), (-.2, 30, 7.6), 27, 5.6, 14)
