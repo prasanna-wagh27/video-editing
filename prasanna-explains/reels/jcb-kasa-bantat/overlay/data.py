@@ -3,12 +3,12 @@ import json, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H+'/..')
 from timing import tm, cuts, cap, END
 Q = 'यालाच म्हणतात'
-K = [(tm(3,'यालाच')-.05, cuts['s11'][1]-.03, [[Q, 'e am'], ['Hydraulic', 'am', .75], ['Cylinders', '', 1.25]]),
-     (tm(7,'यांना')-.05, cuts['s24'][1]-.03, [['यांना म्हणतात', 'e am'], ['Stabilizer', 'am', .72], ['Legs', '', 1.35]]),
+K = [(tm(3,'यालाच')-.05, cuts['s11'][1]-.03, [[Q, 'e am'], ['Hydraulic', 'am', .75], ['Cylinders', '', .95]]),
+     (tm(7,'यांना')-.05, cuts['s24'][1]-.03, [['यांना म्हणतात', 'e am'], ['Stabilizer', 'am', .45], ['Legs', '', .70]]),
      (tm(7,'हा',1)-.05, cuts['s27'][1]-.03, [['हा झाला', 'e am'], ['Front Loader', 'am', .40]]),
-     (tm(9,'यालाच')-.05, cuts['s32'][1]-.03, [[Q, 'e am'], ['Swing', 'am', .75], ['Mechanism', '', 1.12]]),
-     (tm(10,'यालाच')-.05, cuts['s37'][1]-.03, [[Q, 'e am'], ['Hydraulic', '', .78], ['Control Valve', 'am', 1.35]]),
-     (tm(11,'याला')-.05, cuts['s39'][1]-.03, [['याला म्हणतात', 'e am'], ['Backhoe', 'am', .70], ['Loader', '', 1.15]])]
+     (tm(9,'यालाच')-.05, cuts['s32'][1]-.03, [[Q, 'e am'], ['Swing', 'am', .75], ['Mechanism', '', .90]]),
+     (tm(10,'यालाच')-.05, cuts['s37'][1]-.03, [[Q, 'e am'], ['Hydraulic', '', .78], ['Control Valve', 'am', 1.05]]),
+     (tm(11,'याला')-.05, cuts['s39'][1]+.10, [['याला म्हणतात', 'e am'], ['Backhoe', 'am', .25], ['Loader', '', .45]])]
 HI = dict(am='JCB दहा फूट फावडं ताकद पंप रॉड सांधे सिलेंडर सिलेंडर्स boom dipper bucket खांद्या कोपर मनगटासारखे एकशे ऐंशी डिग्रीत खुर्चीच स्विचबोर्ड कंपनी मोठी', sk='तेल', rd='तुटतील टोचू नाही खेचला हवेत उचलले कुठे परत खड्ड्यात', gr='तयार भक्कम हायड्रॉलिक पाय खिळलं ट्रकमध्ये बिजागरी')
 col = {w: c for c, v in HI.items() for w in v.split()}
 def paint(t): return ' '.join(f'<i class={col[w.strip(",.?—!")]}>{w}</i>' if w.strip(',.?—!') in col else w for w in t.split())
