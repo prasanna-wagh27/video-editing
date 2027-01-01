@@ -10,7 +10,7 @@
 <div class=chip id=c1><span class=am>इंजिनिअरिंग</span><span style="opacity:.45;margin:0 12px">|</span>पानशेत</div><div class=chip id=c2>Prasanna Explains</div>
 <div id=wm>Prasanna Explains</div><div id=cr>नकाशा: Sentinel-2 cloudless, EOX</div><div id=cb><span></span><b></b></div><div id=kw></div><div id=cp></div>
 <script src=data.js></script><script>
-const UP=[];/* captions lifted clear of a 3D sign: from, to, top */
+const UP=[[79.9,82.2,1120]];/* captions lifted clear of a 3D sign: from, to, top */
 const $=i=>document.getElementById(i),C=x=>Math.max(0,Math.min(1,x)),O=x=>1-Math.pow(1-C(x),4);
 window.draw=t=>{let h='';const w=KW.find(k=>t>=k[0]&&t<k[1]);
  if(w)w[2].forEach((L,i)=>{const d=L[2]||i*.09,p=O((t-w[0]-d)/.32),q=1-O((t-w[1]+.16)/.16);h+=`<div class="l ${L[1]||''}" style="opacity:${(t<w[0]+d?0:q).toFixed(3)}"><span style="transform:translateY(${((1-p)*130).toFixed(1)}%)">${L[0]}</span></div>`});
