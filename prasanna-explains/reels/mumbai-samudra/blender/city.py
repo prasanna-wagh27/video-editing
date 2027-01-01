@@ -69,7 +69,7 @@ def roofm():
         n = N('roof'); c, r, h = scan(n, 'concrete_floor_02', 14, None, 1, None, .5, 1.5); c = n.mix(1.0, c, n.mix(.55, attr(n), srgb('#e4ded0')), 'MULTIPLY'); c = n.mix(n.math('MULTIPLY', n.ramp(n.noise(.22, 5, .7), .45, .68), .6), c, srgb('#575149')); n.p(Base_Color=c, Roughness=.9); return n.m
     return pmat(('roofm',), f)
 FRONT_ = ['#f4f1e8','#f6f3ec','#f1e6d0','#efc9ab','#f3dcb6','#e9ecea','#f0d9c8']
-LIT = [0.0]
+LIT = [0.0]; GV2 = [0]
 PAINT_ = ['#e6dcc4','#ddd0b4','#e9e4d8','#d8c9ae','#c9c3b5','#e4d3bd','#cfd3cd','#d6b99a','#c8b9a8','#dcd8cf','#bfc7c8','#e2c9b2']
 def buildings(ext, z0=3.4, seed=1, front=None, cx=None, nrm_=None, keepout=None, rise=None):
     """extrude the real footprints. front(x, y) -> True: art deco row, about 6 floors with real floor slabs and parapets"""
@@ -133,11 +133,16 @@ def ground_today(ext, r=.8, key='md', step=3.0):
                 cv2.polylines(dash, [px(Q)], False, 255, 1, cv2.LINE_AA, 4)
             for o in (-wd[k]/2+.5, wd[k]/2-.5): cv2.polylines(paint, [px(P+nn*o)], False, 200, 1, cv2.LINE_AA, 4)
     paint = np.maximum(paint//2, np.where((v+.6*u) % 9 < 3.2, dash, 0)).astype(np.uint8)      # one dash phase for the whole map, so overlapping lines agree
+    if GV2[0]: paint = paint*0; big = np.zeros((h, w), np.uint8); [cv2.polylines(big, [px(P)], False, 255, max(1, int(round((q+5.0)/r))), cv2.LINE_AA, 4) for k, q in wd.items() if k not in ('service',) for P in lines[k]]; save(key+'C', big)
     A = save(key+'A', np.dstack([sd, gr, road]).astype(np.uint8)); B = save(key+'B', np.dstack([np.clip(S*2+128, 0, 255), paint, wt]).astype(np.uint8))      # b g r
     def m():
         n = N('gtoday'); M = n.math; ro, g, s = [geotex(n, A, ext)[i] for i in range(3)]; o2 = geotex(n, B, ext); pt = o2[1]; sh = M('MULTIPLY', M('SUBTRACT', o2[2], .5), 127.0)
-        c, _, _ = scan(n, 'dirt_aerial_02', 34, '#c5b6a0', 1, None, .5, 1.1); pv, _, _ = scan(n, 'concrete_floor_02', 11, '#cfc7b8', 1, None, .5, 1.1); c = n.mix(n.ramp(n.noise(.03, 4), .35, .6), c, pv); gc, _, _ = scan(n, 'leafy_grass', 12, '#c2cf8a', .9, None, .7, 1.05); g2, _, _ = scan(n, 'aerial_grass_rock', 60, '#cfd29a', 1, None, .7, 1.1); c = n.mix(n.ramp(g, .4, .6), c, n.mix(.4, gc, g2)); sc, _, _ = scan(n, 'aerial_beach_01', 30, '#e2cfae', 1, None, .7, 1.25); c = n.mix(n.ramp(s, .4, .6), c, sc)
+        c, _, _ = scan(n, 'dirt_aerial_02', 34, '#c5b6a0', 1, None, .5, 1.1); pv, _, _ = scan(n, 'concrete_floor_02', 11, '#cfc7b8', 1, None, .5, 1.1); c = n.mix(n.ramp(n.noise(.03, 4), .35, .6), c, pv);
+        if GV2[0]:      # paved compounds, lawns and worn patches instead of bare earth
+            pv2, _, _ = scan(n, 'concrete_pavement_02', 7, '#d8cfbd', 1, None, .5, 1.5); as_, _, _ = scan(n, 'concrete_floor_02', 9, '#c4b79f', 1, None, .5, 1.25); c = n.mix(n.ramp(n.noise(.045, 4, .6), .44, .56), pv2, as_); lw, _, _ = scan(n, 'leafy_grass', 9, '#c4dc8c', 1, None, .9, 1.35); c = n.mix(M('MULTIPLY', n.ramp(n.noise(.028, 5, .65), .50, .60), .92), c, lw); c = n.mix(M('MULTIPLY', n.ramp(n.noise(.011, 5, .7), .60, .74), .45), c, srgb('#8d7f68'))
+        gc, _, _ = scan(n, 'leafy_grass', 12, '#c2cf8a', .9, None, .7, 1.05); g2, _, _ = scan(n, 'aerial_grass_rock', 60, '#cfd29a', 1, None, .7, 1.1); c = n.mix(n.ramp(g, .4, .6), c, n.mix(.4, gc, g2)); sc, _, _ = scan(n, 'aerial_beach_01', 30, '#e2cfae', 1, None, .7, 1.25); c = n.mix(n.ramp(s, .4, .6), c, sc)
         a, _, _ = scan(n, 'asphalt_04', 7, '#a8a9ab', 1, None, .3, .62); a = n.mix(M('MULTIPLY', n.ramp(n.noise(.06, 5, .65), .42, .62), .4), a, srgb('#5c5a57')); a = n.mix(M('MULTIPLY', pt, .5), a, srgb('#e6e4da')); c = n.mix(n.ramp(ro, .42, .58), c, a)
+        if GV2[0]: fpv, _, _ = scan(n, 'concrete_pavement', 4, '#d6cdbd', 1, None, .4, 1.25); fm = geotex(n, IMG+key+'C.png', ext)[0]; c = n.mix(M('MULTIPLY', M('GREATER_THAN', fm, .4), M('SUBTRACT', 1.0, n.ramp(ro, .42, .58))), c, fpv)
         pr, _, _ = scan(n, 'concrete_pavement', 5, '#d9c9b0', 1, None, .6, 1.35); c = n.mix(M('MULTIPLY', M('MULTIPLY', M('GREATER_THAN', sh, 5.5), M('LESS_THAN', sh, 30.0)), M('MULTIPLY', M('SUBTRACT', 1.0, n.ramp(ro, .42, .58)), M('LESS_THAN', s, .4))), c, pr); wl, _, _ = scan(n, 'rough_concrete', 5, '#b9b1a2', 1, None, .5, 1.2); c = n.mix(M('LESS_THAN', sh, 6.0), c, wl); n.p(Base_Color=c, Roughness=.88, Specular_IOR_Level=.3); return n.m
     a, b = np.arange(ext[0], ext[1], step), np.arange(ext[2], ext[3], step); X, Y = np.meshgrid(a, b); Sg = samp(S.astype(np.float32), ext, X, Y); sg = samp(sd, ext, X, Y).astype(float)/255; wall_ = np.interp(Sg, [-14, -8, 4.6, 5.6], [-3, -.6, 2.4, 3.4]); beach = np.interp(Sg, [-30, 0, 60, 90], [-2, .0, 2.6, 3.4]); bl = np.clip(cv2.GaussianBlur(sg.astype(np.float32), (0,0), 14)*3, 0, 1)
     Z = wall_*(1-bl)+beach*bl; hill = lambda x, y: ridge(x, y, MAL_, 58, 210); Z = Z+hill(X, Y)*np.clip(Sg/60, 0, 1); k = (Sg > -14); keep = k[:-1,:-1]&k[1:,1:]; gridm('gt', X, Y, Z, pmat(('gtoday', key), m), keep); S = S.astype(np.float32); return (lambda x, y: samp(S, ext, x, y)), (lambda x, y: samp(road, ext, x, y)), (lambda x, y: samp(gr, ext, x, y)), B, lines

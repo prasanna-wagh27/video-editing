@@ -392,6 +392,44 @@ def s50(a, b):
 def s51(a, b): street(a, b, .95, True); go(a, b, (7.6,-14,20), (-1.5,36,1), (4.5,-9,13.5), (-1.5,40,1.5), 22, haze=(420, '#a7b7c1', .85, .8))
 def s52(a, b):      # the first picture again: the sea takes back its place
     marine(a, b); m = next(o for o in D().objects if o.name.startswith('sea') and o.type == 'MESH').data.materials[0]; w = mesh('seaback', [(-1200,-6000,0),(3000,-6000,0),(3000,1500,0),(-1200,1500,0)], [(0,1,2,3)], m, None, False); t = tm(14,'समुद्र')-.2; keys(w, 'location', [(a, (0,0,2.6)), (t, (0,0,2.6)), (b-.35, (0,0,10.5))]); go(a, b, (-108,-4470,58), (-150,-3850,-62), (-118,-4600,74), (-150,-3980,-60), 25, haze=(30000, '#c98f6e', .55, .6))
+# ================================================================== quality pass: shots rendered again (OLDLOOK=1 gives the first version)
+if not os.environ.get('OLDLOOK'):
+    FAST |= {'s01','s02','s03'}      # the opening: 30 real frames a second
+    import v2
+    DAY2 = lambda: world('kloofendal_48d_partly_cloudy_puresky', rot=10, k=.85, sat=1.35, sun=(34, 262), e=7.5, col='#ffe3bd', grad=(.35, '#ffd9a0', '#ffd9a0', '#58b2e6', '#1767ae'))
+    def sea2(a, b): v2.calm_far(); v2.patches(a, b)
+    import city2; from city2 import today2
+    from flood2 import street2
+    import map2; from map2 import marine2, full2, soil; map2.oldmask = oldmask
+    def s01(a, b): marine2(a, b); v2.calm_far(1200); p = (-205, -4060, 60); sg(['मरीन ड्राईव्ह'], 100, p, MDC[0]); go(a, b, (-118,-4600,74), (-150,-3980,-60), (-108,-4470,58), (-150,-3850,-62), 25, haze=(30000, '#c98f6e', .55, .6))
+    def s03(a, b): full2(a, b, dayw); g = ghost(em=.14); keys(g, 'location', [(a, (0,0,-1)), (a+.5, (0,0,-1)), (a+1.7, (0,0,30))]); sg(['३०० वर्षांपूर्वी','इथे समुद्र होता'], 2700, (-200,1700,1500), (-1200,-9000,6500), '#4aa8ff', t=a+.5, pitch=-.3); go(a, b, (-1500,-9400,6200), (200,-300,0), (-1100,-8700,5900), (250,0,0), 34, haze=(90000, '#a9d2ea', .85, .8), clip=160000)
+    def s50(a, b): full2(a, b, dayw); g = soil(); t = tm(13,'तर')-.1; keys(g, 'location', [(a, (0,0,-16)), (t, (0,0,-16)), (t+1.0, (0,0,22))]); sg(['माणसाने बनवलेली','जमीन'], 3000, (0,1900,1500), (-1200,-9000,6500), AMBER, t=t+.6, pitch=-.3); go(a, b, (-3700,-8000,6000), (300,400,0), (-3000,-8500,6300), (300,200,0), 34, haze=(90000, '#a9d2ea', .85, .8), clip=160000)
+    def s42(a, b): street2(a, b, storm=storm); go(a, b, (.9,-9,3.6), (-1.5,40,4.6), (.7,-5.4,3.1), (-1.2,40,4.8), 21, haze=(420, '#a7b7c1', .85, .8))
+    def s51(a, b): street2(a, b, .95, True, storm); go(a, b, (7.6,-14,20), (-1.5,36,1), (4.5,-9,13.5), (-1.5,40,1.5), 22, haze=(420, '#a7b7c1', .85, .8))
+    def s02(a, b):
+        today2(a, b, WEST, (-2500, -100, -500, 2600), None, dayw); sg([('महालक्ष्मी',1.0,WHITE),('वरळी',1.0,WHITE)], 330, (-1230,1450,330), (-2100,-500,300)); v2.calm_far(1500); go(a, b, (-2230,-560,330), (-1200,900,-30), (-2060,-250,285), (-1120,1180,-20), 27, haze=(16000, '#a9cde0', .85, .75))
+    def s49(a, b): today2(a, b, (-1500, 3600, 1600, 6400), (-700, 1900, 2000, 5000), None, dayw); v2.calm_far(1500); go(a, b, (900,2050,330), (300,4300,-60), (760,2500,290), (200,4700,-60), 25, haze=(14000, '#b5d8ea', .9, .8))
+    def s04(a, b):
+        Q.LACE[0] = 1; v2.arm(); vel(a, b, -200, puffs=[], heaps=(), ships=((-105,170,2.4),(-190,420,1.0)), sw=3.4, fk=.55); sea2(a, b); go(a, b, (-64,-92,9.5), (-112,60,3), (-70,-72,8.2), (-116,80,3.2), 24, haze=(9000, '#b4d3e4', .9, .75))
+    def s22(a, b):
+        Q.LACE[0] = 1; v2.arm(); vel(a, b, 40, heaps=(12,30), puffs=[], ships=((-150,420,2.2),), fk=.36, wd=DAY2); q = np.random.default_rng(7); c0 = float(cw(40)); I = []
+        for i in range(11): y_ = q.uniform(24, 39.5); I.append((a-.9+i*.27, (float(cw(y_))-4.8, y_, 7.0+q.uniform(0, .6)), (q.uniform(-7.0, -4.4), q.uniform(-.5, 3.2), q.uniform(1.6, 3.6)), float(q.uniform(1.0, 1.9)), int((i*4) % 11), (q.uniform(-2, 2), q.uniform(-6, -2), q.uniform(-1, 1))))
+        v2.rubble(40, cw, 2.7); v2.rocks(I, 40, cw, a, b, 2.7, kspl=1.15); sea2(a, b); go(a, b, (-30,72,7.5), (0,34,5), (-24,66,6.2), (0,32,5.4), 25, haze=(9000, '#c3d6de', .9, .7))
+    def s25(a, b):
+        Q.LACE[0] = 1; v2.arm(); vel(a, b, puffs=[], sw=1.7, fk=.5); [v2.burst(y, t, s_, cw, 2.9) for y, t, s_ in ((22, a-.55, 1.05), (47, a+.45, 1.25), (72, a+1.35, 1.35), (108, a-.1, 1.5), (155, a+.8, 1.6))]; sea2(a, b); go(a, b, (-20,-22,12.5), (-1,70,3), (-17,-6,10.5), (0,90,4), 23, haze=(9000, '#b4d3e4', .9, .75))
+    def s31(a, b):
+        Q.LACE[0] = 1; v2.arm(); vel(a, b, 40, heaps=(10,24), puffs=[], ships=((-150,420,2.2),(-260,620,1.2)), fk=.5); q = np.random.default_rng(9); c0 = float(cw(41)); I = []
+        for i in range(30):
+            t = a-1.6+i*.225
+            if i % 4 == 3: I.append((t, (c0+q.uniform(-4, 7), 40+q.uniform(6, 15), 15.5), (q.uniform(-.6, .6), q.uniform(0, 1.2), 0), float(q.uniform(1.5, 2.3)), int((i*5) % 11), (q.uniform(-2, 2), q.uniform(-2, 2), 1)))
+            else: I.append((t, (c0+q.uniform(-3.8, 3.8), 39.6, 6.5+q.uniform(0, .5)), (q.uniform(-1.6, 3.0), q.uniform(3.4, 8.0), q.uniform(1.4, 3.6)), float(q.uniform(.9, 1.8)), int((i*5) % 11), (q.uniform(-6, -2), q.uniform(-2, 2), q.uniform(-1, 1))))
+        v2.rubble(40, cw, 2.7); v2.rocks(I, 40, cw, a, b, 2.7, kspl=1.1); sg(['लाखो टन','दगड आणि माती'], 21, (6,74,26), (18,0,20), AMBER, t=tm(8,'लाखो')-.05); sea2(a, b); go(a, b, (24,2,25), (3,58,3), (15,14,17), (3,62,5), 25, haze=(9000, '#b4d3e4', .9, .75))
+    def s34(a, b):
+        Q.LACE[0] = 1; v2.arm(); vel(a, b, 30, heaps=(12,), puffs=[], ships=((-150,420,2.2),), fk=.5, wd=DAY2); q = np.random.default_rng(11); c0 = float(cw(34)); I = []
+        for i in range(15): x1, y1, T_ = c0+q.uniform(-10, 9), 30+q.uniform(-1, 10), q.uniform(1.8, 2.3); x0, y0, z0 = c0+q.uniform(-5, 6)+4, -4+q.uniform(-6, 4), 9.0; I.append((a-1.75+i*.175, (x0, y0, z0), ((x1-x0)/T_, (y1-y0)/T_, (2.7-z0)/T_+4.9*T_), float(q.uniform(1.0, 2.3)), int((i*4) % 11), tuple(q.normal(0, 3.2, 3))))
+        v2.rubble(30, cw, 2.7); v2.rocks(I, 30, cw, a, b, 2.7, kspl=1.2); sea2(a, b); go(a, b, (-13,58,4.6), (1,34,7), (-11,54,4.4), (1,34,6.4), 23, haze=(9000, '#c3d6de', .9, .7))
+    def s47(a, b):
+        Q.LACE[0] = 1; v2.arm(); vel(a, b, puffs=[], sw=1.5, fk=.5); [v2.burst(y, t, s_, cw, 2.9) for y, t, s_ in ((24, a-.2, 1.1), (60, a+.9, 1.3), (92, a+2.1, 1.35), (134, a+.4, 1.6), (205, a+1.7, 1.9), (40, a+2.8, 1.2), (310, a+.1, 2.2))]; cp = (40,-30,46); sg(['२४० वर्षांपूर्वी'], 62, (8,250,40), cp, AMBER, t=a+.4); sea2(a, b); go(a, b, (-46,-46,30), (6,120,-6), (-34,-20,24), (6,140,-4), 24, haze=(9000, '#b4d3e4', .9, .75))
 # ------------------------------------------------------------------ run
 def campath(out, n):
     """exact camera rotation of every frame -> cam.json; grade.py turns the sky with it"""
