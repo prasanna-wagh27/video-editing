@@ -3,7 +3,7 @@ import sys, time, os
 from story import *
 from wine import _B
 os.environ['SHOTS'] = os.path.dirname(os.path.abspath(__file__))+'/shots.json'
-FAST = set('h1 b4 b6 b8 c5 d2 d6 e1 e2 e4 f2 f5 f9 f10 k4 k5 l3 l5 l7'.split())     # every frame rendered: falling, sliding or flickering things
+FAST = set('h1 b4 b6 b8 c5 d2 d6 e1 e2 e4 f2 f5 f9 f10 k3 k4 k5 l3 l5 l7'.split())     # every frame rendered: falling, sliding or flickering things
 c0 = CT
 def c_(x, y, z=0): return at((x,y,z), c0)
 def look(a, b, p0, t0, p1, t1, lens=40, f=4, focus=None): return cam([(a, c_(*p0), c_(*t0)), (b, c_(*p1), c_(*t1))], lens, f, c_(*(focus or t1)))
