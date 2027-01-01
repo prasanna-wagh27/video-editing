@@ -143,9 +143,9 @@ def s22(a, b): day(); bigsite(car_=(), t=(a,b)); lean(a, b, (-1.6,-8.4,1.75), (.
 def s23(a, b): day(); bigsite(t=(a,b)); tag(['प्रत्यक्ष वापर', ('फक्त १ ते ५%', 1.35, RD)], 10.6, (25,-8.3,7.0), RD, w('एक')-.05, None, -1.5, -.1); lean(a, b, (-6.4,-9.9,10.2), (-5.0,-9.9,9.4), (14.0,-7.9,.6), 23, 11)
 # ------------------------------------------------------------------ where people really charge
 def s24(a, b):
-    day((30,262)); land(pad=(-9,9,-19,3), traffic=False, t=(a,b)); hy = 22; v = 15; X = lambda t, x0: x0-v*(t-a); K = lambda x0, y: [(a-.3, (X(a-.3,x0),y,.04)), (b+.3, (X(b+.3,x0),y,.04))]
+    day((30,262)); land(pad=(-9,9,-19,3), traffic=False, t=(a,b)); hy = 22; v = 15; X = lambda t, x0: x0-v*(t-a); K = lambda x0, y: [(t, (X(t,x0),y,.04)) for t in np.linspace(a-.3, b+.3, 24)]
     drivev(ev((0,0,0), PI, '#1d5f8a', port=0), K(20,hy+3)); roll(cars.car('#d8d3c6', 'suv', (0,0,.04), PI) if 0 else car('#d8d3c6', 'suv', (0,0,.04), PI), K(48,hy+7)); roll(car('#8f1a16', 'hatch', (0,0,.04), 0), [(a-.3, (-70,hy-7,.04)), (b+.3, (-70+17*(b-a+.6),hy-7,.04))])
-    c = lambda t, dx, y, z, tx: (t, (X(t,20)+dx, y, z), (X(t,20)+tx, hy+2.75, .92)); cam([c(a, -7.4, hy+5.3, 1.05, -.3), c(b, -6.4, hy+5.0, 1.0, -.2)], 31, 5)
+    c = lambda t, dx, y, z, tx: (t, (X(t,20)+dx, y, z), (X(t,20)+tx, hy+2.75, .92)); cam([c(float(t), -7.6+1.0*u, hy+5.3-.3*u, 1.05-.05*u, -.3+.1*u) for u in np.linspace(0, 1, 20) for t in (a+(b-a)*u,)], 31, 5)
 def home(lit=1.0):
     wl = plaster('painted_plaster_wall', 3.0, '#e8d6b0', .8, 1.15, .3); w2 = plaster('grey_plaster_02', 3.0, None, 1, 1.0); C_ = plaster('concrete_wall_006', 2.6, '#d8d2c4', .6, 2.0, .35)
     mesh('fl', [(-9,-12,0),(9,-12,0),(9,3,0),(-9,3,0)], [(0,1,2,3)], pbrm('concrete_pavement_02', 2.4, None, 1, .5, .01, .7, 1.0), None, False); box('w', (9,.25,6.4), (0,1.6,3.2), wl, None, .01); box('sl', (9.4,1.5,.18), (0,.95,3.2), C_, None, .01); box('sl2', (9.4,1.2,.18), (0,1.1,6.4), C_, None, .01); box('bs', (9.02,.30,.55), (0,1.58,.275), w2, None, .01); [cyl('co', (x,.35,0), (x,.35,3.1), .13, C_, None, 28, .01) for x in (-4.4,4.4)]
