@@ -3,7 +3,7 @@ import sys, time, os
 from story import *
 from wine import _B
 os.environ['SHOTS'] = os.path.dirname(os.path.abspath(__file__))+'/shots.json'
-FAST = set('h1 b4 b6 b8 c5 d2 d6 e4 f2 f5 f9 f10 k5 l3 l7'.split())     # every frame rendered: falling, sliding or flickering things
+FAST = set('h1 b4 b6 b8 c5 d2 d6 e1 e2 e4 f2 f5 f9 f10 k4 k5 l3 l5 l7'.split())     # every frame rendered: falling, sliding or flickering things
 c0 = CT
 def c_(x, y, z=0): return at((x,y,z), c0)
 def look(a, b, p0, t0, p1, t1, lens=40, f=4, focus=None): return cam([(a, c_(*p0), c_(*t0)), (b, c_(*p1), c_(*t1))], lens, f, c_(*(focus or t1)))
@@ -23,9 +23,10 @@ def h3(a, b): street2('sun', .0, shut=True); tag(['सरकारी परव�
 def h4(a, b):
     inside(); licence(c_(0,.06,.245), (PI/2-.16,0,-.06)); [bun(c_(-.34+.01*i,-.05,.0222*i), .2+.05*i) for i in range(5)]; [bun(c_(.34,-.03+.004*i,.0222*i), -.25+.04*i) for i in range(5)]; T([('नवीन लायसन्स', .8), ('बंद', 1.25, RD)], .27, (.03,-.13,.21), RD, w('नाही')-.08); look(a, b, (.30,-1.05,.40), (0,0,.24), (.06,-.92,.34), (0,0,.235), 42, 4, (0,-.02,.25))
 # ------------------------------------------------------------------ fifty years
-def wallpic(key=14):
+def wallpic(key=14, nail=True):
     wl = plaster('damaged_plaster', 1.9, '#cdbf9e', .8, 1.0, .5); mesh('w', [(-3,.0,-2),(3,.0,-2),(3,.0,3),(-3,.0,3)], [(0,1,2,3)], wl, None, False); w_ = D().worlds.new('w'); C.scene.world = w_; w_.use_nodes = True; bg = next(x for x in w_.node_tree.nodes if x.type == 'BACKGROUND'); bg.inputs[0].default_value = srgb('#5a4a3c'); bg.inputs[1].default_value = .14
-    area((-1.1,-1.0,1.3), key, '#ffdcae', .35, (0,0,0)); area((1.3,-1.2,-.2), key*.25, '#cfe0ff', .8, (0,0,0)); cyl('nl', (0,0,.262), (0,-.03,.268), .0035, rustm(.1), None, 10); [tube('st', [(s*.10,-.012,.21),(0,-.022,.264)], .0011, simple('#8a7a5c', .8), None, 1) for s in (-1,1)]
+    area((-1.1,-1.0,1.3), key, '#ffdcae', .35, (0,0,0)); area((1.3,-1.2,-.2), key*.25, '#cfe0ff', .8, (0,0,0))
+    if nail: cyl('nl', (0,0,.262), (0,-.03,.268), .0035, rustm(.1), None, 10); [tube('st', [(s*.10,-.012,.21),(0,-.022,.264)], .0011, simple('#8a7a5c', .8), None, 1) for s in (-1,1)]
 def b1(a, b): wallpic(); licence((0,-.016,0), (PI/2-.05,.025,0)); clock((.02,-.03,.50), .125, [(a, 1.0), (b, 30.0)]); tag(['५० वर्षं', ('नवीन परवाने बंद', .55, AM)], .27, (0,-.10,.20), AM, w('पन्नास')-.05); cam([(a, (-.42,-1.25,.20), (0,0,.23)), (b, (-.10,-1.10,.17), (0,0,.23))], 40, 4, (0,-.02,.1))
 def b2(a, b): lockshut(); tag([('बंदी', 1.0, RD)], .22, (0,-.16,1.265), RD, w('बंदी')-.05); cam([(a, (-.42,-1.15,1.24), (0,-.05,1.13)), (b, (-.10,-.95,1.17), (0,-.05,1.135))], 42, 3.5, (0,-.09,1.02))
 def b3(a, b): inside(stock=0, lit=True, key=5); [carton((-.9+.02*i,.85,.33*i), .1*i, None, 'GHAT 99') for i in range(2)]; billbook(c_(.35,-.12), .2); cam([(a, (-1.0,-1.9,1.6), (.15,1.6,1.45)), (b, (-.45,-1.6,1.55), (.2,1.6,1.45))], 27, 5.6, (0,1.8,1.4))
@@ -76,7 +77,7 @@ def d2(a, b):
     for i in range(16): n = env.note_sheet(g, q.uniform(.05,.25)); n.location = (.105+q.normal(0,.004),q.normal(0,.01),.010+.002*i); n.rotation_euler = (q.normal(0,.06),q.normal(0,.06),PI/2+q.normal(0,.12)); n.scale = (1,.9,1); drop(n, a+.15+i*.05, .25, .16)
     T(['₹१.५ लाख', ('रोजचा गल्ला', .6, AM)], .27, (0,.17,.36), AM, w('दीड')-.05); look(a, b, (-.26,-.86,.56), (0,.05,.18), (.04,-.80,.48), (0,.05,.185), 40, 5, (0,0,.1))
 def d3(a, b):
-    wallpic(); e, cell = calendar((0,-.012,0), .46); [pentick(e, cell(i+1), t, .026) for i, t in enumerate(np.linspace(a+.02, w('दिवसांत')+.2, 30))]; cam([(a, (-.30,-1.28,.06), (0,0,-.05)), (b, (.06,-1.16,.03), (0,0,-.05))], 40, 5, (0,-.01,0))
+    wallpic(nail=False); e, cell = calendar((0,-.012,0), .46); [pentick(e, cell(i+1), t, .026) for i, t in enumerate(np.linspace(a+.02, w('दिवसांत')+.2, 30))]; cam([(a, (-.30,-1.28,.06), (0,0,-.05)), (b, (.06,-1.16,.03), (0,0,-.05))], 40, 5, (0,-.01,0))
 def d4(a, b): inside(); block(5, 2, 9, c_(0,-.12,0), None, 6); wrings(c0); bt('konkan', .47, .02); T(['₹४५ लाख', ('महिन्याचा धंदा', .55, AM)], .40, (0,.0,.35), AM, w('पंचेचाळीस')-.05); look(a, b, (-.46,-1.65,.60), (0,0,.17), (-.05,-1.5,.48), (0,0,.18), 36, 5, (0,-.15,.1))
 def d5(a, b): street2('eve', .8); crate((-1.1,-.35,0), .3, None, 1.0, 2); cam([(a, (1.7,-2.0,1.62), (-.05,5.2,1.75)), (b, (.9,-1.3,1.62), (-.05,5.2,1.7))], 30, 4, (0,5.2,1.6))
 def d6(a, b): inside(); counter_machine(c_(0,.02,0), a, b); [bun(c_(.32+.16*(i % 2),-.10,.0222*(i//2)), .1*math.sin(i*2)) for i in range(6)]; [bun(c_(-.34,-.08,.0222*i), .2+.07*i) for i in range(4)]; look(a, b, (-.34,-.88,.48), (0,.0,.155), (.02,-.80,.40), (0,.0,.155), 40, 5, (0,-.05,.15))
