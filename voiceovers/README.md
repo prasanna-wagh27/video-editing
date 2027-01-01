@@ -25,5 +25,5 @@ voiceovers/<reel-name>/
 | `crane-khali-kashi-yete` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 76.5 s | no |
 | `jet-engine-kasa-bante` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 119.1 s | yes |
 | `ev-charging-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 73.0 s | yes |
-| `mumbai-samudra` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 179.1 s | no |
+| `mumbai-samudra` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 179.1 s | yes |
 | `marathwada-water-grid` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 147.8 s | yes |
