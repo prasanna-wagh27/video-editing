@@ -24,7 +24,7 @@ def calm(F_):
     """close-ups with a blurred background: one smooth camera flow, so blurred rims are not torn; things that really move keep their own vectors"""
     c, v, z = F_; v = np.ascontiguousarray(v, np.float32); s = np.dstack([cv2.GaussianBlur(cv2.medianBlur(np.ascontiguousarray(v[..., q]), 5), (0, 0), 12) for q in range(v.shape[2])]); m = np.abs(cv2.blur(v, (5, 5))-s).max(-1) > 3.0; m = cv2.dilate(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((17, 17), np.uint8)), np.ones((9, 9), np.uint8)) > 0
     return c, np.where(m[..., None], v, s), np.where(m, .5, 1.0).astype(np.float32)
-def mid(A, B):
+def mid(A, B, k=None):
     """in-between frame; dots that exist in neither neighbour (blurred edges) are replaced by the local median"""
     if sys.argv[1] in CLOSE: A, B = calm(A), calm(B)
     o = np.ascontiguousarray(_mid(A, B), np.float32); f = lambda c: cv2.absdiff(lum(c), cv2.medianBlur(lum(np.ascontiguousarray(c, np.float32)), 5)); K = np.ones((9, 9), np.uint8); ref = np.maximum(cv2.dilate(f(A[0]), K), cv2.dilate(f(B[0]), K)); bad = f(o) > ref*1.0+.006; bad = cv2.dilate(bad.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
