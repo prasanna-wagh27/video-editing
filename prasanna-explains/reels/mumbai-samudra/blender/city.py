@@ -210,6 +210,11 @@ def md_prom(lights=1.0):
 def kerbm():
     def f(): n = N('kerb'); u, v = uvn(n); k = n.math('LESS_THAN', n.math('FRACT', n.math('DIVIDE', u, 2.4)), .5); n.p(Base_Color=n.mix(n.math('MULTIPLY', n.ramp(n.noise(.8, 5, .7), .45, .7), .4), n.mix(k, srgb('#17181a'), srgb('#eceae2')), srgb('#5a554d')), Roughness=.75); return n.m
     return pmat(('kerb',), f)
+def beam_(col, s, rear):
+    """light thrown on the road: strongest at the bumper, widening and fading out"""
+    def f():
+        n = N('pool2'); M = n.math; u, v = uvn(n); u = M('SUBTRACT', 1.0, u) if rear else u; y = M('MULTIPLY', M('SUBTRACT', v, .5), 2.0); lob = lambda c: M('EXPONENT', M('MULTIPLY', M('POWER', M('DIVIDE', M('SUBTRACT', y, c), M('ADD', .20, M('MULTIPLY', u, .30))), 2.0), -1.0)); a = M('MULTIPLY', M('ADD', lob(.38), lob(-.38)), M('EXPONENT', M('MULTIPLY', u, -3.6))); a = M('MULTIPLY', a, M('MULTIPLY', M('SUBTRACT', 1.0, M('POWER', M('ABSOLUTE', y), 4.0)), M('SUBTRACT', 1.0, M('POWER', u, 2.0)))); a = M('MULTIPLY', a, M('ADD', .55, M('MULTIPLY', n.noise(2.2, 4, .6), .8))); n.p(Base_Color=(0,0,0,1), Roughness=1, Specular_IOR_Level=0, Emission_Color=srgb(col), Emission_Strength=s, Alpha=M('MULTIPLY', M('MINIMUM', a, 1.0), .42)); return quiet(n.m)
+    return pmat(('pool2', col, s, rear), f)
 def glow_card(col, s):
     """soft light patch on the road in front of or behind a car"""
     def f(): n = N('pool'); M = n.math; u, v = uvn(n); r = M('SQRT', M('ADD', M('POWER', M('MULTIPLY', M('SUBTRACT', u, .5), 2.0), 2.0), M('POWER', M('MULTIPLY', M('SUBTRACT', v, .5), 2.0), 2.0))); a = M('POWER', M('MAXIMUM', M('SUBTRACT', 1.0, r), 0.0), 1.6); n.p(Base_Color=(0,0,0,1), Roughness=1, Specular_IOR_Level=0, Emission_Color=srgb(col), Emission_Strength=s, Alpha=M('MULTIPLY', a, .13)); return quiet(n.m)
@@ -218,7 +223,7 @@ def solid(o):
     bpy.context.view_layer.update(); o.data.transform(o.matrix_world); o.parent = None; o.matrix_parent_inverse.identity(); o.location = (0,0,-900); o.rotation_euler = (0,0,0); o.scale = (1,1,1); return o
 def traffic_protos(lamp=1.0):
     """private cars, black and yellow taxis, a red bus; each one mesh with its light patches"""
-    O = []; hp, tp = glow_card('#ffd58a', 3.2), glow_card('#ff2a14', 2.2)
+    O = []; hp, tp = (beam_('#ffd9a0', 2.0, False), beam_('#ff2a14', 1.5, True)) if GV2[0] else (glow_card('#ffd58a', 3.2), glow_card('#ff2a14', 2.2))
     def pools(e, x0, x1, w):
         for a, b, m in ((x1+.3, x1+8.5, hp), (x0-4.0, x0+.2, tp)): q = mesh('pl', [(a,-w,.05),(b,-w,.05),(b,w,.05),(a,w,.05)], [(0,1,2,3)], m, e, False, uv=[(0,0),(1,0),(1,1),(0,1)]); q['nobake'] = 1
     for c, kd in (('#f1f2f2','suv'),('#17181b','hatch'),('#17181b','sedan'),('#c9ced3','sedan'),('#a3140f','hatch'),('#f1f2f2','hatch'),('#2a4468','suv'),('#6d747b','sedan')):
