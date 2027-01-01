@@ -6,10 +6,10 @@ def water_mat(kind):
     def f():
         n = N('w_'+kind); M = n.math; L = n.l.new; out = next(x for x in n.nt.nodes if x.type == 'OUTPUT_MATERIAL') if hasattr(n, 'nt') else next(x for x in n.m.node_tree.nodes if x.type == 'OUTPUT_MATERIAL')
         if kind == 'sheet':
-            lw = n.add('LayerWeight'); lw.inputs[0].default_value = .35; fo = n.ramp(n.noise(2.2, 8, .8, n.coord('Object', (2.2,2.2,.55))), .44, .66); fo = M('MAXIMUM', fo, M('MULTIPLY', lw.outputs['Facing'], .9)); col = n.mix(fo, srgb('#7fb0bc'), srgb('#dcebf4')); n.p(Base_Color=col, Roughness=M('ADD', .08, M('MULTIPLY', fo, .5)), Specular_IOR_Level=.6, Alpha=M('ADD', .10, M('MULTIPLY', fo, .48))); n.bump(n.noise(7, 4, .6, n.coord('Object')), .35, .05); tr = n.add('BsdfTranslucent'); tr.inputs[0].default_value = srgb('#d8ebef'); a = n.add('AddShader'); mx = n.add('MixShader'); mx.inputs[0].default_value = .0; tp = n.add('BsdfTransparent')
+            lw = n.add('LayerWeight'); lw.inputs[0].default_value = .35; fo = n.ramp(n.noise(2.2, 8, .8, n.coord('Object', (2.2,2.2,.55))), .44, .66); fo = M('MAXIMUM', fo, M('MULTIPLY', lw.outputs['Facing'], .9)); col = n.mix(fo, srgb('#7fb0bc'), srgb('#d4e6f4')); n.p(Base_Color=col, Roughness=M('ADD', .08, M('MULTIPLY', fo, .5)), Specular_IOR_Level=.6, Alpha=M('ADD', .10, M('MULTIPLY', fo, .48))); n.bump(n.noise(7, 4, .6, n.coord('Object')), .35, .05); tr = n.add('BsdfTranslucent'); tr.inputs[0].default_value = srgb('#d8ebef'); a = n.add('AddShader'); mx = n.add('MixShader'); mx.inputs[0].default_value = .0; tp = n.add('BsdfTransparent')
             src = out.inputs[0].links[0].from_socket; L(src, mx.inputs[1]); L(tr.outputs[0], mx.inputs[2]); L(mx.outputs[0], out.inputs[0])
         else:
-            n.p(Base_Color=srgb('#cfe3ef'), Roughness=.35, Specular_IOR_Level=.5); tr = n.add('BsdfTranslucent'); tr.inputs[0].default_value = srgb('#cfe4f0'); mx = n.add('MixShader'); mx.inputs[0].default_value = .5; src = out.inputs[0].links[0].from_socket; L(src, mx.inputs[1]); L(tr.outputs[0], mx.inputs[2]); o_ = mx.outputs[0]
+            n.p(Base_Color=srgb('#cfe3f2'), Roughness=.35, Specular_IOR_Level=.5); tr = n.add('BsdfTranslucent'); tr.inputs[0].default_value = srgb('#cfe3f2'); mx = n.add('MixShader'); mx.inputs[0].default_value = .5; src = out.inputs[0].links[0].from_socket; L(src, mx.inputs[1]); L(tr.outputs[0], mx.inputs[2]); o_ = mx.outputs[0]
             if kind == 'mist': tp = n.add('BsdfTransparent'); m2 = n.add('MixShader'); m2.inputs[0].default_value = .62; L(tp.outputs[0], m2.inputs[1]); L(o_, m2.inputs[2]); o_ = m2.outputs[0]
             L(o_, out.inputs[0])
         return n.m
@@ -24,17 +24,17 @@ def _mesh(fr, kind, thin):
     else:
         P, r, v = (z['p'], z['r'], z['v']) if kind == 'drops' else (z['m'], z['mr'], z['mv']); P, r, v = P[::thin], np.minimum(r[::thin], .0125 if kind == 'drops' else .01)*(1+.25*(thin-1)), v[::thin]; me.vertices.add(len(P)); me.vertices.foreach_set('co', P.ravel()); a = me.attributes.new('rad', 'FLOAT', 'POINT'); len(P) and a.data.foreach_set('value', r.astype(np.float32)); a = me.attributes.new('velocity', 'FLOAT_VECTOR', 'POINT'); len(P) and a.data.foreach_set('vector', v.ravel())
     me.materials.append(water_mat(kind)); me.use_fake_user = True; _ME[k] = me; return me
-def _ptnodes():
-    g = D().node_groups.get('pts')
+def _ptnodes(kind='drops'):
+    g = D().node_groups.get('pts_'+kind)
     if g: return g
-    g = D().node_groups.new('pts', 'GeometryNodeTree'); g.interface.new_socket('G', in_out='INPUT', socket_type='NodeSocketGeometry'); g.interface.new_socket('G', in_out='OUTPUT', socket_type='NodeSocketGeometry'); i, o = g.nodes.new('NodeGroupInput'), g.nodes.new('NodeGroupOutput'); mp = g.nodes.new('GeometryNodeMeshToPoints'); a = g.nodes.new('GeometryNodeInputNamedAttribute'); a.data_type = 'FLOAT'; a.inputs[0].default_value = 'rad'; sm = g.nodes.new('GeometryNodeSetMaterial'); mi = g.nodes.new('GeometryNodeSwitch') if False else None
-    g.links.new(i.outputs[0], mp.inputs[0]); g.links.new(a.outputs[0], mp.inputs['Radius']); g.links.new(mp.outputs[0], o.inputs[0]); return g
+    g = D().node_groups.new('pts_'+kind, 'GeometryNodeTree'); g.interface.new_socket('G', in_out='INPUT', socket_type='NodeSocketGeometry'); g.interface.new_socket('G', in_out='OUTPUT', socket_type='NodeSocketGeometry'); i, o = g.nodes.new('NodeGroupInput'), g.nodes.new('NodeGroupOutput'); mp = g.nodes.new('GeometryNodeMeshToPoints'); a = g.nodes.new('GeometryNodeInputNamedAttribute'); a.data_type = 'FLOAT'; a.inputs[0].default_value = 'rad'; sm = g.nodes.new('GeometryNodeSetMaterial'); sm.inputs['Material'].default_value = water_mat(kind)
+    g.links.new(i.outputs[0], mp.inputs[0]); g.links.new(a.outputs[0], mp.inputs['Radius']); g.links.new(mp.outputs[0], sm.inputs[0]); g.links.new(sm.outputs[0], o.inputs[0]); return g
 def splash(p, t0, s=1.0, yaw=0.0, tilt=(0, 0), sx=1.0, thin=1, mist=True):
     """one use of the cached splash. s = size (a splash twice as big also lasts 1.41 times as long)"""
     O = []
     for kind in ('sheet', 'drops')+(('mist',) if mist else ()):
         o = link(D().objects.new('sp_'+kind, _mesh(0, kind, 1 if kind == 'sheet' else thin))); o.location = p; o.rotation_euler = (tilt[0], tilt[1], yaw); o.scale = (s*sx, s, s); o['uvok'] = 1
-        if kind != 'sheet': m = o.modifiers.new('g', 'NODES'); m.node_group = _ptnodes()
+        if kind != 'sheet': m = o.modifiers.new('g', 'NODES'); m.node_group = _ptnodes(kind)
         if kind == 'mist': o.visible_shadow = False
         O.append((o, kind, 1 if kind == 'sheet' else thin))
     UPS.append((O, t0, math.sqrt(s)))
@@ -93,7 +93,7 @@ def heap_ground(end, c, cone=13.0):
     X, Y = np.meshgrid(np.arange(-46, 50, .5), np.arange(end-34, end+46, .5)); d = X-c(Y); pz = np.interp(np.abs(d), [0, 4.4, 15.5, 30], [5.5, 5.5, -2.4, -4.0]); u = np.clip((Y-end)/cone, 0, None); cz = 5.3-7.6*np.hypot(np.clip(u, 0, 9), np.clip((np.abs(d)-3.2)/10.5, 0, 9)); Z = np.where(Y < end, pz, np.maximum(cz, -4.0)); return X, Y, Z+nz(X, Y, 3.0, 3, 21)*.45
 def rubble(end, c, lvl, cone=13.0, n=1500, seed=3):
     """the same slope as loose stone, 11 scans"""
-    q = np.random.default_rng(seed); X, Y, Z = heap_ground(end, c, cone); y = end+q.uniform(-16, cone+1, n); x = c(y)+q.uniform(-15, 13, n); z = samp(Z[::-1].astype(np.float32), (X[0,0], X[0,-1], Y[0,0], Y[-1,0]), x, y); k = (z > -.6)&((y > end-.6)|(np.abs(x-c(y)) > 6.2)); s = np.exp(q.normal(.28, .36, n)).clip(.6, 2.5); scatter('rub', rockset(lvl), np.c_[x, y, z-.12*s][k], s[k], idx=q.integers(0, 11, n)[k])
+    q = np.random.default_rng(seed); X, Y, Z = heap_ground(end, c, cone); y = end+q.uniform(-16, cone+1, n); x = c(y)+q.uniform(-15, 13, n); z = samp(Z[::-1].astype(np.float32), (X[0,0], X[0,-1], Y[0,0], Y[-1,0]), x, y); k = (z > -.6)&((y > end-4.2)|(np.abs(x-c(y)) > 6.2)); s = np.exp(q.normal(.28, .36, n)).clip(.6, 2.5); scatter('rub', rockset(lvl), np.c_[x, y, z-.12*s][k], s[k], idx=q.integers(0, 11, n)[k])
 def rocks(items, end, c, a, b, lvl, cone=13.0, kspl=1.0, pre=2.6):
     hf = heap_ground(end, c, cone); T = physics(items, hf, a, b, lvl, pre=pre); R = rockset(lvl); ns = 0
     for k, (t, p, v, s, ri, sp) in enumerate(items):
