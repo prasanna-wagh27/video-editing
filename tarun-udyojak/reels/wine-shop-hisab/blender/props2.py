@@ -75,7 +75,7 @@ def calendar(loc, W=.62, parent=None):
     """printed wall calendar; returns (empty, cell centre function)"""
     e = empty('cal', loc, parent); H = W*1.28; dig = lambda i: ''.join('०१२३४५६७८९'[int(c)] for c in str(i))
     def dr(d, Fn, im):
-        d.rectangle((0,0,1000,1280), fill='#f6f1e3'); d.rectangle((0,0,1000,250), fill='#a51f1f'); d.text((500,118), 'महिना', font=Fn(170), fill='#ffe9b0', anchor='mm')
+        d.rectangle((0,0,1000,1280), fill='#f6f1e3'); d.rectangle((0,0,1000,250), fill='#a51f1f'); d.text((500,150), 'महिना', font=Fn(150), fill='#ffe9b0', anchor='mm')
         for i in range(30): c, r = i % 6, i//6; x, y = 40+c*154, 290+r*190; d.rectangle((x,y,x+148,y+182), outline='#b9ad90', width=4); d.text((x+74,y+80), dig(i+1), font=Fn(105), fill='#a51f1f' if i % 7 == 6 else '#23232a', anchor='mm')
     poster('cal', (1000,1280), dr, W, H, (0,-.004,0), parent=e, dirt=.12, bend=.004); cyl('cr', (-W/2,-.006,H/2), (W/2,-.006,H/2), .008, steel_(.3), e, 12); cyl('nl', (0,0,H/2+.05), (0,-.02,H/2+.05), .004, rustm(.1), e, 8); [tube('st', [(s*W*.3,-.006,H/2),(0,-.012,H/2+.05)], .0012, simple('#d8d0c0', .8), e, 1) for s in (-1,1)]
     k = W/1000; return e, lambda i: (((40+((i-1) % 6)*154+74)-500)*k, -.012, (640-(290+((i-1)//6)*190+95))*k)
