@@ -23,3 +23,8 @@ voiceovers/<reel-name>/
 | `jcb-kasa-bantat` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 110.9 s | no |
 | `poclain-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 72.9 s | no |
 | `crane-khali-kashi-yete` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 76.5 s | no |
+| `jet-engine-kasa-bante` | Prasanna Explains | Prasanna | `eleven_v4`, 1.15x | 119.1 s | yes |
+| `ev-charging-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 73.0 s | yes |
+| `mumbai-samudra` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 179.1 s | yes |
+| `marathwada-water-grid` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 147.8 s | yes |
+| `wine-shop-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 138.4 s | no |
