@@ -169,7 +169,7 @@ def s16(a, b):
     fly([(a, (46,-66,ROOF+33), (23,-12,ROOF+27)), (b, (42,-62,ROOF+32), (22,-12,ROOF+27))], 23); HZ(); SS('वजन जास्त!', .68, .56, .44, 30, b, RED, tm(5,'वजन')-.05)
 # ------------------------------------------------------------------ 6 the trick
 def s17(a, b):
-    done_tower(a, b); R = crane_at(ROOF, -20); fly([(a, (30,-44,ROOF+9), (1,0,ROOF+15)), (b, (18,-48,ROOF+11), (1,0,ROOF+16))], 23); HZ(); SS('कमाल शक्कल', .36, .55, .52, 26, b, GREEN, tm(6,'कमाल')-.05)
+    done_tower(a, b); R = crane_at(ROOF, -20); fly([(a, (30,-44,ROOF+9), (1,0,ROOF+15)), (b, (18,-48,ROOF+11), (1,0,ROOF+16))], 23); HZ(); SS('कमाल शक्कल', .46, .55, .44, 26, b, GREEN, tm(6,'कमाल')-.05)
 def flatbed(loc, rz=0):
     import hyva; r = hyva.build(dust=.5, bodyc='#8a8f93')
     for o in [r['bed']]+list(r['bed'].children_recursive)+list(r['ramA' if 'ramA' in r else 'ram'].children_recursive)+list(r['gate'].children_recursive if hasattr(r.get('gate'), 'children_recursive') else []): o.hide_render = True
@@ -180,7 +180,7 @@ def s18(a, b):
     e = empty('ld', (25+mx,-36,.2+zt+.75)); o = boomlot(L_=5.2); o.parent = e; h = hookblock(e, '#d9a514', .9); h.location = (0,0,5.6); sling(e, 4.4, [(-1.8,-.5,1.4),(1.8,-.5,1.4),(-1.8,.5,1.4),(1.8,.5,1.4)]); g = Geo(); g.cyls([A(-.1,0,5.6),A(.1,0,5.6)], [A(-.1,0,190),A(.1,0,190)], .016, ropem(), 6); obj(g, 'rp', e); z = e.location[2]; lin(e, 'location', [(a, z), (a+.35, z+.05), (b, z+2.3)], 2)
     fly([(a, (41,-51,2.1), (25+mx,-36,4.1)), (b, (38.5,-52,2.6), (25+mx,-36,5.0))], 27, 12); HZ(); SS('छोट्या क्रेनचे भाग', .40, .24, .58, 10, b, RED, tm(6,'ही')-.05)
 def s19(a, b):
-    done_tower(a, b); R = crane_at(ROOF, -52, 27, 20); z = lambda d: d; hookto(R, 52, a); hookto(R, 17, b); [linear(o) for o in [R['hook']]+R['falls']]; o = boomlot(L_=6); o.parent = R['hook']; o.location = (0,0,-5.2); o.rotation_euler[2] = .5; sling(R['hook'], -1.3, [(-1.6,-1.0,-3.9),(2.0,0,-3.9),(-2.0,0,-3.9),(1.6,1.0,-3.9)]); fly([(a, (35,-33,ROOF+14), (13,-17,ROOF-12)), (b, (37,-30,ROOF+10), (13,-16,ROOF+6))], 25); HZ(); SS('स्वतःच वर आणते', .36, .24, .52, 20, b, GREEN, tm(6,'भाग')-.05)
+    done_tower(a, b); R = crane_at(ROOF, -52, 27, 20); z = lambda d: d; hookto(R, 52, a); hookto(R, 17, b); [linear(o) for o in [R['hook']]+R['falls']]; o = boomlot(L_=6); o.parent = R['hook']; o.location = (0,0,-5.2); o.rotation_euler[2] = .5; sling(R['hook'], -1.3, [(-1.6,-1.0,-3.9),(2.0,0,-3.9),(-2.0,0,-3.9),(1.6,1.0,-3.9)]); fly([(a, (35,-33,ROOF+14), (13,-17,ROOF-12)), (b, (37,-30,ROOF+10), (13,-16,ROOF+6))], 25); HZ(); SS('स्वतःच वर आणते', .36, .30, .52, 20, b, GREEN, tm(6,'भाग')-.05)
 def s20(a, b):
     done_tower(a, b, cars=False); R = crane_at(ROOF, 215, 24, 10); d = redder(2.0, 50); ts = [a+.10, a+.45, a+.85, a+1.25]
     def drop(o, t, h=3.5): z = o.location[2]; onoff(o, t, True); keys(o, 'location', [(t, z+h), (t+.30, z)], False, 2)
@@ -199,7 +199,7 @@ def jibload(R, parent, z=-3.6, rot=0.0, L_=10.0):
 def s21(a, b):
     done_tower(a, b); R = half_taken(24, 2); d = redder(-.55, 58); dhook(d, 1.6); jl = jibload(R, d['hook'], -2.3, .35); lin(d['slew'], 'rotation_euler', [(a, -.40), (b, -.72)], 2); fly([(a, (8,-44,ROOF+12), (12,0,ROOF+11)), (b, (2,-44,ROOF+14), (13,0,ROOF+12))], 21); HZ(); SS('एकेक तुकडा', .30, .25, .42, 24, b, RED, tm(7,'एकेक')-.05)
 def s22(a, b):
-    done_tower(a, b); R = half_taken(24, 2); d = redder(-1.05, 25); dhook(d, 5, a); dhook(d, 22, b+.1); [linear(o) for o in [d['hook']]+d['falls']]; jibload(R, d['hook'], -2.3, 1.05); fly([(a, (31,-35,ROOF+17), (18,-20,ROOF-5)), (b, (32,-36,ROOF+12), (18.5,-20,ROOF-15))], 21); HZ(); SS('खाली रस्त्यावर', .34, .68, .50, 26, b, SKY, tm(7,'खाली')-.05)
+    done_tower(a, b); R = half_taken(24, 2); d = redder(-1.05, 25); dhook(d, 5, a); dhook(d, 22, b+.1); [linear(o) for o in [d['hook']]+d['falls']]; jibload(R, d['hook'], -2.3, 1.05); fly([(a, (31,-35,ROOF+17), (18,-20,ROOF-5)), (b, (32,-36,ROOF+12), (18.5,-20,ROOF-15))], 21); HZ(); SS('खाली रस्त्यावर', .34, .575, .46, 26, b, SKY, tm(7,'खाली')-.05)
 def s23(a, b):
     done_tower(a, b); R = half_taken(200, 2); d = redder(2.3, 66); dhook(d, 5); Q = R['jib'][1::-1]+[R['cab']]+R['cw'][::1]+[R['cjib'], R['head'], R['turn'], R['ring']]+R['mast'][::-1]; vis_ = [o for o in Q]; M_ = [o for o in R['mast'] if o.location[2] >= -3]; Q = R['jib'][1::-1]+[R['cab']]+R['cw'][:2]+R['cw'][2:]+[R['cjib'], R['head'], R['turn'], R['ring']]+M_[::-1]; t0, t1 = tm(7,'काही')+.1, tm(7,'गायब')+.35
     for o, t in zip(Q, np.linspace(t0, t1, len(Q))): onoff(o, t, False)
