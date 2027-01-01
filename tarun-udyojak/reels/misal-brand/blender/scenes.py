@@ -300,7 +300,7 @@ def _menu(d, Fn, im):
 def _blue(d, Fn, im):
     W, H = im.size; d.rectangle([0,0,W,H], fill='#175a8a'); [d.line([(x,0),(x,H)], fill='#2a72a4', width=2) for x in range(0,W,50)]; [d.line([(0,y),(W,y)], fill='#2a72a4', width=2) for y in range(0,H,50)]; q = dict(outline='#eaf6ff', width=8); d.rectangle([150,200,W-150,H-300], **q); d.rectangle([150,H-430,W-150,H-300], **q); d.rectangle([W-430,240,W-190,420], **q); [d.ellipse([220+i*130,240,310+i*130,330], **q) for i in range(3)]; d.text((W/2,112), 'काउंटर डिझाइन', font=Fn(110, A8), fill='#ffffff', anchor='mm'); d.text((W/2,H-210), '१०० स्क्वेअर फूट', font=Fn(110, A8), fill='#ffd23f', anchor='mm'); tu(d, Fn, (W/2,H-85), 66, '#eaf6ff')
 def _cost(d, Fn, im):
-    W, H = im.size; d.rectangle([0,0,W,H], fill='#fffaf0'); d.rectangle([0,0,W,290], fill='#0f5a46'); d.text((W/2,100), 'पहिल्या महिन्याचा', font=Fn(100, HB), fill='#ffd98a', anchor='mm'); d.text((W/2,218), 'खर्च', font=Fn(150, A8), fill=CREAM, anchor='mm')
+    W, H = im.size; d.rectangle([0,0,W,H], fill='#fffaf0'); d.rectangle([0,0,W,290], fill='#0f5a46'); d.text((W/2,78), 'पहिल्या महिन्याचा', font=Fn(88, HB), fill='#ffd98a', anchor='mm'); d.text((W/2,222), 'खर्च', font=Fn(118, A8), fill=CREAM, anchor='mm')
     for i, s in enumerate(('भाडं','फरसाण-पाव','मसाले','स्टाफ')): y = 420+i*175; d.text((80,y), s, font=Fn(104, HB), fill=INK, anchor='lm'); d.text((W-330,y), '₹', font=Fn(104, A8), fill=RED, anchor='mm'); d.line([(W-280,y+40),(W-80,y+40)], fill='#c9b48a', width=6); d.line([(80,y+88),(W-80,y+88)], fill='#e8dcc0', width=4)
     tu(d, Fn, (W/2,1230), 80, RED)
 def page(name, fn, loc, rot, w_=.17, parent=None): return cardbox(name, (1000,1320), fn, loc, rot, parent, w_, .004, CREAM)
