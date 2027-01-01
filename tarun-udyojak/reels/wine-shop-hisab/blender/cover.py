@@ -1,0 +1,6 @@
+"""still for the cover: the licence in front of Rs 2.5 crore, lit shelves behind. usage: python3 cover.py <out.png> [w h spp]"""
+import scenes as Q; from scenes import *; import grade_r as GR, cv2
+def cover(a, b):
+    inside(key=8); block(5, 5, 20, c_(0,.10,0), None, 2); licence(c_(0,-.17,.215), (PI/2-.12,0,.03), None, .31); bt('deccan', -.345, -.16, .1); bt('wine', .345, -.16, -.1); wrings(c0); [bun(c_(-.23+.01*i,-.235,.0222*i), .25+.05*i) for i in range(2)]; coins(c_(.22,-.25), 6); area(c_(-.5,-.9,.8), 6, '#ffe6c8', .4, c_(0,-.1,.2)); cam([(a, c_(.0,-1.95,.62), c_(0,0,.40)), (b, c_(.0,-1.95,.62), c_(0,0,.40))], 36, 9, c_(0,-.2,.2))
+if __name__ == '__main__':
+    out = os.path.abspath(sys.argv[1]); W, H, n = [int(x) for x in sys.argv[2:5]] if len(sys.argv) > 4 else (1080, 1920, 24); CUTS['cover'] = (0, 3); make('cover', cover); s = C.scene; s.frame_set(40); s.render.resolution_x, s.render.resolution_y, s.cycles.samples = W, H, n; s.cycles.max_bounces = 4; im = s.render.image_settings; im.file_format = 'OPEN_EXR'; im.color_mode = 'RGB'; im.color_depth = '16'; s.render.filepath = out[:-4]+'.exr'; bpy.ops.render.render(write_still=True); GR.G.EXPO['cover'] = .75; cv2.imwrite(out, GR.finish(GR.despeck(GR.rd(out[:-4]+'.exr')), 'cover', 0)[..., ::-1]); os.remove(out[:-4]+'.exr')

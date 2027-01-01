@@ -19,7 +19,7 @@ def despeck(c):
 _read = G.read
 def read(p): c, v, z = _read(p); return despeck(c), v, z
 G.read = read; _mid = G.mid
-CLOSE = set()
+CLOSE = set('h1 h2 h4 b1 b2 b3 b4 b5 b6 b8 b9 c3 c4 c5 c6 c7 c8 d2 d3 d4 d6 e1 e2 e3 e4 e5 f1 f2 f3 f4 f5 f7 f8 f9 f10 g1 g2 g3 g4 g5 i1 i2 i3 i4 j1 k1 k2 k3 k4 k5 l3 l4 l5 l6 l7 l8 m1 m2 m3 n1 n2'.split())
 def calm(F_):
     """close-ups with a blurred background: one smooth camera flow, so blurred rims are not torn; things that really move keep their own vectors"""
     c, v, z = F_; v = np.ascontiguousarray(v, np.float32); s = np.dstack([cv2.GaussianBlur(cv2.medianBlur(np.ascontiguousarray(v[..., q]), 5), (0, 0), 12) for q in range(v.shape[2])]); m = np.abs(cv2.blur(v, (5, 5))-s).max(-1) > 3.0; m = cv2.dilate(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((17, 17), np.uint8)), np.ones((9, 9), np.uint8)) > 0

@@ -47,7 +47,7 @@ def clock(loc, r=.17, ks=None, wedge=None, parent=None):
         if wedge: d.pieslice((190,190,S-190,S-190), wedge[0]*30-90, wedge[1]*30-90, fill='#f4b52c')
         for i in range(60): a = i*PI/30; q = 545; l = 44 if i % 5 == 0 else 20; d.line((S/2+q*math.sin(a),S/2-q*math.cos(a),S/2+(q-l)*math.sin(a),S/2-(q-l)*math.cos(a)), fill='#1a1a1c', width=13 if i % 5 == 0 else 5)
         for i in range(1, 13): a = i*PI/6; d.text((S/2+430*math.sin(a),S/2-430*math.cos(a)+8), ''.join('०१२३४५६७८९'[int(c)] for c in str(i)), font=Fn(135), fill='#1a1a1c', anchor='mm')
-        d.text((S/2,S*.66), 'Tarun Udyojak', font=Fn(54), fill='#8a1f1f', anchor='mm')
+        d.text((S/2,S*.66), 'QUARTZ', font=Fn(44), fill='#8a1f1f', anchor='mm')
     pic(paint('clk' + (str(wedge[0]) if wedge else ''), (1200,1200), dr), 2*r*.93, 2*r*.93, (0,0,.004), (0,0,0), e, 0, .5); revolve('rim', [(r*.90,.0),(r*.93,.018),(r,.022),(r*1.05,.010),(r*1.05,-.03),(.001,-.03)], steel_(.2, '#b8a27a', dents=.1), e, 96, axis='Z'); g = revolve('gl', [(.001,.017),(r*.92,.015)], glass('#ffffff', .05), e, 64, axis='Z'); g.visible_shadow = False
     K = simple('#141416', .4); H = empty('hh', (0,0,.007), e); M = empty('mh', (0,0,.010), e); box('h', (.013*r/.17,r*.52,.002), (0,r*.20,0), K, H, .0008); box('m', (.008*r/.17,r*.80,.002), (0,r*.32,0), K, M, .0008); cyl('c', (0,0,.004), (0,0,.014), r*.045, simple('#a31d1d', .35), e, 24)
     for t, h in ks or [(0, 7)]:
@@ -68,14 +68,14 @@ def galla(loc, parent=None, rz=0.0, W=.34, Dp=.24, H=.10, lid=True):
     for s, l in (((W+.008,.008,.008),(0,-Dp/2,H)),((W+.008,.008,.008),(0,Dp/2,H)),((.008,Dp,.008),(-W/2,0,H)),((.008,Dp,.008),(W/2,0,H))): box('gr', s, l, m, e, .002)
     if lid:
         q = empty('ld', (0,Dp/2,H), e, (-1.75,0,0)); box('gl_', (W+.01,Dp+.01,t), (0,-Dp/2,0), m, q, .001)
-        def dr(d, Fn, im): d.text((500,200), 'गल्ला', font=Fn(270), fill='#f3dfa0', anchor='mm'); d.text((500,420), 'Tarun Udyojak', font=Fn(96), fill='#f3dfa0', anchor='mm')
+        def dr(d, Fn, im): d.text((500,200), 'गल्ला', font=Fn(270), fill='#f3dfa0', anchor='mm')
         pic(paint('gallat', (1000,520), dr), .24, .125, (0,-Dp/2,-.0035), (PI,0,0), q, 0, .6)
     return e
 def calendar(loc, W=.62, parent=None):
     """printed wall calendar; returns (empty, cell centre function)"""
     e = empty('cal', loc, parent); H = W*1.28; dig = lambda i: ''.join('०१२३४५६७८९'[int(c)] for c in str(i))
     def dr(d, Fn, im):
-        d.rectangle((0,0,1000,1280), fill='#f6f1e3'); d.rectangle((0,0,1000,250), fill='#a51f1f'); d.text((500,118), 'महिना', font=Fn(170), fill='#ffe9b0', anchor='mm'); d.text((500,218), 'Tarun Udyojak', font=Fn(52), fill='#ffe9b0', anchor='mm')
+        d.rectangle((0,0,1000,1280), fill='#f6f1e3'); d.rectangle((0,0,1000,250), fill='#a51f1f'); d.text((500,118), 'महिना', font=Fn(170), fill='#ffe9b0', anchor='mm')
         for i in range(30): c, r = i % 6, i//6; x, y = 40+c*154, 290+r*190; d.rectangle((x,y,x+148,y+182), outline='#b9ad90', width=4); d.text((x+74,y+80), dig(i+1), font=Fn(105), fill='#a51f1f' if i % 7 == 6 else '#23232a', anchor='mm')
     poster('cal', (1000,1280), dr, W, H, (0,-.004,0), parent=e, dirt=.12, bend=.004); cyl('cr', (-W/2,-.006,H/2), (W/2,-.006,H/2), .008, steel_(.3), e, 12); cyl('nl', (0,0,H/2+.05), (0,-.02,H/2+.05), .004, rustm(.1), e, 8); [tube('st', [(s*W*.3,-.006,H/2),(0,-.012,H/2+.05)], .0012, simple('#d8d0c0', .8), e, 1) for s in (-1,1)]
     k = W/1000; return e, lambda i: (((40+((i-1) % 6)*154+74)-500)*k, -.012, (640-(290+((i-1)//6)*190+95))*k)

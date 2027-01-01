@@ -13,7 +13,7 @@
 #opts{display:flex;justify-content:center;gap:26px;margin-top:24px}#opts span{font:800 50px/1 B;color:#fff;background:rgba(12,13,17,.90);border-radius:24px;padding:36px 30px 24px;white-space:nowrap;border:5px solid}#o1{border-color:#4fb4ff!important}#o2{border-color:#35d07f!important}
 #e3{display:none}
 </style><div id="sub"><div id="lines"></div></div><div id="wm">Tarun Udyojak</div><div id="nt">अंदाजे आकडे</div>
-<div id="end"><div id="e1">तुम्ही काय निवडाल?</div><div id="opts"><span id="o1">₹४०,००० नोकरी</span><span id="o2">₹५०,००० गाडी</span></div><div id="e3">Tarun Udyojak</div></div>
+<div id="end"><div id="e1">तुमच्या शहरातला भाव?</div><div id="opts"><span id="o1">₹२ कोटींच्या आत</span><span id="o2">₹२ कोटींच्या वर</span></div><div id="e3"></div></div>
 <script>
 const $=q=>document.querySelector(q),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),FR=1/30;
 const back=(u,k=1.9)=>{u=cl(u);return 1+(k+1)*(u-1)**3+k*(u-1)**2},out=u=>1-(1-cl(u))**3;
@@ -26,7 +26,7 @@ function build(i){const L=$('#lines');L.innerHTML='';const c=CAP[i],ln=document.
  const m=[...ln.children].reduce((a,b)=>a+b.offsetWidth,0)+(ln.children.length-1)*15;if(m>900){ln.style.fontSize=60*900/m+'px'}}
 window.draw=t=>{let i=CAP.findIndex(c=>t>=c.a-FR*1.01&&t<c.z);const S=$('#sub');
  if(i<0){S.style.display='none';cur=-1}else{S.style.display='';if(i!==cur){build(i);cur=i}const u=(t-CAP[i].a+FR)/.12;$('#lines').style.opacity=cl(.25+.75*u);$('#lines').style.transform=`translateY(${(1-out(u))*10}px)`}
- $('#nt').style.display=(t>=CU.s04[0]+.7&&t<CU.s04[1])||(t>=CU.s19[0]&&t<CU.s26[1])||(t>=CU.s30[0]&&t<CU.s32[1])?'':'none';
+ const on=[['b8','d4'],['e3','i1'],['i4','i4'],['l3','m3']].some(([p,q])=>t>=CU[p][0]&&t<CU[q][1]);$('#nt').style.display=on?'':'none';
  const E=$('#end'),d=t-VE-.28;if(d<=0)E.style.display='none';else{E.style.display='';[['#e1',.04],['#o1',.20],['#o2',.38],['#e3',.6]].forEach(([q,o])=>{const u=d-o,e=$(q);e.style.opacity=cl(u/.08);const p=q[1]==='o'&&u>.5?1+.03*Math.sin((u-.5)*8+(q==='#o2'?3:0)):1;e.style.transform=`translateY(${(1-out(u/.22))*50}px) scale(${(.7+.3*back(u/.28,2.2))*p})`})}
  return document.body.offsetHeight};
 </script>

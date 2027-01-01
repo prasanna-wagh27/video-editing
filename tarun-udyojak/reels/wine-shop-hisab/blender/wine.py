@@ -245,7 +245,7 @@ def scanner_mat(p, parent=None): box('mt', (.34,.24,.004), p, pbrm('fabric_leath
 def winesign(w, h, loc, parent=None, lit=1.0):
     """backlit flex box: faded print, dust on the top edge, one dead tube"""
     def dr(d, Fn, im):
-        W_, H_ = 2600, int(2600*h/w); d.rectangle((0,0,W_,H_), fill='#6e0f1d'); d.rectangle((0,int(H_*.80),W_,H_), fill='#c99a33'); d.text((W_*.5,H_*.43), 'तरुण वाईन शॉप', font=Fn(H_*.56), fill='#fff1cf', anchor='mm'); d.text((W_*.5,H_*.915), 'किरकोळ विक्री  ·  मेन रोड', font=Fn(H_*.135), fill='#3a0a10', anchor='mm')
+        W_, H_ = 2600, int(2600*h/w); d.rectangle((0,0,W_,H_), fill='#6e0f1d'); d.rectangle((0,int(H_*.80),W_,H_), fill='#c99a33'); d.text((W_*.5,H_*.43), 'वाईन शॉप', font=Fn(H_*.60), fill='#fff1cf', anchor='mm'); d.text((W_*.5,H_*.915), 'किरकोळ विक्री  ·  मेन रोड', font=Fn(H_*.135), fill='#3a0a10', anchor='mm')
     png = paint('winesign', (2600, int(2600*h/w)), dr)
     def f():
         n = N('ws'); t = n.tex(png, n.coord('UV')); o = n.coord('Object'); s = n.add('SeparateXYZ'); n.l.new(o, s.inputs[0]); g = n.noise(1.4, 7, .72); st = n.noise(1, 5, .65, n.coord('Object', (5,5,.4))); c = n.mix(n.math('MULTIPLY', n.ramp(st, .5, .75), .45), t.outputs[0], srgb('#4a4036')); tb = n.math('ADD', .55, n.math('MULTIPLY', n.math('ABSOLUTE', n.math('SINE', n.math('MULTIPLY', s.outputs[0], 4.2))), .6)); dead = n.ramp(s.outputs[0], .70, .78, (1,1,1,1), (.30,.30,.30,1)); n.p(Base_Color=c, Roughness=.45, Emission_Color=c, Emission_Strength=n.math('MULTIPLY', n.math('MULTIPLY', tb, dead), 1.6*lit)); n.bump(n.noise(2.2, 4, .55), .3, .04); return quiet(n.m)
@@ -298,7 +298,7 @@ def inside(stock=1.0, lit=True, key=6, back=True, chill=True, deep=2):
 # ------------------------------------------------------------------ things lying on the counter
 def billbook(p, rz=0, parent=None):
     def dr(d, Fn, im):
-        d.rectangle((0,0,1000,1400), fill='#f1e6c8'); d.text((500,110), 'तरुण वाईन शॉप', font=Fn(104), fill='#8a1420', anchor='mm'); d.text((500,200), 'रोख पावती', font=Fn(60,'Anek-700.ttf'), fill='#8a1420', anchor='mm'); [d.line((60,y,940,y), fill='#8fa6c4', width=3) for y in range(290,1330,80)]; [d.line((x,270,x,1330), fill='#c46a6a', width=3) for x in (150,640,780)]; q = R(4)
+        d.rectangle((0,0,1000,1400), fill='#f1e6c8'); d.text((500,110), 'वाईन शॉप', font=Fn(104), fill='#8a1420', anchor='mm'); d.text((500,200), 'रोख पावती', font=Fn(60,'Anek-700.ttf'), fill='#8a1420', anchor='mm'); [d.line((60,y,940,y), fill='#8fa6c4', width=3) for y in range(290,1330,80)]; [d.line((x,270,x,1330), fill='#c46a6a', width=3) for x in (150,640,780)]; q = R(4)
         for i in range(8): y = 345+i*80; d.line([(175+k*9,y-14+q.normal(0,9)) for k in range(int(q.integers(22,46)))], fill='#1b2f7a', width=5); d.line([(800+k*11,y-14+q.normal(0,8)) for k in range(9)], fill='#1b2f7a', width=5)
     e = empty('bb', p, parent, (0,0,rz)); q = R(2)
     for i in range(9): box('pg', (.148+q.normal(0,.0006),.208+q.normal(0,.0006),.0011), (q.normal(0,.0007),q.normal(0,.0007),.0016+.0013*i), simple(('#eadfc2','#f0cfd0','#e9dfc4')[i % 3], .9), e, .0003)
