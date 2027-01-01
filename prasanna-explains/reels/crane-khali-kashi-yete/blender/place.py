@@ -171,8 +171,13 @@ def garden():
     """the finished tower's plot: paving, lawns, hedges, drive"""
     g = Geo(); x0, x1, y0, y1 = block(0, 0); rc = lambda a, b, c, d, z, m: g.quads([[(a,c,z),(b,c,z),(b,d,z),(a,d,z)]], m); rc(x0+2.6, x1-2.6, y0+2.6, y1-2.6, .18, pbrm('square_concrete_pavers', 2.4, '#c9bfae', .8)); lawn = pbrm('leafy_grass', 3, '#7f9a55', .8)
     obj(g, 'plot')
+def soilm():
+    """trodden earth of a building plot: two scans at true average colour, damp and dusty areas, gravel"""
+    def f():
+        n = N('soilm'); M = n.math; a, r, h = scn(n, 'dirt_aerial_02', 11, '#84705a', .9); b, _, h2 = scn(n, 'gravelly_sand', 2.4, '#9a8a74', 1.0); w = rgm(n, n.noise(.09, 7, .7), .42, .60); c = n.mix(w, a, b); d = rgm(n, n.noise(.05, 6, .66, n.coord('Object', 1, (9,4,0))), .54, .68); c = n.mix(M('MULTIPLY', d, .45), c, srgb('#4f4336')); n.p(Base_Color=c, Roughness=.95); n.bump(n.mix(w, h, h2), .6, .04); return n.m
+    return pmat(('soilm',), f)
 def sitehoard():
     """construction plot: hoarding, soil, cabins, rebar, sand, mixer bay"""
-    g = Geo(); x0, x1, y0, y1 = block(0, 0); x0 += 2.6; x1 -= 2.6; y0 += 2.6; y1 -= 2.6; g.quads([[(x0,y0,.19),(x1,y0,.19),(x1,y1,.19),(x0,y1,.19)]], pbrm('gravelly_sand', 3.6, '#a8927a', .9)); hm = pbrm('box_profile_metal_sheet', 2.2, '#3f74a8', .9)
+    g = Geo(); x0, x1, y0, y1 = block(0, 0); x0 += 2.6; x1 -= 2.6; y0 += 2.6; y1 -= 2.6; g.quads([[(x0,y0,.19),(x1,y0,.19),(x1,y1,.19),(x0,y1,.19)]], soilm()); hm = pbrm('box_profile_metal_sheet', 2.2, '#3f74a8', .9)
     for A_, B_ in (((x0,y0),(x1,y0)),((x1,y0),(x1,y1)),((x1,y1),(x0,y1)),((x0,y1),(x0,y0))): w = Wall(g, A_, B_, [0.19], 2.6); k = np.arange(0, w.L-.1, 2.4); w.b(k+.01, np.minimum(k+2.39, w.L), -.03, .02, 0, 2.5, hm); w.b(k-.04, k+.04, -.12, -.03, 0, 2.6, galv())
     return obj(g, 'hoard')
