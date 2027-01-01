@@ -165,7 +165,7 @@ def s14(a, b):
 def s15(a, b):
     done_tower(a, b, low=SOUTH[2:], park=SOUTH[:2]); R = crane_at(ROOF, 160); M = mobile_crane(54, 76, c2='#f07c1a'); M['root'].location = (38,-27,.2); M['root'].rotation_euler[2] = PI/2+.15; fly([(a, (112,-178,40), (10,0,96)), (b, (98,-176,46), (10,0,97))], 21.5); HZ(); SS('पोहोचत नाही', .72, .50, .44, 130, b, RED, tm(5,'पोहोचत')-.05)
 def s16(a, b):
-    done_tower(a, b); R = crane_at(ROOF, 195, 30, 12); import heli as H; h = H.heli((20,-26,ROOF+36), 2.5, t=(a, b), blur=.55); lin(h['e'], 'location', [(a, (39,-28,ROOF+36)), (b, (34,-25,ROOF+34))]); h['at'].rotation_euler = (.03,.05,0); g = Geo(); g.cyls([A(0,0,-1.6)], [A(0,0,-15)], .02, ropem(), 6); obj(g, 'hl', h['e']); hk = hookblock(h['e'], '#d9a514', .45); hk.location = (0,0,-15)
+    done_tower(a, b); R = crane_at(ROOF, 195, 30, 12); import heli as H; h = H.heli((20,-26,ROOF+36), 2.5, t=(a, b), blur=.55); lin(h['e'], 'location', [(a, (39,-28,ROOF+36)), (b, (34,-25,ROOF+34))]); h['at'].rotation_euler = (.03,.05,0); g = Geo(); g.cyls([A(0,0,.6)], [A(0,0,-6.2)], .035, ropem(), 6); obj(g, 'hl', h['e']); hk = hookblock(h['e'], '#d9a514', .8); hk.location = (0,0,-6.2)
     fly([(a, (46,-66,ROOF+33), (23,-12,ROOF+27)), (b, (42,-62,ROOF+32), (22,-12,ROOF+27))], 23); HZ(); SS('वजन जास्त!', .68, .56, .44, 30, b, RED, tm(5,'वजन')-.05)
 # ------------------------------------------------------------------ 6 the trick
 def s17(a, b):
