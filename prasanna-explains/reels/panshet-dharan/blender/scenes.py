@@ -5,7 +5,7 @@ import json
 BLUE = SKY
 ME = os.path.dirname(os.path.abspath(__file__)); S_ = json.load(open(ME+'/shots.json')); CUTS = S_['cuts']; CUTS['cover_'] = [0, 1]; WD = json.load(open(ME+'/../public/words.json')); END = S_['dur']
 def tm(l, p, k=0): return [a for w, a, e, i in WD if i+1 == l and w.startswith(p)][k]
-FAST = {'s18','s19','s20','s25','s26','s29','s30','s31','s32','s33','s39'}      # every frame rendered (moving water, things that fall)
+FAST = {'s18','s19','s20','s25','s26','s29','s30','s31','s32','s33','s23','s28','s34','s39'}      # every frame rendered (moving water, things that fall)
 def HZ(L=6500, c='#b7c9d6', s=.9, mx=.90): fog(L, c, s, 60, mx)
 def day(**k): d = dict(rot=205, k=1.05, sun=(38, 110), e=4.8, col='#ffeed4'); d.update(k); hdri('day', **d)
 def sect(): day(rot=120, sun=(36, 285), e=5.2)                       # sun on the cut face
