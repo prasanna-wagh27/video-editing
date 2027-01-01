@@ -3,12 +3,12 @@ Real metres. Shapes and counts follow common machines of this class; no maker's 
 from arch import *
 YEL, REDC, BLU, GRN = '#e6b012', '#c23a22', '#2a5f9e', '#3f7a52'
 A = lambda *p: np.array(p, float)
-def cpaint(c=YEL, chip=.5, rough=.36):
+def cpaint(c=YEL, chip=.6, rough=.44):
     """machine paint: sun-faded patches, chips down to primer and rust at edges, dust on top faces, rust runs"""
     def f():
-        n = N('cpaint'); M = n.math; o = n.coord('Object'); g = n.add('NewGeometry'); s = n.add('SeparateXYZ'); n.l.new(g.outputs['Normal'], s.inputs[0]); a = n.noise(.9, 5, .62, o); b = n.noise(9, 7, .72, o); cc = n.mix(M('MULTIPLY', rgm(n, a, .4, .7), .28), srgb(c), n.mix(.5, srgb(c), srgb('#d8cfb8')))
+        n = N('cpaint'); M = n.math; o = n.coord('Object'); g = n.add('NewGeometry'); s = n.add('SeparateXYZ'); n.l.new(g.outputs['Normal'], s.inputs[0]); a = n.noise(.9, 5, .62, o); b = n.noise(9, 7, .72, o); sc_, sr, sh = scn(n, 'white_rough_plaster', 1.6, c, .45); rs_, _, _ = scn(n, 'rusty_painted_metal', 2.2, c, .28, None, False); cc = n.mix(M('MULTIPLY', rgm(n, a, .35, .7), .55), sc_, rs_); cc = n.mix(M('MULTIPLY', rgm(n, a, .4, .7), .16), cc, n.mix(.5, srgb(c), srgb('#d8cfb8')))
         run = rgm(n, n.noise(2.0, 5, .7, n.coord('Object', (5,5,.35))), .58, .80); cc = n.mix(M('MULTIPLY', run, .35*chip), cc, srgb('#6a3c1e')); ch = rgm(n, b, .66, .70); cc = n.mix(M('MULTIPLY', ch, chip), cc, n.mix(a, srgb('#5d2f17'), srgb('#4a4643'))); up = rgm(n, s.outputs[2], .5, .95); cc = n.mix(M('MULTIPLY', M('MULTIPLY', up, rgm(n, a, .3, .6)), .30), cc, srgb('#a08d72'))
-        n.p(Base_Color=cc, Roughness=M('ADD', rough, M('ADD', M('MULTIPLY', ch, .35), M('MULTIPLY', a, .15))), Coat_Weight=.18, Coat_Roughness=.2); n.bump(M('SUBTRACT', M('MULTIPLY', b, .2), M('MULTIPLY', ch, .5)), .15, .004); return n.m
+        n.p(Base_Color=cc, Roughness=M('ADD', rough, M('ADD', M('MULTIPLY', ch, .35), M('MULTIPLY', a, .15))), Coat_Weight=.06, Coat_Roughness=.35); n.bump(M('SUBTRACT', M('ADD', M('MULTIPLY', b, .2), M('MULTIPLY', sh, .10)), M('MULTIPLY', ch, .5)), .22, .005); return n.m
     return pmat(('cpaint', c, chip, rough), f)
 steelm = lambda: alum('#8b8f92', .32, .95)
 darkm = lambda: simple('#1d2023', .55, .5, name='cdark', bump=.1)

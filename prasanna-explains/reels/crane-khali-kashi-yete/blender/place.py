@@ -15,7 +15,12 @@ def holed(g, P, H, z0, z1, m, mt=None):
 shaft = lambda s=SH, x=0, y=0: rect(s, s, x, y)
 COLS = [(x, y) for x in (-17.2, -10.3, 10.3, 17.2) for y in (-12.6, -4.6, 4.6, 12.6) if not (abs(x) > 17 and abs(y) > 12)]+[(x, y) for x in (-3.5, 3.5) for y in (-13.6, 13.6)]+[(s*14.6, t*10.8) for s in (-1, 1) for t in (-1, 1)]
 LIFTS = [(-5.4, 2.2), (-5.4, -2.2), (5.4, 2.2), (5.4, -2.2)]
-cgrey = lambda: concrete('#b4b0a6', 3.4, 1.25); cgrey2 = lambda: concrete('#a39e93', 2.6, 1.15)
+def rawc(c='#a8a396', size=3.2, lift=0.0):
+    """fresh structural concrete: formwork panels, pour lines, leak stains"""
+    def f():
+        n = N('rawc'); M = n.math; a, r, h = scn(n, 'concrete_wall_008', size, c, 1.0); b, _, h2 = scn(n, 'brushed_concrete', size*.8, c, 1.0); cc = n.mix(n.ramp(n.noise(.3, 5, .65), .4, .62), a, b); st = rgm(n, n.noise(1.0, 5, .7, n.coord('Object', (.9,.9,.07))), .52, .78); cc = n.mix(M('MULTIPLY', st, .38), cc, srgb('#5a544a')); n.p(Base_Color=cc, Roughness=M('ADD', M('MULTIPLY', r, .5), .45)); n.bump(h, .5, .02); return n.m
+    return pmat(('rawc', c, size), f)
+cgrey = lambda: rawc(); cgrey2 = lambda: rawc('#99948a', 2.6)
 def core(g, z0, z1, m, door=True):
     """lift core: shaft walls round the crane, four lift shafts, lobby doors"""
     a, b, t = 7.6, 4.6, .32; s = SH/2; W_ = lambda x0, x1, y0, y1, za=z0, zb=z1: g.obox((0,0), X_, Y_, x0, x1, y0, y1, za, zb, m); dz = z0+2.3
@@ -66,7 +71,7 @@ def tower(nframe=NF, nclad=NF, roof=True, base=True):
 def deckm():
     """finished roof: screed in bays, white heat-reflecting coat worn through, damp marks, boot and dust traces"""
     def f():
-        n = N('hdeck'); M = n.math; t, r, h = scan(n, 'concrete_floor_02', 3.2, '#e6e1d6', 1, None, .25, 2.3); t2, _, h2 = scan(n, 'rough_concrete', 4.5, '#d2ccc0', 1, None, .3, 1.9); w = rgm(n, n.noise(.28, 7, .7), .42, .60); c = n.mix(.55, n.mix(w, t, t2), n.mix(w, srgb('#cdc7ba'), srgb('#b3ab9c'))); dm = rgm(n, n.noise(.17, 6, .68, n.coord('Object', 1.0, (0,0,.7))), .56, .70); c = n.mix(M('MULTIPLY', dm, .55), c, srgb('#4f4a42')); ck = n.add('TexBrick'); ck.offset = 0; ck.inputs['Scale'].default_value = 1; ck.inputs['Brick Width'].default_value = 3.0; ck.inputs['Row Height'].default_value = 3.0; ck.inputs['Mortar Size'].default_value = .014; n.l.new(n.coord('Object'), ck.inputs['Vector']); c = n.mix(M('MULTIPLY', ck.outputs['Fac'], .7), c, srgb('#3b3833')); n.p(Base_Color=c, Roughness=M('SUBTRACT', .92, M('MULTIPLY', dm, .42)), Specular_IOR_Level=.4); n.bump(M('SUBTRACT', n.mix(w, h, h2), M('MULTIPLY', ck.outputs['Fac'], .5)), .5, .02); return n.m
+        n = N('hdeck'); M = n.math; t, r, h = scn(n, 'concrete_pavement', 3.4, '#bcb5a8', 1.0); t2, _, h2 = scn(n, 'rough_concrete', 4.2, '#a29a8b', 1.0); w = rgm(n, n.noise(.28, 7, .7), .42, .60); c = n.mix(w, t, t2); dm = rgm(n, n.noise(.17, 6, .68, n.coord('Object', 1.0, (0,0,.7))), .56, .70); c = n.mix(M('MULTIPLY', dm, .55), c, srgb('#4f4a42')); ck = n.add('TexBrick'); ck.offset = 0; ck.inputs['Scale'].default_value = 1; ck.inputs['Brick Width'].default_value = 3.0; ck.inputs['Row Height'].default_value = 3.0; ck.inputs['Mortar Size'].default_value = .014; n.l.new(n.coord('Object'), ck.inputs['Vector']); c = n.mix(M('MULTIPLY', ck.outputs['Fac'], .7), c, srgb('#3b3833')); n.p(Base_Color=c, Roughness=M('SUBTRACT', .92, M('MULTIPLY', dm, .42)), Specular_IOR_Level=.4); n.bump(M('SUBTRACT', n.mix(w, h, h2), M('MULTIPLY', ck.outputs['Fac'], .5)), .5, .02); return n.m
     return pmat(('hdeck',), f)
 def roof_(hole=True):
     """finished roof deck at ROOF: shaft opening with kerb, parapet, machine rooms, plant along the edges; the middle stays free for the cranes"""

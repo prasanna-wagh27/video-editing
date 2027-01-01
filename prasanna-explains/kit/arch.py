@@ -63,6 +63,15 @@ def notched(w, d, nx, ny, kx=0, ky=0, kd=0):
     """cross-shaped plan: corners cut by nx, ny; optional recess (width kx, depth kd) in the long sides"""
     a, b = w/2, d/2; S = [(-a+nx,-b)]+([(-kx/2,-b),(-kx/2,-b+kd),(kx/2,-b+kd),(kx/2,-b)] if kx else [])+[(a-nx,-b),(a-nx,-b+ny),(a,-b+ny)]; S += [(a,b-ny),(a-nx,b-ny),(a-nx,b)]+([(kx/2,b),(kx/2,b-kd),(-kx/2,b-kd),(-kx/2,b)] if kx else [])+[(-a+nx,b),(-a+nx,b-ny),(-a,b-ny),(-a,-b+ny),(-a+nx,-b+ny)]; return np.array(S, float)
 # ------------------------------------------------------------------ materials
+_MEAN = {}
+def scn(n, name, size, target, k=1.0, vec=None, two=True, big=3.3):
+    """photo scan re-toned so that its average is exactly `target` (hex or socket) while all of its real contrast stays. k = contrast. returns colour, roughness, height"""
+    import cv2
+    if name not in _MEAN: i = cv2.imread(PH+name+'_diff.jpg')[..., ::-1]; i = cv2.resize(i, (256, 256), interpolation=cv2.INTER_AREA)/255.0; i = np.where(i <= .04045, i/12.92, ((i+.055)/1.055)**2.4); _MEAN[name] = i.reshape(-1, 3).mean(0)
+    v = vec or n.coord('Object', 1/size); c = n.tex(PH+name+'_diff.jpg', v, True, 'BOX').outputs[0]; r = n.tex(PH+name+'_rough.jpg', v, False, 'BOX').outputs[0]; h = n.tex(PH+name+'_disp.jpg', v, False, 'BOX').outputs[0]
+    if two: c2 = n.tex(PH+name+'_diff.jpg', n.coord('Object', 1/(size*big), (0,0,.6)), True, 'BOX').outputs[0]; c = n.mix(.42, c, c2)
+    m = _MEAN[name]; q = n.add('Mix', data_type='RGBA', blend_type='MULTIPLY'); q.inputs[0].default_value = 1; n.set(q.inputs[6], c); q.inputs[7].default_value = tuple(1/x for x in m)+(1,)
+    c = q.outputs[2] if k == 1 else n.mix(k, (1,1,1,1), q.outputs[2]); return n.mix(1.0, c, srgb(target) if isinstance(target, str) else target, 'MULTIPLY'), r, h
 def rgm(n, v, a, b): m = n.add('MapRange'); n.set(m.inputs[0], v); m.inputs[1].default_value, m.inputs[2].default_value = a, b; m.interpolation_type = 'SMOOTHSTEP'; return m.outputs[0]
 def roomglass(bay=3.0, fh=3.5, tint='#8fb0ba', refl=.9, lit=.25, blind=.5, depth=5.0, warm=1.0, wob=.006, home=True, dirt=.12, amb=.34):
     """window glass over furnished dark rooms (interior mapping), blinds and curtains, and slightly uneven panes that break up the reflection"""
@@ -93,8 +102,8 @@ def wpaint(c='#e9e2d3', c2=None, scanm='white_rough_plaster', size=3.0, stain=.4
             while len(e) < len(var): e.new(.5)
             for i, q in enumerate(var): e[i].position = i/len(var); e[i].color = srgb(q)
             n.l.new(n.add('ObjectInfo').outputs['Random'], R.inputs[0]); b = R.outputs[0]
-        t, r, h = scan(n, scanm, size, None, 1, None, .2, 1.25, False); cc = n.mix(.35, b, n.mix(1.0, b, t, 'MULTIPLY')); pt = rgm(n, n.noise(.16, 5, .62, o), .42, .72); cc = n.mix(M('MULTIPLY', pt, .16+.25*stain), cc, n.mix(.5, b, srgb('#7b705f'), 'MULTIPLY'))
-        st = rgm(n, n.noise(1.0, 5, .7, n.coord('Object', (1.5,1.5,.055))), .50, .76); cc = n.mix(M('MULTIPLY', st, stain), cc, srgb('#5b5347')); n.p(Base_Color=cc, Roughness=rough, Specular_IOR_Level=.3); n.bump(h, .25, .01); return n.m
+        cc, r, h = scn(n, scanm, size, b, .9); t3, _, _ = scn(n, 'damaged_plaster', 9.0, b, .8, None, False); cc = n.mix(.38*min(1, stain+.35), cc, t3); pt = rgm(n, n.noise(.16, 5, .62, o), .42, .72); cc = n.mix(M('MULTIPLY', pt, .16+.25*stain), cc, n.mix(.5, b, srgb('#7b705f'), 'MULTIPLY'))
+        st = rgm(n, n.noise(1.0, 5, .7, n.coord('Object', (1.5,1.5,.055))), .50, .76); cc = n.mix(M('MULTIPLY', st, stain), cc, srgb('#5b5347')); n.p(Base_Color=cc, Roughness=rough, Specular_IOR_Level=.3); n.bump(h, .5, .012); return n.m
     return pmat(('wpaint', c, c2, scanm, size, stain, rough, var), f)
 def alum(c='#c3c7ca', r=.34, k=.85): return pmat(('alum', c, r, k), lambda: (lambda n: (n.p(Base_Color=n.mix(n.math('MULTIPLY', n.ramp(n.noise(.7, 5, .7, n.coord('Object', (1,1,.15))), .45, .75), .3), srgb(c), srgb('#6a6760')), Roughness=n.math('ADD', r, n.math('MULTIPLY', n.noise(2.0, 4, .6, n.coord()), .18)), Metallic=k), n.m)[1])(N('alum')))
 def railglass(c='#9fc2bd'):
@@ -104,7 +113,7 @@ def railglass(c='#9fc2bd'):
     return pmat(('railg', c), f)
 def roofdeck(c='#d6d0c4'):
     def f():
-        n = N('rdeck'); M = n.math; t, r, h = scan(n, 'concrete_floor_02', 7, c, 1, None, .3, 2.1); t = n.mix(.5, t, srgb('#c4bdaf')); w = rgm(n, n.noise(.22, 6, .68), .46, .66); t = n.mix(M('MULTIPLY', w, .5), t, srgb('#5a5347')); ck = n.add('TexBrick'); ck.inputs['Scale'].default_value = 1.0; ck.inputs['Brick Width'].default_value = 1.2; ck.inputs['Row Height'].default_value = 1.2; ck.offset = 0; ck.inputs['Mortar Size'].default_value = .012; n.l.new(n.coord('Object'), ck.inputs['Vector']); t = n.mix(M('MULTIPLY', ck.outputs['Fac'], .5), t, srgb('#55504a')); n.p(Base_Color=t, Roughness=M('SUBTRACT', .9, M('MULTIPLY', w, .25))); n.bump(h, .3, .03); return n.m
+        n = N('rdeck'); M = n.math; t, r, h = scn(n, 'concrete_floor_02', 6, c, 1.0); t2, _, _ = scn(n, 'rough_concrete', 11, c, 1.0); t = n.mix(.45, t, t2); w = rgm(n, n.noise(.22, 6, .68), .46, .66); t = n.mix(M('MULTIPLY', w, .5), t, srgb('#5a5347')); ck = n.add('TexBrick'); ck.inputs['Scale'].default_value = 1.0; ck.inputs['Brick Width'].default_value = 1.2; ck.inputs['Row Height'].default_value = 1.2; ck.offset = 0; ck.inputs['Mortar Size'].default_value = .012; n.l.new(n.coord('Object'), ck.inputs['Vector']); t = n.mix(M('MULTIPLY', ck.outputs['Fac'], .5), t, srgb('#55504a')); n.p(Base_Color=t, Roughness=M('SUBTRACT', .9, M('MULTIPLY', w, .25))); n.bump(h, .3, .03); return n.m
     return pmat(('rdeck', c), f)
 # ------------------------------------------------------------------ facade programs. each draws one wall of one section, all floors at once
 class Wall:
