@@ -36,3 +36,4 @@ for i in range(len(T)):
     O.append([W[i][0], round(T[i], 3), round(min([n]+[b for a, b in segs if T[i]+.05 < b < n]), 3), W[i][1]])
 json.dump(O, open(H+'/audio/raw_words.json', 'w'), ensure_ascii=False)
 for l in range(len(L)): print(l+1, ' '.join(f'{w}@{a:.2f}' for w, a, e, k in O if k == l))
+# note: raw_words.json was then corrected by ear of the pauses for lines 6, 7 and 8 (उचलून आणते, गायब होतो, पण आता)

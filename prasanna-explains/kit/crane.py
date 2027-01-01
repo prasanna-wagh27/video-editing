@@ -77,7 +77,7 @@ def tower_crane(parent=None, free=27.0, below=21.0, c=YEL, name='TOWER CRANE 01'
     # name board on the counter jib
     from PIL import ImageFont
     def dr(d, Fn, im): d.rectangle([0,0,1500,250], fill='#f3f1ea'); d.rectangle([0,0,1500,14], fill='#12336b'); d.rectangle([0,236,1500,250], fill='#12336b'); d.text((750,128), 'PRASANNA EXPLAINS', font=Fn(160), fill='#12336b', anchor='mm')
-    png = paint('craneboard', (1500,250), dr); [pic(png, 6.0, 1.0, (-4.4, y*1.38, JZ+1.02), (PI/2,0,0 if y < 0 else PI), Cj, 0, .45, False, 'board') for y in (-1, 1)]
+    png = paint('craneboard', (1500,250), dr); [box('bdb', (6.1,.03,1.06), (-4.4, y*1.355, JZ+1.02), galv(), Cj, 0) for y in (-1, 1)]; [pic(png, 6.0, 1.0, (-4.4, y*1.38, JZ+1.02), (PI/2,0,0 if y < 0 else PI), Cj, 0, .45, False, 'board') for y in (-1, 1)]
     # cab
     Cb = empty('cab', (1.1,-1.75,.55), V); R['cab'] = Cb; W_ = cpaint('#e7e5dd', .3); box('fl', (2.1,1.45,.14), (0,0,0), m, Cb, .03); box('rf', (2.2,1.55,.12), (-.02,0,2.1), W_, Cb, .04); [box('po', (.07,.07,2.0), (x,y,1.05), W_, Cb, .015) for x, y in ((-1.0,-.68),(-1.0,.68),(.98,-.68),(.98,.68),(.1,-.68))]; box('gf', (.03,1.30,1.9), (1.0,0,1.05), cglass(), Cb, .0, rot=(0,-.06,0)); [box('gs', (1.9,.02,1.25), (0,y,1.40), cglass(), Cb, 0) for y in (-.69, .69)]; [box('pl', (1.95,.05,.62), (0,y,.42), W_, Cb, .01) for y in (-.69, .69)]; box('bk', (.05,1.38,1.9), (-1.02,0,1.05), W_, Cb, .01); box('ac', (.55,.8,.35), (-.5,0,2.33), simple('#dcdcd6', .5, name='cac', bump=.1), Cb, .04); box('seat', (.5,.5,.9), (-.2,0,.6), darkm(), Cb, .08); tube('wip', [(1.04,-.1,.35),(1.08,.15,1.1)], .012, darkm(), Cb); g = Geo(); g.bars([A(-.9,1.0,-.05)], [A(.9,1.0,-.05)], .1, .1, m); rail_(g, [(-1.05,-.72,.05),(-2.0,-.72,.05),(-2.0,.9,.05)], galv()); g.obox((0,0), X_, Y_, -2.0, -1.05, -.72, .9, .0, .05, galv()); obj(g, 'cabw', Cb)
     # jib
@@ -97,12 +97,12 @@ def hookto(R, d, t=None):
     if t is not None:
         h.keyframe_insert('location', frame=F(t)); [(r.keyframe_insert('scale', frame=F(t)), r.keyframe_insert('location', frame=F(t))) for r in R['falls']]
 # ------------------------------------------------------------------ climbing gear
-def collar(c='#b4462c', w=3.9, beam=.42, span=6.4):
+def collar(c='#b4462c', w=3.9, beam=.42, span=6.4, pins=True):
     """steel frame on a floor: two I-beams across the shaft, box ring around the mast, guide shoes, locking pins. origin = mast axis, top of the slab"""
     g = Geo(); m = cpaint(c, .55); ib = lambda y: (g.obox((0,y), X_, Y_, -span/2, span/2, -.17, .17, 0, .035, m), g.obox((0,y), X_, Y_, -span/2, span/2, -.17, .17, beam-.035, beam, m), g.obox((0,y), X_, Y_, -span/2, span/2, -.015, .015, .035, beam-.035, m), g.obox((0,y), X_, Y_, np.arange(-span/2+.5, span/2, .9), np.arange(-span/2+.5, span/2, .9)+.02, -.16, .16, .035, beam-.035, m)); ib(-1.32); ib(1.32)
     [g.obox((x,0), X_, Y_, -.15, .15, -1.15, 1.15, .04, beam-.04, m) for x in (-1.24, 1.24)]; r = 1.02
     for x in (-1, 1):
-        for y in (-1, 1): bx(g, (x*1.075,y*1.075,beam+.16), (.13,.13,.5), steelm()); bx(g, (x*1.2,y*1.2,beam+.10), (.26,.26,.22), m); g.cyls([A(x*1.55,y*.55,beam+.12)], [A(x*.86,y*.55,beam+.12)], .06, steelm(), 16); bx(g, (x*1.38,y*.55,beam+.12), (.26,.26,.24), m); bx(g, (x*(span/2-.3),y*1.32,beam+.04), (.4,.42,.06), darkm()); g.cyls([A(x*(span/2-.3)+u,y*1.32+v,beam+.04) for u in (-.13,.13) for v in (-.13,.13)], [A(x*(span/2-.3)+u,y*1.32+v,beam+.13) for u in (-.13,.13) for v in (-.13,.13)], .026, steelm(), 6)
+        for y in (-1, 1): bx(g, (x*1.075,y*1.075,beam+.16), (.13,.13,.5), steelm()); bx(g, (x*1.2,y*1.2,beam+.10), (.26,.26,.22), m); pins and g.cyls([A(x*1.55,y*.55,beam+.12)], [A(x*.86,y*.55,beam+.12)], .06, steelm(), 16); bx(g, (x*1.38,y*.55,beam+.12), (.26,.26,.24), m); bx(g, (x*(span/2-.3),y*1.32,beam+.04), (.4,.42,.06), darkm()); g.cyls([A(x*(span/2-.3)+u,y*1.32+v,beam+.04) for u in (-.13,.13) for v in (-.13,.13)], [A(x*(span/2-.3)+u,y*1.32+v,beam+.13) for u in (-.13,.13) for v in (-.13,.13)], .026, steelm(), 6)
     return obj(g, 'collar', None, bev=.006)
 def jack(ext=1.0, c=BLU, name='jack'):
     """hydraulic cylinder that pushes the crane up: barrel (base at z=0), chrome rod driven by the returned empty"""

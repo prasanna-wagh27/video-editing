@@ -1,26 +1,22 @@
-"""words.json -> blender/shots.json (cuts, exposure) and captions.json (short phrases). Cuts are given as line:word anchors, so a new voice re-times everything."""
+"""words.json -> blender/shots.json (cuts, exposure, look) and captions.json (short phrases). Cuts are given as line:word anchors."""
 import json, os
-H = os.path.dirname(os.path.abspath(__file__)); WD = json.load(open(H+'/public/words.json')); VOE = WD[-1][2]; END = round((VOE+1.5)*30)/30
+H = os.path.dirname(os.path.abspath(__file__)); WD = json.load(open(H+'/public/words.json')); VOE = WD[-1][2]; END = round((VOE+1.9)*30)/30
 L = {}
 for w, a, e, l in WD: L.setdefault(l+1, []).append((w, a, e))
 def tm(l, p, k=0): return [a for w, a, e in L[l] if w.strip("'").startswith(p)][k]
 def end(l): return L[l][-1][2]
-C = [('s01', 0.0), ('s02', tm(1,'पुन्हा')-.12), ('s03', tm(1,'सहा')-.12), ('s04', tm(1,'जमिनीखालून')-.12),
-     ('s05', tm(2,'मराठवाड्याची')-.12), ('s06', tm(2,'तर')-.10), ('s07', tm(2,'कधी')-.12), ('s08', tm(2,'तर',1)-.10), ('s09', tm(2,'आणि')-.12), ('s10', tm(2,'कडक')-.12), ('s11', tm(2,'गळतीतच')-.25),
-     ('s12', tm(3,'म्हणूनच')-.12), ('s13', tm(3,'मराठवाडा')-.12),
-     ('s14', tm(4,'लॉजिक')-.12), ('s15', tm(4,'एका')-.12), ('s16', tm(4,'तसंच')-.12),
-     ('s17', tm(5,'नोव्हेंबर')-.12), ('s18', tm(5,'याच्या')-.12), ('s19', tm(5,'सकारात्मक')-.12),
-     ('s20', tm(6,'पहिल्या')-.12), ('s21', tm(6,'जवळपास')-.12), ('s22', tm(6,'३,०९५')-.12), ('s23', tm(6,'१५')-.15),
-     ('s24', tm(7,'यात')-.12), ('s25', tm(7,'निम्न')-.12), ('s26', tm(7,'अशी')-.12),
-     ('s27', tm(8,'यात')-.12), ('s28', tm(8,'SCADA')-.12), ('s29', tm(8,'म्हणजे')-.12), ('s30', tm(8,'खास')-.12), ('s31', tm(8,'म्हणून')-.12), ('s32', tm(8,'मजबूत')-.12),
-     ('s33', tm(9,'पण')-.12), ('s34', tm(10,'पहिला')-.12), ('s35', tm(10,'पण')-.12), ('s36', tm(10,'आता')-.12), ('s37', tm(10,'२०२९')-.12),
-     ('s38', tm(11,'आणि')-.12), ('s39', tm(11,'तर')-.12), ('s40', tm(11,'शिवाय')-.12), ('s41', tm(11,'प्रचंड')-.12),
-     ('s42', tm(12,'म्हणूनच')-.12), ('s43', tm(12,'ते')-.10), ('s44', tm(12,'हा')-.12), ('s45', tm(12,'कृष्णा-भीमा')-.12), ('s46', tm(12,'आणि')-.12),
-     ('s47', tm(13,'विखुरलेल्या')-.12), ('s48', tm(13,'इंजिनिअरिंगमध्ये')-.12),
-     ('s49', tm(14,'आता')-.12), ('s50', tm(14,'की')-.12), ('s51', tm(14,'कमेंटमध्ये')-.45)]
-EXPO = {'s%02d' % i: .22 for i in range(1, 52)}
-cuts = {n: [round(t, 3), round(C[i+1][1] if i+1 < len(C) else END, 3)] for i, (n, t) in enumerate(C)}
-# phrases: at most ~26 characters, broken at pauses and punctuation
+C = [('s01', 0.0), ('s02', tm(1,'पण')-.10), ('s03', tm(2,'आधी')-.08),
+     ('s04', tm(3,'बांधकाम')-.10), ('s05', tm(3,'लिफ्टच्या')-.12), ('s06', tm(3,'तिने')-.10), ('s07', tm(3,'की')-.10), ('s08', tm(3,'अख्ख्या')-.10), ('s09', tm(3,'नव्या')-.35), ('s10', tm(3,'आणि')-.10),
+     ('s11', tm(4,'बिल्डिंग')-.10), ('s12', tm(4,'पण')-.10),
+     ('s13', tm(5,'ज्या')-.10), ('s14', tm(5,'तिथून')-.10), ('s15', tm(5,'रस्त्यावरून')-.10), ('s16', tm(5,'आणि')-.10),
+     ('s17', tm(6,'मग')-.10), ('s18', tm(6,'शेवटचं')-.10), ('s19', tm(6,'खालून')-.10), ('s20', tm(6,'कामगार')-.10),
+     ('s21', tm(7,'आता')-.10), ('s22', tm(7,'खोलून')-.10), ('s23', tm(7,'काही')-.10),
+     ('s24', tm(8,'पण')-.10), ('s25', tm(8,'म्हणून')-.10), ('s26', tm(8,'जी')-.10),
+     ('s27', tm(9,'आणि')-.10), ('s28', tm(9,'की')-.10), ('s29', tm(9,'तुकडे')-.10), ('s30', tm(9,'आणि',1)-.10), ('s31', tm(9,'खाली')-.10),
+     ('s32', tm(10,'पुढच्या')-.10), ('s33', tm(10,'तेव्हा')-.10),
+     ('s34', tm(11,'तुमच्या')-.10), ('s35', tm(11,'कमेंटमध्ये')-.10)]
+EXPO = {'s%02d' % i: .25 for i in range(1, 36)}; EXPO.update(json.load(open(H+'/blender/expo.json')) if os.path.exists(H+'/blender/expo.json') else {}); EXPO['look'] = .25
+cuts = {n: [round(round(t*30)/30, 4), round(round((C[i+1][1] if i+1 < len(C) else END)*30)/30, 4)] for i, (n, t) in enumerate(C)}
 cap, cur = [], []
 def flush():
     global cur
@@ -37,7 +33,7 @@ for c in cap:   # no orphan words
     else: m.append(c)
 cap = m
 for i in range(len(cap)-1): cap[i][1] = round(min(cap[i+1][0], cap[i][1]+.45), 2)
-json.dump(dict(cuts=cuts, expo=EXPO, rain=[], vig=.10, dur=END), open(H+'/blender/shots.json', 'w')); json.dump(cap, open(H+'/captions.json', 'w'), ensure_ascii=False, indent=0)
+json.dump(dict(cuts=cuts, expo=EXPO, rain=[], vig=.04, look='AgX - High Contrast', sat=1.10, pre=1.32, dur=END), open(H+'/blender/shots.json', 'w')); json.dump(cap, open(H+'/captions.json', 'w'), ensure_ascii=False, indent=0)
 if __name__ == '__main__':
-    for n, (a, b) in cuts.items(): print(n, a, b, round(b-a, 2))
+    for n, (a, b) in cuts.items(): print(n, a, b, round(b-a, 2), end=' | ')
     print(len(cap)); [print(*c) for c in cap]

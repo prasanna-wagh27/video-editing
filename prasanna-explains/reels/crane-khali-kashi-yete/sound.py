@@ -25,19 +25,25 @@ def clack(d):
     for t in np.arange(.1, d-.3, .62):
         for o in (0, .11): k = int((t+o)*SR); m = int(.09*SR); y[k:k+m] += rg.normal(size=m)*np.exp(-np.arange(m)/(m/5))*2.2
     return st(flt(y, [55, 900], 'band'))
-put(clack(e_(2)), 0, e_(2), -21, .15, .4)                                                       # water train
-put(sea(e_(3)-c(3)), c(3), e_(3), -23, .1, .3); put(sea(e_(7)-c(7)), c(7), e_(7), -20, .15, .3) # spillway
-put(air(e_(8)-c(8)), c(8), e_(8), -25); put(drops(e_(11)-c(11)), c(11), e_(11), -22, .05, .2)   # dry wind, leak
-put(hum(e_(15)-c(14)), c(14), e_(15), -24, .4, .4); put(bub(e_(16)-c(16)), c(16), e_(16), -23)
-put(hum(e_(22)-c(22)), c(22), e_(22), -24, .4, .4); put(bub(e_(29)-c(27)), c(27), e_(29), -24)
-put(thud(1.6)+flt(rg.normal(size=(int(1.6*SR), 2)), [35, 160], 'band')*.6, c(31), c(31)+1.6, -20, .05, .5)   # quake
-put(thud(), c(36)+.43, c(36)+1.0, -19, .005, .2); put(air(e_(39)-c(39)), c(39), e_(39), -24)
-put(hum(e_(41)-c(40)), c(40), e_(41), -21, .3, .3); put(air(e_(42)-c(42)), c(42), e_(42), -25); put(bub(e_(43)-c(43)), c(43), e_(43), -24)
-put(sea(e_(46)-c(46)), c(46), e_(46), -24, .4, .4); put(sea(e_(49)-c(49)), c(49), e_(49), -23, .5, .5); put(sea(END-c(50)), c(50), END, -26, .4, .4)
-for t in (c(5), c(12), c(20), c(33), c(42), c(48)): w = X.LIB['whoosh'](); w = st(np.asarray(w, float)); put(w, max(0, t-.12), max(0, t-.12)+len(w)/SR, -21, .05, .1)
+wind = lambda d: st(flt(noise(d), [80, 520], 'band')*(.7+.3*np.sin(2*np.pi*.31*np.arange(int(d*SR))/SR)))
+def rotor(d): t = np.arange(int(d*SR))/SR; return st(flt(noise(d), [60, 420], 'band')*(.25+np.clip(np.sin(2*np.pi*11*t), 0, 1)**2*1.4))
+def ding(f=1318.): t = np.arange(int(1.1*SR))/SR; return st((np.sin(2*np.pi*f*t)+.4*np.sin(2*np.pi*f*2*t))*np.exp(-t*4.5))
+def tick(d, per):
+    y = np.zeros(int(d*SR))
+    for t in np.arange(.02, d-.1, per): k = int(t*SR); m = int(.05*SR); y[k:k+m] += rg.normal(size=m)*np.exp(-np.arange(m)/(m/6))
+    return st(flt(y, [120, 1300], 'band'))
+W = lambda a, b, g=-25: put(wind(e_(b)-c(a)), c(a), e_(b), g, .3, .3)
+W(1, 3, -24); put(hum(e_(6)-c(4)), c(4), e_(6), -24); put(tick(e_(6)-c(6), .22), c(6), e_(6), -21, .02, .1)
+put(hum(e_(8)-c(7)), c(7), e_(8), -19.5, .15, .2); put(thud(), tm(3,'लॉक')-.05, tm(3,'लॉक')+.55, -18.5, .005, .2); put(hum(e_(10)-c(10)), c(10), e_(10), -23)
+put(tick(e_(11)-c(11)-.3, .11), c(11), e_(11)-.3, -22, .05, .2); put(thud(), tm(4,'अडकते')-.1, tm(4,'अडकते')+.5, -19, .005, .2); W(13, 15)
+put(rotor(e_(16)-c(16)), c(16), e_(16), -19, .15, .25); W(17, 17); put(hum(e_(19)-c(18)), c(18), e_(19), -22.5)
+for q in (.10, .45, .85, 1.25): put(thud(.4), c(20)+q+.22, c(20)+q+.6, -20, .005, .15)
+put(hum(e_(22)-c(21)), c(21), e_(22), -23); W(21, 22, -27); put(tick(e_(23)-c(23)-.5, .16), c(23), e_(23)-.5, -22, .05, .2); W(24, 24); put(hum(e_(26)-c(25)), c(25), e_(26), -23); W(27, 28, -26)
+put(thud(.5), c(29)+.5, c(29)+1.0, -22, .005, .2); put(ding(), tm(9,'बटण')+.02, tm(9,'बटण')+1.1, -21, .005, .4); put(hum(e_(31)-c(31)), c(31), e_(31), -21, .1, .2); W(32, 35, -25)
+for t in (c(4), c(13), c(17), c(24), c(27), c(32)): w = X.LIB['whoosh'](); w = st(np.asarray(w, float)); put(w, max(0, t-.12), max(0, t-.12)+len(w)/SR, -21, .05, .1)
 fx = flt(fx, 4200, 'low')
-# music stops for "two big questions" and starts again with the first one
-g0, g1 = c(33), c(34)+.1; m = load(TU+'/prasanna-bus/audio/music.mp3'); q = np.zeros((N, 2)); i = int(g1*SR); q[:i] = m[:i]; r = m[:N-i]; q[i:i+len(r)] = r; m = q
+# music pauses while the crane is stuck on the roof and comes back with the trick
+g0, g1 = tm(4,'अडकते')-.1, c(17); m = load(TU+'/prasanna-bus/audio/music.mp3'); q = np.zeros((N, 2)); i = int(g1*SR); q[:i] = m[:i]; r = m[:N-i]; q[i:i+len(r)] = r; m = q
 en = np.sqrt(np.maximum(signal.sosfiltfilt(signal.butter(1, .25, 'low', fs=SR, output='sos'), (m**2).mean(1)), 1e-8)); m *= np.clip(.05/en, .3, 3)[:, None]; m *= ref/rms(m)*db(-19); sp = signal.sosfiltfilt(signal.butter(1, 2.5, 'low', fs=SR, output='sos'), np.abs(vo[:, 0])); duck = np.clip(sp/(ref*.45), 0, 1); m *= (1-.35*duck)[:, None]
 m *= np.interp(T, [0, .12, g0-.35, g0+.1, g1, g1+.8, END-.5, END], [0, 1, 1, 0, 0, 1, 1, 0])[:, None]
 lv = np.sqrt(np.maximum(signal.sosfiltfilt(signal.butter(1, 5, 'low', fs=SR, output='sos'), (fx**2).mean(1)), 1e-12)); fx *= np.minimum(1, ref*db(-18)/lv)[:, None]*(1-.35*duck)[:, None]

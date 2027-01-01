@@ -15,12 +15,12 @@ def holed(g, P, H, z0, z1, m, mt=None):
 shaft = lambda s=SH, x=0, y=0: rect(s, s, x, y)
 COLS = [(x, y) for x in (-17.2, -10.3, 10.3, 17.2) for y in (-12.6, -4.6, 4.6, 12.6) if not (abs(x) > 17 and abs(y) > 12)]+[(x, y) for x in (-3.5, 3.5) for y in (-13.6, 13.6)]+[(s*14.6, t*10.8) for s in (-1, 1) for t in (-1, 1)]
 LIFTS = [(-5.4, 2.2), (-5.4, -2.2), (5.4, 2.2), (5.4, -2.2)]
-def rawc(c='#a8a396', size=3.2, lift=0.0):
+def rawc(c='#89837a', size=3.2, lift=0.0):
     """fresh structural concrete: formwork panels, pour lines, leak stains"""
     def f():
         n = N('rawc'); M = n.math; a, r, h = scn(n, 'concrete_wall_008', size, c, 1.0); b, _, h2 = scn(n, 'brushed_concrete', size*.8, c, 1.0); cc = n.mix(n.ramp(n.noise(.3, 5, .65), .4, .62), a, b); st = rgm(n, n.noise(1.0, 5, .7, n.coord('Object', (.9,.9,.07))), .52, .78); cc = n.mix(M('MULTIPLY', st, .38), cc, srgb('#5a544a')); n.p(Base_Color=cc, Roughness=M('ADD', M('MULTIPLY', r, .5), .45)); n.bump(h, .5, .02); return n.m
     return pmat(('rawc', c, size), f)
-cgrey = lambda: rawc(); cgrey2 = lambda: rawc('#99948a', 2.6)
+cgrey = lambda: rawc(); cgrey2 = lambda: rawc('#7d786e', 2.6)
 def core(g, z0, z1, m, door=True):
     """lift core: shaft walls round the crane, four lift shafts, lobby doors"""
     a, b, t = 7.6, 4.6, .32; s = SH/2; W_ = lambda x0, x1, y0, y1, za=z0, zb=z1: g.obox((0,0), X_, Y_, x0, x1, y0, y1, za, zb, m); dz = z0+2.3
@@ -48,7 +48,7 @@ def netting(z0, z1, off=1.5):
 HK = dict(wall='#ece7dc', acc='#5d4a3f', trim='#f4f1ea', glass=dict(bay=1.72, fh=FH, refl=.8, tint='#8fb0b6', lit=.16, blind=.5), stain=.12)
 def clad_floor():
     """one finished storey: curved white ledges with glass rails, full-height glazing, bronze blades"""
-    g = Geo(); K = kit(**HK); P = HP; br = alum('#a98866', .42, .55); section(g, P, 0, 1, FH, K, lambda i, L, d: ('curtain', dict(bay=1.72, span=.5, fine=False))); E_ = offset(P, 1.35); g.slab(E_, [-.30], [.04], K['trim']); g.slab(offset(P, 1.30), [-.34], [-.30], simple('#b9b2a4', .8, name='soffit'))
+    g = Geo(); K = kit(**HK); P = HP; br = alum('#a98866', .42, .55); section(g, P, 0, 1, FH, K, lambda i, L, d: ('curtain', dict(bay=1.72, span=.5, fine=False)), body=lambda Q, a, b: holed(g, Q, [shaft(SH+.7)]+[rect(3.0, 3.5, x, y) for x, y in LIFTS], a, b, K['glass'], K['roof'])); E_ = offset(P, 1.35); HL = [shaft()]+[rect(2.7, 3.2, x, y) for x, y in LIFTS]; holed(g, E_, HL, -.30, .04, K['trim']); holed(g, offset(P, 1.30), HL, -.34, -.305, simple('#b9b2a4', .8, name='soffit'))
     R_ = offset(P, 1.24); n = len(R_)
     for i in range(n): w = Wall(g, R_[i], R_[(i+1) % n], [0.0], FH); w.b(0, w.L, -.012, .012, .10, 1.06, K['rglass']); w.b(0, w.L, -.03, .03, 1.06, 1.12, K['alu']); L = w.L; L > 5 and w.b(np.arange(1, L, 1.72)-.02, np.arange(1, L, 1.72)+.02, -.03, .03, .04, 1.06, K['alu'])
     for i in range(len(P)):
@@ -71,11 +71,11 @@ def tower(nframe=NF, nclad=NF, roof=True, base=True):
 def deckm():
     """finished roof: screed in bays, white heat-reflecting coat worn through, damp marks, boot and dust traces"""
     def f():
-        n = N('hdeck'); M = n.math; t, r, h = scn(n, 'concrete_pavement', 3.4, '#bcb5a8', 1.0); t2, _, h2 = scn(n, 'rough_concrete', 4.2, '#a29a8b', 1.0); w = rgm(n, n.noise(.28, 7, .7), .42, .60); c = n.mix(w, t, t2); dm = rgm(n, n.noise(.17, 6, .68, n.coord('Object', 1.0, (0,0,.7))), .56, .70); c = n.mix(M('MULTIPLY', dm, .55), c, srgb('#4f4a42')); ck = n.add('TexBrick'); ck.offset = 0; ck.inputs['Scale'].default_value = 1; ck.inputs['Brick Width'].default_value = 3.0; ck.inputs['Row Height'].default_value = 3.0; ck.inputs['Mortar Size'].default_value = .014; n.l.new(n.coord('Object'), ck.inputs['Vector']); c = n.mix(M('MULTIPLY', ck.outputs['Fac'], .7), c, srgb('#3b3833')); n.p(Base_Color=c, Roughness=M('SUBTRACT', .92, M('MULTIPLY', dm, .42)), Specular_IOR_Level=.4); n.bump(M('SUBTRACT', n.mix(w, h, h2), M('MULTIPLY', ck.outputs['Fac'], .5)), .5, .02); return n.m
+        n = N('hdeck'); M = n.math; t, r, h = scn(n, 'concrete_pavement', 3.4, '#857e73', 1.0); t2, _, h2 = scn(n, 'rough_concrete', 4.2, '#736c61', 1.0); w = rgm(n, n.noise(.28, 7, .7), .42, .60); c = n.mix(w, t, t2); dm = rgm(n, n.noise(.17, 6, .68, n.coord('Object', 1.0, (0,0,.7))), .56, .70); c = n.mix(M('MULTIPLY', dm, .55), c, srgb('#4f4a42')); ck = n.add('TexBrick'); ck.offset = 0; ck.inputs['Scale'].default_value = 1; ck.inputs['Brick Width'].default_value = 3.0; ck.inputs['Row Height'].default_value = 3.0; ck.inputs['Mortar Size'].default_value = .014; n.l.new(n.coord('Object'), ck.inputs['Vector']); c = n.mix(M('MULTIPLY', ck.outputs['Fac'], .7), c, srgb('#3b3833')); n.p(Base_Color=c, Roughness=M('SUBTRACT', .92, M('MULTIPLY', dm, .42)), Specular_IOR_Level=.4); n.bump(M('SUBTRACT', n.mix(w, h, h2), M('MULTIPLY', ck.outputs['Fac'], .5)), .5, .02); return n.m
     return pmat(('hdeck',), f)
 def roof_(hole=True):
     """finished roof deck at ROOF: shaft opening with kerb, parapet, machine rooms, plant along the edges; the middle stays free for the cranes"""
-    g = Geo(); K = kit(**HK); z = ROOF; holed(g, offset(HP, 1.35), [shaft()] if hole else [], z-.30, z+.0, K['trim'], deckm()); P = offset(HP, 1.2); parapet(g, P, z, 1.15, K, .25, 'trim', rail=True)
+    g = Geo(); K = kit(**HK); z = ROOF; holed(g, offset(HP, 1.35), [shaft()] if hole else [], z-.30, z+.03, K['trim'], deckm()); P = offset(HP, 1.2); parapet(g, P, z, 1.15, K, .25, 'trim', rail=True)
     if hole:
         s = SH/2; c = cgrey2()
         for x0, x1, y0, y1 in ((-s-.25, s+.25, -s-.25, -s), (-s-.25, s+.25, s, s+.25), (-s-.25, -s, -s, s), (s, s+.25, -s, s)): g.obox((0,0), X_, Y_, x0, x1, y0, y1, z-.02, z+.40, c)
@@ -100,9 +100,9 @@ def movers(name, protos, P0, P1, H, idx, a, b):
     o = scatter(name, protos, P0, np.ones(len(P0)), R=H, idx=idx); o.shape_key_add(name='Basis'); k = o.shape_key_add(name='m'); k.data.foreach_set('co', np.asarray(P1, np.float32).ravel())
     for t, v in ((a, 0), (b, 1)): k.value = v; k.keyframe_insert('value', frame=F(t))
     linear(o.data.shape_keys); return o
-def city(ab, R=3600, near=900, seed=4, cars=True, skip=(), leaves=1500, tall=.30, site=True):
+def city(ab, R=3600, near=900, seed=4, cars=True, skip=(), leaves=1500, tall=.30, site=True, low=(), park=()):
     """grid of blocks with footpaths, compound paving, lawns, trees, traffic (keeps left) and the building set; taller near the centre"""
-    a, b = ab; q = np.random.default_rng(seed); T, M, L = models(); AL = T+M+L; W_ = np.array([max(o.dimensions.x, 1) for o in AL]); P, Rz, I, S_ = [], [], [], []; TR, G_ = [], Geo(); pv, pv2, soil, lawn, foot = pbrm('square_concrete_pavers', 3.2, '#c4bbad', .8), pbrm('interlocking_concrete_pavers', 2.6, '#bfae9c', .8), pbrm('dirt_aerial_02', 16, '#c2a888', .9), pbrm('leafy_grass', 6, '#7f9a55', .8, sat=.9), pbrm('concrete_pavement', 4, '#cfc9bd', .8); kerb = concrete('#bdb7aa', 2)
+    a, b = ab; q = np.random.default_rng(seed); T, M, L = models(); AL = T+M+L; W_ = np.array([max(o.dimensions.x, 1) for o in AL]); P, Rz, I, S_ = [], [], [], []; TR, G_ = [], Geo(); pv, pv2, soil, lawn, foot = pbrm('square_concrete_pavers', 3.2, '#c4bbad', .8), pbrm('interlocking_concrete_pavers', 2.6, '#bfae9c', .8), pbrm('dirt_aerial_02', 16, '#b3a592', .9, sat=.45), pbrm('leafy_grass', 6, '#7f9a55', .8, sat=.9), pbrm('concrete_pavement', 4, '#cfc9bd', .8); kerb = concrete('#bdb7aa', 2)
     rc = lambda x0, x1, y0, y1, z, m: G_.quads([[(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z)]], m); ni, nj = int(R/PX)+1, int(R/PY)+1
     for i in range(-ni, ni+1):
         for j in range(-nj, nj+1):
@@ -112,7 +112,7 @@ def city(ab, R=3600, near=900, seed=4, cars=True, skip=(), leaves=1500, tall=.30
             if d < 1500: G_.obox((0,0), X_, Y_, x0, x1, y0, y1, -.1, .15, foot)
             else: rc(x0, x1, y0, y1, .1, foot)
             if i == 0 and j == 0 or (i, j) in skip: continue
-            f = 3.0; kind = 'park' if r_[0] < .05 and d > 150 else 'tall' if r_[0] < .05+tall*math.exp(-(d/1700)**2)+.05 else 'mid' if r_[0] < .55 else 'low'; gm = lawn if kind in ('park', 'tall') else (pv, pv2, soil)[int(r_[1]*3)]; rc(x0+f, x1-f, y0+f, y1-f, .17, gm); X0, X1, Y0, Y1 = x0+f, x1-f, y0+f, y1-f; w, h = X1-X0, Y1-Y0; mx, my = (X0+X1)/2, (Y0+Y1)/2
+            f = 3.0; kind = 'park' if r_[0] < .05 and d > 150 else 'tall' if r_[0] < .05+tall*math.exp(-(d/1700)**2)+.05 else 'mid' if r_[0] < .55 else 'low'; kind = 'low' if (i, j) in low else 'park' if (i, j) in park else kind; gm = lawn if kind in ('park', 'tall') else (pv, pv2, soil)[int(r_[1]*3)]; rc(x0+f, x1-f, y0+f, y1-f, .17, gm); X0, X1, Y0, Y1 = x0+f, x1-f, y0+f, y1-f; w, h = X1-X0, Y1-Y0; mx, my = (X0+X1)/2, (Y0+Y1)/2
             if kind == 'tall':
                 k = int(q.integers(len(T))); P.append((mx+q.uniform(-6, 6), my+q.uniform(-5, 5), .15)); Rz.append(q.integers(4)*PI/2 if max(T[k].dimensions.x, T[k].dimensions.y) < h-4 else q.integers(2)*PI); I.append(k); S_.append(q.uniform(.92, 1.08)); rc(mx-26, mx+26, my-22, my+22, .18, pv)
                 for _ in range(16 if d < near*1.8 else 7): s_ = q.integers(4); u = q.uniform(0, 1); TR.append((X0+3+(w-6)*u if s_ < 2 else (X0+3.5 if s_ == 2 else X1-3.5), (Y0+3.5 if s_ == 0 else Y1-3.5) if s_ < 2 else Y0+3+(h-6)*u))
@@ -162,7 +162,7 @@ def city(ab, R=3600, near=900, seed=4, cars=True, skip=(), leaves=1500, tall=.30
                             u += 7+5*(k == 8)+q.exponential(13 if big else 24)
         c0, c1, H, Ix = map(np.array, (c0, c1, H, Ix)); k = np.hypot(c0[:, 0], c0[:, 1]) < near*1.25; movers('cars', PR, c0[k], c1[k], H[k].astype(float), Ix[k], a, b)
     # low hills far away
-    X, Y = np.meshgrid(np.linspace(-16000, 16000, 260), np.linspace(-16000, 16000, 260)); r = np.hypot(X, Y); Z = np.clip((nz(X, Y, 5200, 6, 3)+.35)*520, 0, None)*np.clip((r-6200)/3500, 0, 1)-2; gridm('hills', X, Y, Z, pbrm('aerial_grass_rock', 900, '#7f8f62', .8), (r > 5600)[:-1, :-1]); print('city', len(P), 'buildings', len(TR), 'trees', flush=True)
+    X, Y = np.meshgrid(np.linspace(-16000, 16000, 260), np.linspace(-16000, 16000, 260)); r = np.hypot(X, Y); Z = np.clip((nz(X, Y, 5200, 6, 3)+.35)*520, 0, None)*np.clip((r-6200)/3500, 0, 1)-2; gridm('hills', X, Y, Z, pbrm('aerial_grass_rock', 900, '#7f8f62', .8), (r > 5600)[:-1, :-1]); print('city', len(P), 'buildings', len(TR), 'trees', flush=True); return dict(P=np.array(P), I=np.array(I), S=np.array(S_), R=np.array(Rz), M=AL, nt=len(T))
 def asph():
     def f():
         n = N('asph'); M = n.math; c, r, h = scan(n, 'asphalt_04', 5, '#b4b4b6', 1, None, .3, .72); c2 = n.mix(M('MULTIPLY', rgm(n, n.noise(.05, 6, .66), .45, .68), .5), c, srgb('#6d675f')); far_ = rgm(n, n.add('CameraData').outputs['View Distance'], 500, 2500); c2 = n.mix(M('MULTIPLY', far_, .6), c2, srgb('#77736b')); n.p(Base_Color=c2, Roughness=.9); n.bump(h, .3, .02); return n.m
@@ -173,6 +173,6 @@ def garden():
     obj(g, 'plot')
 def sitehoard():
     """construction plot: hoarding, soil, cabins, rebar, sand, mixer bay"""
-    g = Geo(); x0, x1, y0, y1 = block(0, 0); x0 += 2.6; x1 -= 2.6; y0 += 2.6; y1 -= 2.6; g.quads([[(x0,y0,.19),(x1,y0,.19),(x1,y1,.19),(x0,y1,.19)]], pbrm('dirt_aerial_02', 9, '#b99c7c', .9)); hm = pbrm('box_profile_metal_sheet', 2.2, '#3f74a8', .9)
+    g = Geo(); x0, x1, y0, y1 = block(0, 0); x0 += 2.6; x1 -= 2.6; y0 += 2.6; y1 -= 2.6; g.quads([[(x0,y0,.19),(x1,y0,.19),(x1,y1,.19),(x0,y1,.19)]], pbrm('gravelly_sand', 3.6, '#a8927a', .9)); hm = pbrm('box_profile_metal_sheet', 2.2, '#3f74a8', .9)
     for A_, B_ in (((x0,y0),(x1,y0)),((x1,y0),(x1,y1)),((x1,y1),(x0,y1)),((x0,y1),(x0,y0))): w = Wall(g, A_, B_, [0.19], 2.6); k = np.arange(0, w.L-.1, 2.4); w.b(k+.01, np.minimum(k+2.39, w.L), -.03, .02, 0, 2.5, hm); w.b(k-.04, k+.04, -.12, -.03, 0, 2.6, galv())
     return obj(g, 'hoard')

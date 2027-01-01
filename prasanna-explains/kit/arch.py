@@ -162,9 +162,9 @@ PROG = dict(curtain=curtain, punch=punch, balcony=balcony, louvre=louvre, solid=
 # ------------------------------------------------------------------ whole building
 def kit(wall='#e9e2d3', trim='#f3f0e8', acc='#6a5245', glass=dict(), span='#2f4650', var=(), stain=.4, rail='#9fc2bd'):
     return dict(wall=wpaint(wall, var=var, stain=stain), trim=wpaint(trim, stain=stain*.8), acc=wpaint(acc, stain=.25), alu=alum(), span=simple(span, .12, .35, coat=.6, name='spn'+span), glass=roomglass(**glass), rglass=railglass(rail), ac=simple('#e2e1da', .45, name='acu', bump=.1), dark=simple('#23272b', .5, .4, name='drk'), roof=roofdeck(), cloth=[simple(c, .9, name='cl'+c) for c in ('#8f4540','#3f5d7c','#bfa468','#d8d4ca','#5f7d68')], tank=simple('#1b1d20', .5, name='tnk', bump=.15), tank2=simple('#e9e7e0', .5, name='tnk2', bump=.15), pipe=alum('#9a9d9c', .5, .5))
-def section(g, P, z0, nf, fh, K, prog, ledge=None, inset=.16):
+def section(g, P, z0, nf, fh, K, prog, ledge=None, inset=.16, body=None):
     """one run of equal floors over footprint P. prog(i, length, direction) -> (name, options) for wall i"""
-    z = z0+np.arange(nf)*fh; g.slab(offset(P, -inset), [z0], [z0+nf*fh], K['glass'], K['roof']); n = len(P)
+    z = z0+np.arange(nf)*fh; body(offset(P, -inset), z0, z0+nf*fh) if body else g.slab(offset(P, -inset), [z0], [z0+nf*fh], K['glass'], K['roof']); n = len(P)
     if ledge: e, t0, t1, m = ledge; g.slab(offset(P, e), z+t0, z+t1, K[m])
     for i in range(n):
         A, B = P[i], P[(i+1) % n]; L = float(np.linalg.norm(B-A))

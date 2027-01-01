@@ -2,7 +2,7 @@
 # small stills of shots, 4 at a time, then one contact sheet: stills.sh <work> <sheet.jpg> "%.3,%.9" s01 s02 ...
 B=$(dirname "$(readlink -f "$0")"); W=$1; O=$2; T=$3; shift 3; mkdir -p $W
 for s in "$@"; do rm -f $W/${s}_[0-9]*.png; done
-printf '%s\n' "$@" | xargs -P 4 -I{} sh -c "timeout 400 python3 $B/scenes.py {} still $W/{}.png '$T' ${SZ:-360 640 8} > $W/{}.log 2>&1 < /dev/null || echo FAIL {}"
+printf '%s\n' "$@" | xargs -P 4 -I{} sh -c "timeout 400 python3 $B/scenes.py {} still $W/{}.png '$T' ${SZ:-360 640 6} > $W/{}.log 2>&1 < /dev/null || echo FAIL {}"
 for s in "$@"; do grep -hE "Error|error:|line [0-9]+, in s[0-9]" $W/$s.log | tail -3; grep -h " built" $W/$s.log; tail -1 $W/$s.log | cut -c1-120; done
 N=0; L=""; for s in "$@"; do for f in $W/${s}_*.png; do [ -f $f ] && L="$L $f" && N=$((N+1)); done; done
 python3 - $O $L <<'P'

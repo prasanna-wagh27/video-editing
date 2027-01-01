@@ -23,8 +23,12 @@ def cam_flow(v, z):
     k = slice(None, None, max(1, len(ys)//12000)); ys, xs = ys[k], xs[k]; A = np.concatenate([rot[ys, xs], rot[ys, xs][:, :3]/z[ys, xs][:, None]], 1); V = v[ys, xs].astype(np.float64); w = np.ones(len(ys))
     for _ in range(12): C = np.linalg.lstsq(A*w[:, None], V*w[:, None], rcond=1e-6)[0]; e = np.linalg.norm(A@C-V, axis=1); w = 1/(1+(e/max(.05, np.median(e)*1.5))**2)
     return (rot@C[:6]+(rot[..., :3]@C[6:])*np.where(sky, 0, 1/z)[..., None]).astype(np.float32), sky
+CAM = None; ROT = None      # exact camera rotation per frame (cam.json next to the EXRs); ROT = frame pair of the picture being warped
 def sky_flow(v, z):
     """Cycles writes a zero vector for sky: give it the camera's rotation"""
+    if CAM and ROT:      # known exactly, not guessed from the ground (moving water misled the guess)
+        H, W = z.shape; f = CAM['f']*H; i, j = ROT; M = np.array(CAM['R'][j-1]).T @ np.array(CAM['R'][i-1]); y, x = np.mgrid[0:H, 0:W].astype(np.float64); d = np.stack([(x+.5-W/2)/f, -(y+.5-H/2)/f, -np.ones_like(x)], -1) @ M.T; sky = (v[..., 0] == 0) & (v[..., 1] == 0)
+        m = np.stack([-d[..., 0]/d[..., 2]*f+W/2-.5-x, d[..., 1]/d[..., 2]*f+H/2-.5-y], -1).astype(np.float32); v = v.copy(); v[sky] = m[sky]; return v
     m, sky = cam_flow(v, z); v = v.copy(); v[sky] = m[sky]; return v
 def near(v, z):
     """vectors on anti-aliased edges are a mix of two surfaces: replace them (and the depth) with the nearest clean foreground pixel in 5x5"""
@@ -49,10 +53,12 @@ def flow_mid(v, z):
     for q, zz, vv, w in L: k = zz <= zb[q]*1.012+.004; q = q[k]; w = w[k]; wa += np.bincount(q, w, H*W); fx += np.bincount(q, w*vv[k, 0], H*W); fy += np.bincount(q, w*vv[k, 1], H*W)
     c = wa > .05; f = np.stack([fx, fy], -1)/np.maximum(wa, 1e-9)[:, None]; return f.reshape(H, W, 2).astype(np.float32), zb.reshape(H, W), c.reshape(H, W)
 SG = [-1, 1, 1, -1]   # sign convention of the Vector pass, measured on s05
-def mid(A, B):
+def mid(A, B, k=None):
     """frame halfway between A and B. Vector pass: xy = offset from previous position, zw = offset to next (pixels, y up)"""
     H, W = A[2].shape; y, x = np.mgrid[0:H, 0:W].astype(np.float32); R = []
+    global ROT; kf = k
     for F_, sx, sy, k in ((A, SG[0], SG[1], 2), (B, SG[2], SG[3], 0)):
+        ROT = (kf-1 if k == 2 else kf+1, kf) if kf else None
         c = np.clip(F_[0], 0, 30); c = (c/(1+c)).astype(np.float32); v = np.stack([sx*F_[1][..., k], sy*F_[1][..., k+1]], -1).astype(np.float32); v, z = near(v, np.minimum(F_[2], 5000).astype(np.float32)); R.append([c, *flow_mid(v, z), cv2.erode(z, np.ones((5, 5)))])
     (ca, fa, za, oa, na), (cb, fb, zb, ob, nb) = R
     # a hole in one warp is background uncovered or covered by motion: take the flow of the other side there
@@ -105,8 +111,10 @@ def finish(c, shot, f):
 def main():
     shot, d, out = sys.argv[1:4]; a, b = CUTS[shot]; n = round(b*30)-round(a*30); P = lambda k: f'{d}/{shot}_{k:04d}.exr'
     
+    global CAM
+    if os.path.exists(f'{d}/cam.json'): import json; CAM = json.load(open(f'{d}/cam.json'))
     if out == 'test':
-        i = int(sys.argv[5]); k = 1+i; im = read(P(k))[0] if i % 2 == 0 or os.path.exists(P(k)) else mid(read(P(k-1)), read(P(k+1))); cv2.imwrite(sys.argv[4], finish(im, shot, i)[..., ::-1]); return
+        i = int(sys.argv[5]); k = 1+i; im = read(P(k))[0] if i % 2 == 0 or os.path.exists(P(k)) else mid(read(P(k-1)), read(P(k+1)), k); cv2.imwrite(sys.argv[4], finish(im, shot, i)[..., ::-1]); return
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{TW}x{TH}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-crf', '9', '-preset', 'fast', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE); cur = None; cache = {}
     def get(k):
         if k not in cache:
@@ -114,6 +122,6 @@ def main():
             cache[k] = read(P(k))
         return cache[k]
     for i in range(n):
-        k = 1+i; im = get(k)[0] if i % 2 == 0 or os.path.exists(P(k)) else mid(get(k-1), get(k+1)); ff.stdin.write(finish(im, shot, i).tobytes())
+        k = 1+i; im = get(k)[0] if i % 2 == 0 or os.path.exists(P(k)) else mid(get(k-1), get(k+1), k); ff.stdin.write(finish(im, shot, i).tobytes())
     ff.stdin.close(); ff.wait(); print(shot, n, 'frames ->', out)
 if __name__ == '__main__': main()
