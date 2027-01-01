@@ -13,6 +13,6 @@ def paint(t): return ' '.join(f'<i class={col[w.strip(",.?—!")]}>{w}</i>' if w
 KS = [(k[0], k[1]) for k in K]
 CAP = [[a, min([e]+[k for k, _ in KS if a < k < e]), paint(t)] for a, e, t in cap if not any(k0-.1 <= a < k1 for k0, k1 in KS)]
 # watermark positions change at section starts (y of the line, side); always clear of subtitle, signs and the bottom 400 px
-WM = [[0, 'l'], [cuts['s08'][0], 'r'], [cuts['s13'][0], 'l'], [cuts['s19'][0], 'r'], [cuts['s25'][0], 'l'], [cuts['s29'][0], 'r'], [cuts['s35'][0], 'l'], [cuts['s39'][0], 'r'], [cuts['s46'][0], 'l']]
+WM = [[0, 'l'], [cuts['s08'][0], 'r'], [cuts['s13'][0], 'l'], [cuts['s19'][0], 'r'], [cuts['s25'][0], 'l'], [cuts['s29'][0], 'r'], [cuts['s35'][0], 'l'], [cuts['s39'][0], 'r'], [cuts['s43'][0], 'l'], [cuts['s44'][0], 'r'], [cuts['s46'][0], 'l']]
 open(H+'/data.js', 'w').write('const KW=%s,CAP=%s,WM=%s,END_=%s;' % (json.dumps(K, ensure_ascii=False), json.dumps(CAP, ensure_ascii=False), json.dumps(WM), END))
 if __name__ == '__main__': [print(*c) for c in CAP]
