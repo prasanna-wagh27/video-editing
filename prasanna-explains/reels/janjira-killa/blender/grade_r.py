@@ -1,6 +1,7 @@
 """grade for this reel: same pipeline as jcb-hisab/blender/grade.py, with a richer and more contrasty finish. usage as there"""
 import os, sys, cv2, numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); os.environ.setdefault('SHOTS', H+'/shots.json'); sys.path.insert(0, H+'/../../../../tarun-udyojak/reels/jcb-hisab/blender')
+H_ = H
 import grade as G, OpenImageIO as oiio
 _rain = G.rain; LEAD = {'s28': 36}
 G.rain = lambda im, f, amt: _rain(im, f, amt*min(1, max(0, (f-LEAD.get('cur', 0))/12)))
@@ -23,6 +24,18 @@ def despeck(c):
 _read = G.read
 def read(p): c, v, z = _read(p); return despeck(c), v, z
 G.read = read; _mid = G.mid
+import json, re
+_CM = {}; _SKY = []
+def sky_rot(shot, k0, k1, H, W):
+    """pixel offset of the sky from frame k0 to frame k1, exact from the camera rotation (cams.py); the sky is infinitely far, so only rotation counts"""
+    if shot not in _CM: _CM[shot] = json.load(open(H_+f'/cams/{shot}.json'))
+    a, b = _CM[shot][k0-1], _CM[shot][k1-1]; M = lambda r: np.array([[r[3]/r[4]*H, 0, W/2-.5], [0, -r[3]/r[4]*H, H/2-.5], [0, 0, 1]])@np.diag([1, 1, -1.])@np.array(r[:3]).T
+    assert a[6] == 'VERTICAL'; Q = M(b)@np.linalg.inv(M(a)); y, x = np.mgrid[0:H, 0:W].astype(np.float64); p = np.stack([x, y, np.ones_like(x)], -1)@Q.T; return np.stack([p[..., 0]/p[..., 2]-x, p[..., 1]/p[..., 2]-y], -1).astype(np.float32)
+_sf = G.sky_flow
+def sky_flow(v, z):
+    if not _SKY: return _sf(v, z)
+    f = _SKY.pop(0); sky = (v[..., 0] == 0) & (v[..., 1] == 0) & (z > 4000); v = v.copy(); v[sky] = f[sky]; return v
+G.sky_flow = sky_flow
 CLOSE = {'s24'}
 def calm(F_):
     """close-ups with a blurred background: one smooth camera flow, so blurred rims are not torn; things that really move keep their own vectors"""
@@ -44,7 +57,9 @@ def main():
             C_[k] = G.read(P(k))
         return C_[k]
     def frame(i):
-        k = 1+i; im = get(k)[0] if real(k) else G.mid(get(k-1), get(k+1))
+        k = 1+i
+        if not real(k): h, w = get(k-1)[2].shape; _SKY[:] = [sky_rot(shot, k-1, k, h, w), sky_rot(shot, k+1, k, h, w)]
+        im = get(k)[0] if real(k) else G.mid(get(k-1), get(k+1))
         if real(k) and not allr: im = cv2.GaussianBlur(np.ascontiguousarray(np.minimum(im, 30), np.float32), (0, 0), SOFT)
         return finish(im, shot, i)
     if out == 'test': cv2.imwrite(sys.argv[4], frame(int(sys.argv[5]))[..., ::-1]); return
