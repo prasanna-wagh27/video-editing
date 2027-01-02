@@ -19,7 +19,7 @@ I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', d)[-1]); pk = float(re.findall(r'P
 c = f'{R}/out/{n}_cover.jpg'; ok('cover 1080x1920', os.path.exists(c) and Image.open(c).size == (1080, 1920))
 t = open(R+'/caption.txt').read() if os.path.exists(R+'/caption.txt') else ''; body = re.sub(r'#\S+', '', t).strip(); h = len(re.findall(r'#\S+', t)); L = [l for l in body.split('\n') if l.strip()]
 ok('caption short', 0 < len(L) <= 4 and len(body) <= 260 and 3 <= h <= 5, f'{len(L)} lines, {len(body)} characters, {h} hashtags')
-C = json.load(open(R+'/captions.json')); T = [(c['a']+c['b'])/2 if isinstance(c, dict) else (c[0]+c[1])/2 for c in C]
+C = json.load(open(R+'/captions.json')); T = [(c['a']+c.get('b', c.get('e')))/2 if isinstance(c, dict) else (c[0]+c[1])/2 for c in C]
 with tempfile.TemporaryDirectory() as q:
     def grab(k): f = f'{q}/{k}.png'; run('ffmpeg', '-v', 'error', '-threads', '1', '-ss', f'{T[k]:.3f}', '-i', V, '-frames:v', '1', '-vf', 'scale=300:-1', f); return Image.open(f).convert('RGB')
     F = list(X.map(grab, range(len(T))))
