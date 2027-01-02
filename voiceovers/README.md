@@ -28,4 +28,4 @@ voiceovers/<reel-name>/
 | `mumbai-samudra` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 179.1 s | yes |
 | `marathwada-water-grid` | Prasanna Explains | Prasanna | `eleven_v4`, 1.10x | 147.8 s | yes |
 | `wine-shop-hisab` | Tarun Udyojak | Prasanna | `eleven_v4`, 1.15x | 138.4 s | yes |
-| `janjira-killa` | Prasanna Explains | Prasanna | `eleven_v4`, 1.125x | 85.4 s | no |
+| `janjira-killa` | Prasanna Explains | Prasanna | `eleven_v4`, 1.125x | 85.4 s | yes |
