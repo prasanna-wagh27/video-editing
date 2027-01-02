@@ -3,7 +3,7 @@ import time
 from fort import *
 import fort as FT
 os.environ['SHOTS'] = HR+'/shots.json'
-FAST = {'s03','s07','s09','s16','s33','s35'}     # every frame rendered: flag, spray, blast, falling cannon
+FAST = {'s03','s07','s09','s16','s18','s26','s30','s33','s35'}     # every frame rendered: flag, spray, blast, falling cannon, fast flights past palms
 # --- SCENES ---  (camera distances in real metres; Y0 = front wall line, about y = -79)
 FR = 1/30
 def top3(a, b): return [(-150,-205,0), (150,-170,0), (30,-250,0)]
